@@ -56,6 +56,13 @@
 * BirdCoder 品牌在合并后复核：`Brand.tsx` 仍渲染 `BirdLogo` / `BirdWordmark`，官方名称槽未回退上游 `BrandWordmark`；`EmptyHero` 保留静态鸟标；`WelcomePage` 与 `SignInDialog` 仍渲染共享 `LoginPanel`；启动页 `createBootBrand()` 保持在位——图标、标语与登录面全部采用当前仓库版本。
 * SDKWork 自有包、connector、skillhub、专家/技能市场、desktop carrier/app、fork tsconfig 引用与打包/CI 配置均取 fork 行为，上游新增功能在其旁并集；生成物与 lockfile 取 fork 侧内容。
 * 三方并集在 6 个 JSON 清单（根 `package.json`、`apps/desktop-host/package.json`、`packages/bundle/web-app/package.json`、`packages/api/gateway/tsconfig.client.json`、`packages/test-support/client-runtime/package.json`、`.oxlintrc.json`）产生过缺分隔符与重复键，已由 `fix(merge)` 修复并通过 JSON 解析校验；后续编译/测试面的潜在问题按约定在合并完成后单独处理。
+* 回归检查发现并集策略在 30 个源码文件里留下重复声明与语法破坏，已用真正的三方合并（`git merge-file --diff3`）逐块重建：保留 fork 定制（`FORK DIVERGENCE`、SDKWork、React 19 类型写法）的同时补回上游新增标识符（如 `sidebarAnimating`、`createDocumentPortal` 等）；全仓 14828 个源码文件复验 0 语法错误，品牌资产与登录面字节完整。
+
+### 发布与打包修复
+
+* **版本族对齐**：上游把 dsh 一方包推进到 `0.2.3-alpha.3`，fork 自有 92 个包仍停在 `alpha.2`，会让 `verifyReleaseVersions` 拒绝单一 tag 发布；已全部对齐到 `0.2.3-alpha.3`（505 个非 private 成员同版本，0 偏差）。
+* **submodule 前移**：`plugins/dsh-im`（v5.10.0 → v5.11.0，8 提交）与 `plugins/dsh-better-sidebar`（→ v0.34.0-alpha.1，69 提交，含「适配 DSH 0.2.3-alpha.3 的 `/client` 入口」）更新到各自远端分支最新；其余三个已最新不动。
+* **依赖规范**：本地保持 `pnpm-workspace.yaml` 的 `../sdkwork-*` 相对路径与 `workspace:*`，release 仍按 `sdkwork-sources.manifest.json` + `agent.workflow.json` 双 pin 的 git 仓库依赖 checkout（40 个 pin 双记录 0 偏差），遵循 sdkwork-specs。本地 sibling 比 pin 新造成的 `verify-sdkwork-dependencies` 提示不在打包 lane 路径上，未前移未验证的 pin。
 
 ### 本仓库（sdkwork-daxuedazi）本次同步（2026-11-29）
 
@@ -67,7 +74,7 @@
 * **品牌与 OEM**：OEM brand home 启动时保持空目录、不再接管上游 `~/.dash`；桌面按品牌派生 application id、发布仓库与回调协议；`daxuedazi://` IAM 回调、`~/.daxuedazi` home、学伴AI 显示名与三处鸟标栅格保持本仓库版本；桌面 shell 中英文文案、图标、标语与登录面全部沿用当前仓库。
 * **桌面开发环境**：开发/线上双通道各自隔离 Harness home、浏览器数据、一次性项目、primary runtime 与 Web 页面快照，开发页烘焙 `standalone.development`、线上页烘焙 `cloud.production`；本次合并进一步并入上游的原生 addon 构建与 `launcher.lock` / `lane-instance.json` 通道实例登记。
 * **客户端与插件**：settings-menu 抽出 persona UI 状态并精简桌面设置菜单；官方账号入口消费共享 `@sdkwork/iam-pc-official-accounts`；模板库恢复并纳入 Client 图；`ui-sdkwork-message-center` 与 `ui-sdkwork-template-library` 的版本与测试面标记对齐门禁。
-* **环境与子模块**：分层环境 profile、部署凭据与引导令牌留在用户私有凭据库；`dsh-better-sidebar` → `d00f0211`、`dsh-im` → `6d49cfe6`、`sdkwork-deepseekbot` → ADR-0310 open Subpanel 默认；全仓双语配对重新记录。
+* **环境与子模块**：分层环境 profile、部署凭据与引导令牌留在用户私有凭据库；`dsh-better-sidebar` → `44592dbb`（v0.34.0-alpha.1）、`dsh-im` → `6d49cfe6`、`sdkwork-deepseekbot` → ADR-0310 open Subpanel 默认；全仓双语配对重新记录。
 
 #### 冲突处理（31 处，fork-first）
 
@@ -82,5 +89,14 @@
 * 祖先关系：`git merge-base --is-ancestor upstream/main HEAD` 为真，`git rev-list --count HEAD..upstream/main` 为 0，上游 1165 个提交全部随 merge commit 入树。
 * 品牌/OEM：`FishLogo` 未进入 fork 表面，`BirdLogo` / `BirdWordmark` / `LoginPanel` / `createBootBrand()` 与鸟标栅格保持当前仓库版本；图标、标语、登录面与显示名未被上游覆盖。
 * 按交付约定，编译与测试问题不在合并阶段处理，留待 merge 完成后单独收敛。
+
+#### 增量同步（2026-11-29，上游后续 3 个提交）
+
+首次同步 push 成功后，`upstream/main` 又从 `7a609758ca` 推进到 `0d9c9fd298`。已再次以真实双亲 merge commit 合入全部 3 个新增提交（`c8e0faafd2` 版本族对齐与 submodule 前移、`1b949bf4e7` MCP 遗留 checkout 忽略、`0d9c9fd298` 上游 merge），commit message 与注释逐字保留：
+
+* **版本族对齐**：沿用上游 `fix(release)` 的 `0.2.3-alpha.2` → `0.2.3-alpha.3`，把 92 个 fork 自有包全部对齐；上游遗漏的 fork 独有 `ui-sdkwork-template-library` 也一并补齐，避免 `verifyReleaseVersions` 的单一 tag 门禁残留偏差。
+* **子模块前移**：`plugins/dsh-better-sidebar` 从 `d00f0211` 快进到 `44592dbb`（v0.34.0-alpha.1，含 DSH 0.2.3-alpha.3 `/client` 入口适配，10 个提交，无分叉）；`plugins/dsh-im` 已与上游同指针，未动。
+* **冲突处理（2 处）**：`.gitignore` 取并集——保留本仓库 ACL / dsh-market 忽略项，并吸收上游对遗留 `dsh-mcp-connector` checkout 的忽略（去重后只留一条规则）；submodule 指针按上游快进。无文件误删，unmerged 与真实冲突标记均为 0。
+* **Changelog 同步**：上游本次对单版本章节的补记（回归三方合并重建、版本族对齐、submodule 前移与依赖规范）已合入同一 `0.2.3-alpha.3` 节，未叠加任何历史版本；上方「环境与子模块」条目同步更新为最终指针。
 
 本文件只保留当前版本一节；往期条目随各自版本的提交留在 git 历史里（`git log -p CHANGELOG.md`）。Release notes 就是本节内容。
