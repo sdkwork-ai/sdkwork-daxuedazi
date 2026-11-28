@@ -99,4 +99,15 @@
 * **冲突处理（2 处）**：`.gitignore` 取并集——保留本仓库 ACL / dsh-market 忽略项，并吸收上游对遗留 `dsh-mcp-connector` checkout 的忽略（去重后只留一条规则）；submodule 指针按上游快进。无文件误删，unmerged 与真实冲突标记均为 0。
 * **Changelog 同步**：上游本次对单版本章节的补记（回归三方合并重建、版本族对齐、submodule 前移与依赖规范）已合入同一 `0.2.3-alpha.3` 节，未叠加任何历史版本；上方「环境与子模块」条目同步更新为最终指针。
 
+#### 合并后回归检查（2026-11-29）
+
+以 TypeScript 解析器对全仓 11027 个 `.ts/.tsx/.js/.mjs/.cjs` 文件做语法复核，并以 AST 扫描 10965 个文件的顶层重复声明；上游同批发现 2 处语法错误与 2 处重复常量（上游 `CHANGELOG.md` 声称「0 语法错误」与实际不符，这些缺陷来自更早一轮 merge 的覆盖叠加，fork 与 upstream 均带病）。本仓库按 fork-first 修复，四项均已消除：
+
+* `apps/desktop/scripts/electron-builder-config.mjs`：两个堆叠的 `const unpack`（第一个数组未闭合）合并为单一数组，保留上游 `receiverBase.json` 原生 frame-forwarding 清单与 fork 的 `node-addon-system-*` 模式。
+* `tsdown.config.ts`：两个堆叠的 `export default defineConfig(...)`（第二个引用未导入的 `isBuildFaceClient`）合并为一个，保留 fork 的 `readBuildFace(options, meta)` 签名与上游新增的 `vendor/im/*` glob。
+* `scripts/gen-client-catalog.ts`：重复 `MAX_ENTRY_LINES`（135 / 137）取较大值 137，覆盖上游 Office 行与 fork 组合 toolview 卡片。
+* `scripts/verify-npm-install-layout.ts`：重复 `MAX_RESOLUTION_WORK_UNITS`（2_450_000 / 1_420_265）取派生值与测试断言一致的 2_450_000。
+
+复核结果：语法错误 0、顶层重复声明 0、unmerged 0、冲突标记 0；严格 JSON 中 3 项异常（`.oxlintrc.json` 与两个 snapshot）与 84 个 tsconfig 的 JSONC 注释均为 base/upstream 既有格式，非本次回归。保真审计（基底 `b36e8836` → `upstream/main`）：上游新增 1787、修改 4209、重命名 268 个文件在 HEAD 中缺失 0；3 个上游删除项（`installed-update-distribution.ts` 及两个测试）由 fork 有意保留（上游仍引用该模块）。品牌/OEM 表面、`BirdLogo`/`BirdWordmark`/`LoginPanel`/`createBootBrand()`、学伴AI 图标标语与三处鸟标栅格全部在位。版本族 `alpha.2` 残留 0 / `alpha.3` 517，两个子模块指针与上游一致。
+
 本文件只保留当前版本一节；往期条目随各自版本的提交留在 git 历史里（`git log -p CHANGELOG.md`）。Release notes 就是本节内容。

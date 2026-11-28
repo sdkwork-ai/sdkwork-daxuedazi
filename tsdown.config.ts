@@ -22,9 +22,9 @@ import { workspacePackageGlobs } from './scripts/workspace-package-globs.ts'
  */
 export default defineConfig((options, meta) => {
   const client = readBuildFace(options, meta) === 'client'
-  const packages = workspacePackageGlobs(globSync(['vendor/*/package.json', 'packages/*/*/package.json'], { cwd: import.meta.dirname }))
-export default defineConfig(({ env }) => {
-  const client = isBuildFaceClient(env?.DSH_BUILD_FACE)
+  // Union: upstream added `vendor/im/*` and the fork's `readBuildFace` signature
+  // resolves the build face from options/meta (an inline `env` can be empty on
+  // nested Linux CI configs). One config body, not two stacked exports.
   const packages = workspacePackageGlobs(globSync(['vendor/*/package.json', 'vendor/im/*/package.json', 'packages/*/*/package.json'], { cwd: import.meta.dirname }))
   return {
     workspace: [...packages, 'apps/cli', ...client ? [] : ['apps/desktop-host']],

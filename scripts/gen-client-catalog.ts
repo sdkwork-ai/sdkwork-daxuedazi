@@ -55,7 +55,10 @@ const MAX_DECL_CHARS = 1200
 // The composed toolview surface registers every SDKWork tool card, so the
 // entry legitimately grows past the upstream-only 127-line budget; keep a
 // small tolerance so one slot report stays cheaper than the whole catalog.
-const MAX_ENTRY_LINES = 135
+// Merge-union fix: two stacked declarations (upstream's 137 for the Office
+// rows and the fork's 135 tolerance for composed SDKWork tool cards) left a
+// duplicate `const`. Keep the larger value so both the upstream slot shape
+// and the fork's toolview surface stay within budget.
 const MAX_ENTRY_LINES = 137
 
 /** One register-call option as the catalog teaches it. */

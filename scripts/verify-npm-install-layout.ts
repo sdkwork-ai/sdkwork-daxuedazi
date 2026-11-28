@@ -64,8 +64,10 @@ const SHARED_EXTERNAL_PACKAGE = 'zod'
  * the exact counts, and a completed run on the reference host must replace the
  * estimate above.
  */
+// Merge-union fix: a stale duplicate `1_420_265` overlay was stacked on the
+// derived fork budget above. The derivation comment and the gate's tests both
+// use 2_450_000, so that is the single authoritative value.
 export const MAX_RESOLUTION_WORK_UNITS = 2_450_000
-export const MAX_RESOLUTION_WORK_UNITS = 1_420_265
 
 /**
  * Measured npm seconds per resolution work unit on the reference host: 180.66 s

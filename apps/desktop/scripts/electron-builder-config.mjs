@@ -214,10 +214,13 @@ export function createElectronBuilderConfig(
   // The native system platform package is consumed by absolute path: its
   // `bin/landlock-run` launcher has no extension to match the native-binary
   // pattern below, and an executable inside the archive cannot be spawned.
-  const unpack = ['**/*.{node,dylib,dll,so,exe}', '**/*.so.*', '**/spawn-helper', '**/@vscode/ripgrep-*/bin/rg',
-    '**/node_modules/@deepseek-ai/node-addon-system-*/bin/**/*',
+  // FORK DIVERGENCE (frame-forwarding): the platform-specific manifest lives in
+  // a dedicated native directory and must be unpacked alongside the other
+  // binaries; upstream's `receiverBase` overlay and the fork's node-addon
+  // pattern belong to the same array, not two declarations.
   const receiverBase = `lib/native/${resolvedPlatform}-${resolvedArch}/frame-forwarding`
   const unpack = [`${receiverBase}.json`, '**/*.{node,dylib,dll,so,exe}', '**/*.so.*', '**/spawn-helper', '**/@vscode/ripgrep-*/bin/rg',
+    '**/node_modules/@deepseek-ai/node-addon-system-*/bin/**/*',
     `**/node_modules/@deepseek-ai/libreoffice-kit-${resolvedPlatform}-${resolvedArch}/**/*`,
     // LaunchServices opens the Computer Use helper as an application, so every file of its bundles stays on disk.
     // Both architectures ship: they form one notarized payload whose manifest staging verifies as a whole.
