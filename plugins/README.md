@@ -1,7 +1,5 @@
 # Git-linked plugins
 
-English | [中文](README.zh.md)
-
 Third-party DSH plugins this fork ships **inside the repository** rather than
 asking the user to install them. Each entry is a Git submodule that is also a
 pnpm workspace member, so `pnpm install` links the plugin and installs its own
@@ -21,39 +19,45 @@ pin bump; the [naming contract](../AGENTS.md#sdkwork-fork-naming-contract)
 applies to fork-authored packages, and these keep their upstream names on
 purpose so `git submodule update` stays a fast-forward.
 
-**Fork-owned exception.** `dsh-market`, `dsh-ui-usage-billing`,
-`sdkwork-deepseekbot` and `sdkwork-dsh-agents` are the entries whose `url`
-points at an SDKWork-owned repository. That repository *is* the plugin's
-upstream: its source is edited there, built there, and pinned here, so the
-frozen-read-only rule and the "fix it upstream" workflow above describe the
-remaining entries, not these
+**Fork-owned exception.** `dsh-ui-usage-billing` and `sdkwork-deepseekbot` are
+the entries whose `url` points at an SDKWork-owned repository. That repository
+*is* the plugin's upstream: its source is edited there, built there, and pinned
+here, so the frozen-read-only rule and the "fix it upstream" workflow above
+describe the remaining entries, not these
 ([usage billing](../.agents/notes/implemented/architecture/2026-11-08-forked-usage-billing-settings-card.md),
-[assistant](../.agents/notes/implemented/architecture/2026-11-08-deepseekbot-assistant-surface.md),
-[plugin market](../.agents/notes/implemented/architecture/2026-11-19-forked-plugin-market.md)).
+[assistant](../.agents/notes/implemented/architecture/2026-11-08-deepseekbot-assistant-surface.md)).
+
+**The expert market left this directory.** `sdkwork-dsh-agents` (the
+`@michengai/dsh-agency-agents` mirror) was the third fork-owned entry until it
+became a first-party package: the expert market is now
+[`packages/client/ui-sdkwork-experts`](../packages/client/ui-sdkwork-experts/README.md),
+built by this repository like every other `packages/*` member, and its expert
+data, categories and teams are initialized from `sdkwork-specs` and owned by
+`sdkwork-agents`. Do not re-add the submodule: a second link would ship a second
+expert market whose data does not come from `sdkwork-agents` (the bundle
+acceptance spec fails if `.gitmodules` or the working tree mentions it again).
 
 `plugins/*` is outside tsdown's build globs (`vendor/*`, `packages/*/*`): each
 plugin ships its own build, and its artifacts are committed upstream instead of
 being produced by this repository's build — except `sdkwork-deepseekbot` and
 `dsh-better-sidebar`, whose upstreams gitignore their artifacts and which this
-repository builds on install, and `dsh-market`, whose browser half is committed
-upstream while its host half `lib/` is built here (see each section below).
+repository builds on install (see each section below).
 
 ## dsh-im — IM channels
 
 [`dsh-im`](https://github.com/xmanrui/dsh-im) connects IM robots (Feishu, WeChat,
 WeCom, DingTalk, QQ, Slack, Telegram, Discord, WhatsApp, iMessage, Matrix) to
-the harness and adds one `设置 → IM机器人` settings page. It is composed by
-`packages/bundle/web-app/cordis.patch.yml` as the `xmanrui-dsh-im` row, but that
-row carries `disabled: true`: 学伴AI does NOT enable this plugin. The desktop
-layer (`dsh-sdkwork-desktop-app`) inherits the disabled row, so no shipped build
-— Web or desktop, cloud or standalone — offers the surface or starts a channel
-connection.
+the harness and adds one `设置 → IM机器人` settings page. It is mounted by
+`packages/bundle/web-app/cordis.patch.yml` as the `xmanrui-dsh-im` row, which
+the desktop layer (`dsh-sdkwork-desktop-app`) inherits, so a shipped build
+offers the surface with no installer step.
 
-**Pin.** The gitlink is `fc2ceab2`, upstream `main`'s tip: `v5.10.0` plus 41
-commits, each of which rebuilt the committed `lib/`. A pin has to be a revision
-where upstream's committed `lib/index.js` and `lib/client.js` and their sources
-agree, which matters because this repository runs those artifacts as shipped
-rather than rebuilding them.
+**Pin.** The gitlink is `c826bfa4`, the `v5.10.0` release commit. A pin has to
+be a revision where upstream's committed `lib/index.js` and `lib/client.js`
+and their sources agree, which matters because this repository runs those
+artifacts as shipped rather than rebuilding them. A release commit is the
+usual such point; `origin/main` currently carries eleven unreleased commits
+past this tag (with rebuilt `lib/` files), which this fork does not ship.
 
 **Update.**
 
@@ -64,8 +68,8 @@ pnpm exec vitest run packages/bundle/web-app/tests/built-in-im.spec.ts
 ```
 
 Then commit the new gitlink with the refreshed `pnpm-lock.yaml`, and boot
-`pnpm dsh web` once to confirm the row stays disabled and no IM settings page
-appears. Re-check upstream for a new release before each release of this
+`pnpm dsh web` once to confirm the row still activates and the settings page
+still renders. Re-check upstream for a new release before each release of this
 fork: nothing here notices one, so an unreviewed pin silently ships the previous
 plugin. Prefer a tag over `main` when the new release is available:
 `main` carries commits between releases whose built artifacts may lag their
@@ -89,12 +93,10 @@ to ship it:
 pnpm --dir plugins/dsh-im run build   # needs that package's Baileys build approved first
 ```
 
-**Re-enabling it.** The row is disabled by default; do not delete it, so the
-acceptance spec keeps verifying the submodule, manifest and built artifacts.
-Override it from a later patch layer — a profile's `cordis.patch.yml` or the
-machine-wide `$DSH_HOME/cordis.patch.yml` — with `- id: xmanrui-dsh-im` /
-`disabled: false`. The plugin owns no other composition surface, so switching
-the row back off removes the settings page and every channel with it.
+**Turning it off.** Disable the row from a later patch layer
+(`- id: xmanrui-dsh-im` with `disabled: true`) or delete it from the web-app
+patch. The plugin owns no other composition surface, so either form removes the
+settings page and every channel with it.
 
 **CI.** Every workflow checkout that installs or builds the workspace uses
 `submodules: recursive`; a job that checks out without it finds an empty
@@ -110,10 +112,10 @@ plugin's `bin/*` shebangs before packing it (`normalizePackedPluginShebangs` in
 normalizes it again.
 
 **Verification.** `packages/bundle/web-app/tests/built-in-im.spec.ts` asserts
-the composed row is present and `disabled: true`, the linked manifest's
-`dsh.client` web declaration, and both built entry artifacts, and proves the
-check rejects each incomplete form (missing row, accidentally enabled row,
-wrong name, unresolved submodule, lost declaration, missing artifact).
+the composed row, the linked manifest's `dsh.client` web declaration, and both
+built entry artifacts, and proves the check rejects each incomplete form
+(missing row, disabled row, wrong name, unresolved submodule, lost declaration,
+missing artifact).
 
 ## dsh-better-sidebar — the right-sidebar workbench and the left-column page model
 
@@ -155,10 +157,10 @@ other's rows rather than editing either package.
 patch. Every page, route and service it owns goes with it; the left column's
 `ctx.sdkworkSidebar` registry is independent and keeps working.
 
-**Pin.** The gitlink is `09b01dd6`, upstream `dev`'s tip (`v0.32.1` plus 47
-commits). Unlike `dsh-im`, upstream does not commit `lib/`, so the pin must be a
-revision whose source this repository's install builds successfully — prefer a
-release tag over a `dev` tip.
+**Pin.** The gitlink is `b0e0fab`, the `v0.28.2` release commit (`dev` merged for
+the cold-cwd read fix). Unlike `dsh-im`, upstream does not commit `lib/`, so the
+pin must be a revision whose tagged source this repository's install builds
+successfully — prefer a release tag over a `dev` tip.
 
 **Update.**
 
@@ -224,7 +226,7 @@ the market panel's own switch keeps owning the directory. The two switches are
 not mirrored; the README of `packages/client/ui-sdkwork-skills` records that
 split under its known limitations.
 
-**Pin.** The gitlink is `6901769`, the `v2.1.0` release commit (also upstream
+**Pin.** The gitlink is `4cda930`, the `v2.0.7` release commit (also upstream
 `main`'s tip at pin time). Like `dsh-im`, upstream commits `lib/`, so this
 repository runs the shipped artifacts rather than rebuilding them, and the pin
 must be a revision where `lib/` and the sources agree — a release tag is that
@@ -268,91 +270,92 @@ already-installed skills stay — they are ordinary files under
 `$DSH_HOME/skills`, and the filesystem provider keeps serving them. The
 Skills tab's market chip explains the disabled state rather than breaking.
 
-## dsh-mcp-connector — the MCP connector market, connections and tool workbench
+## sdkwork-mcp-connector — the MCP connector market, connections and tool workbench
 
-[`dsh-mcp-connector`](https://github.com/duhu2000/dsh-mcp-connector) brings MCP
-server setup, authorization, cross-connection tool search and connection
-troubleshooting into one surface: a continuously updated catalog of connectors
-(the public registry plus the cards bundled with the package), the connection
-records and their OAuth 2.0 PKCE / API-key / `mcpServers`-JSON authorization,
-the tool workbench with per-connector diagnostics, connection scopes
-(project/global), three-level governance rules, and session-scoped tool
-injection. It is **mounted by default** as the `duhu2000-mcp-connector` row in
+`plugins/sdkwork-mcp-connector` brings MCP server setup, authorization,
+cross-connection tool search and connection troubleshooting into one surface:
+the connector market, the connection records and their OAuth 2.0 PKCE /
+API-key / `mcpServers`-JSON authorization, the tool workbench with
+per-connector diagnostics, connection scopes (project/global), three-level
+governance rules, and session-scoped tool injection. It is **mounted by
+default** as the `sdkwork-mcp-connector` row in
 `packages/bundle/web-app/cordis.patch.yml`, so a shipped build — and the desktop
 layer patched over it — offers the surface with no installer step.
 
-One row carries both halves. The host half owns the catalog, the connection
-records and OAuth grants (its own storage domain plus
-`$DSH_HOME/storages/mcp_connector_grants_v1`), the scopes and governance rules,
-and the managed `@deepseek-ai/dsh-mcp-client` loader entries a live connection
-becomes — the Host's own MCP client still owns the transport, the stdio
-subprocess, tool registration, execution and the approval chain. It also serves
-the whole connector interface as a same-origin page at `/mcp-connector/ui/`,
-whose CSP `frame-ancestors` follows the plugin's `frameAncestors` config
-(`['self']` by default). The browser half registers the `mcp-connector` main
-panel plus its sidebar row, and the panel draws that page in an iframe.
+Unlike the `dsh-*` entries above, this one is **first-party**: it is a fork of
+[`duhu2000/dsh-mcp-connector`](https://github.com/duhu2000/dsh-mcp-connector)
+(v0.2.120, MIT) taken in-tree and renamed with the `sdkwork` marker, and it is
+**not** a git submodule. Its `lib/` and `ui/` artifacts are committed here, the
+same way the third-party plugins ship theirs, so nothing pins it to an upstream
+repository and no submodule pointer has to advance.
+
+One row carries both halves. The host half owns the connection records and OAuth
+grants (its own storage domain), the scopes and governance rules, and the managed
+`@deepseek-ai/dsh-mcp-client` loader entries a live connection becomes — the
+Host's own MCP client still owns the transport, the stdio subprocess, tool
+registration, execution and the approval chain. It also loads the **connector
+market** from the `sdkwork-mcp` application: `lib/sdkwork-catalog.js` resolves the
+deployment environment (`ui-sdkwork-env` settings, then the SDKWork host
+environment variables, with `catalogApiBaseUrl` / `catalogAccessToken` overrides
+for ops), calls `mcp.listCatalogEntries` through that application's generated App
+SDK (`@sdkwork/mcp-app-sdk`), and maps the records onto connector descriptors.
+The plugin therefore ships **no bundled catalog and no CDN registry fallback**:
+the shelf is whatever the deployment's `sdkwork-mcp` service publishes, and the
+bundle acceptance spec fails if a `catalog/` directory ever comes back. The host
+half also serves the whole connector interface as a same-origin page at
+`/mcp-connector/ui/`, whose CSP `frame-ancestors` follows the plugin's
+`frameAncestors` config (`['self']` by default). The browser half registers the
+`mcp-connector` main panel plus its sidebar row, and the panel draws that page in
+an iframe. The panel page's stylesheet is token-first and flat (no card stroke,
+no card shadow, fill-only hover), reading `--dsw-*` aliases with `light-dark()`
+fallbacks; `ui-sdkwork-markets`' `connectorTheme.ts` projects the host's computed
+alias values and resolved `color-scheme` into the frame on load and on theme
+change, so the panel follows the application theme (OEM brand included) rather
+than the operating system's preference.
+
+**Header-owned toolbar.** The page ships its own toolbar (market / installed / tools views, search, add, refresh, language, quick start) for the stand-alone panel, but the tab does not show a second row: `ui-sdkwork-markets` draws those controls in its category header row — the Skills tab's arrangement — and drives the page through the frame protocol (`mcp-connector:host-view`, `host-search`, `host-add`, `host-refresh`, `host-locale`), while the page reports its view and counts back (`mcp-connector:host-state`). In that mode the page hides `.toolbar` (`html[data-host-toolbar='true']`) and keeps only the category rail.
 
 **Connectors tab integration.** The fork's market page
 (`packages/client/ui-sdkwork-markets`) embeds the connector as its Connectors
-tab: the tab frames the plugin's panel page and answers the two messages that
-page asks its host frame for — the Workspace scope a new connection defaults to,
-and the conversation an example Prompt opens (through the Workspace surface's
-own `uiWorkspace.startSession`) — and it declares the plugin's sidebar row
-embedded through `ctx.sdkworkSidebar`, so the connector keeps one navigation
-entry. The strings the two packages share (the `mcp-connector` panel key, the
+tab — the tab *is* the plugin's panel page, with no separate cloud-catalog chip
+in front of it: the tab frames the page and answers the two messages that page
+asks its host frame for — the Workspace scope a new connection defaults to, and
+the conversation an example Prompt opens (through the Workspace surface's own
+`uiWorkspace.startSession`) — and it declares the plugin's sidebar row embedded
+through `ctx.sdkworkSidebar`, so the connector keeps one navigation entry. The
+strings the two packages share (the `mcp-connector` panel key, the
 `/mcp-connector/ui/` page path, and the frame's message names) live in
 `packages/client/ui-sdkwork-markets/src/client/mcpConnectorPanel.ts`;
 `packages/bundle/web-app/tests/built-in-mcp-connector.spec.ts` fails if the
 shipped artifacts stop declaring any of them.
 
-**Pin.** The gitlink is `11af59a`, the `v0.2.113` release commit (upstream `main`
-carries one registry-count sync past it, which ships no plugin change). Like
-`dsh-im` and `dsh-skill-market`, upstream commits `lib/`, so this repository runs
-the shipped artifacts rather than rebuilding them, and the pin must be a
-revision where `lib/`, `ui/` and the sources agree — a release tag is that point.
-Prefer a tag over a later `main` tip for exactly
-that reason.
-
 **Dependencies.** `pnpm install` links the workspace's own
 `@deepseek-ai/dsh-mcp-client`, `@deepseek-ai/dsh-storage-domain`,
-`@deepseek-ai/schemastery` and `@deepseek-ai/cordis` into
-`plugins/dsh-mcp-connector/node_modules`, and installs its three runtime
-dependencies (`cross-spawn`, `undici`, `zod`). Browsing the catalog needs
-network access to the registry the row's `catalogUrl` names; a deployment that
-wants the bundled cards only sets `catalogUrl: ''`. Connecting needs whatever
-the chosen provider requires, and its credentials never leave this machine.
-The row activates only in a profile that provides `tools`, `storageDomain`,
-`loader` and `workspaceRegistry`; the panel page exists only where the Host also
-serves `ctx.webServer`, so a pure-conversation deployment keeps the tools but
-has no page to frame.
+`@deepseek-ai/schemastery`, `@deepseek-ai/cordis` and the sibling
+`../sdkwork-mcp` checkout's `@sdkwork/mcp-app-sdk` into
+`plugins/sdkwork-mcp-connector/node_modules`, and installs its three runtime
+dependencies (`cross-spawn`, `undici`, `zod`). Browsing the market needs network
+access to the deployment's `sdkwork-mcp` service. Connecting needs whatever the
+chosen provider requires, and its credentials never leave this machine. The row
+activates only in a profile that provides `tools`, `storageDomain`, `loader` and
+`workspaceRegistry`; the panel page exists only where the Host also serves
+`ctx.webServer`, so a pure-conversation deployment keeps the tools but has no
+page to frame.
 
-**Update.**
+**Verification.**
 
 ```sh
-git submodule update --remote plugins/dsh-mcp-connector   # follows `branch = main`
-cd plugins/dsh-mcp-connector && git checkout vX.Y.Z       # prefer a release tag
-cd ../.. && pnpm install                                  # relink and refresh the lockfile
 pnpm exec vitest run packages/bundle/web-app/tests/built-in-mcp-connector.spec.ts
 pnpm exec vitest run packages/client/ui-sdkwork-markets/tests
 pnpm exec vitest run packages/test-support/client-runtime/tests/assembly-bundle-roster.client.spec.ts
 ```
 
-Then commit the new gitlink with the refreshed `pnpm-lock.yaml`, and boot
-`pnpm dsh web` once to confirm the row activates, `/mcp-connector/ui/` answers,
-and the Connectors tab frames it. Re-check upstream for a new release before
-each release of this fork: nothing here notices one, so an unreviewed pin
-silently ships the previous connector.
-
-**Verification.** `packages/bundle/web-app/tests/built-in-mcp-connector.spec.ts`
-asserts the composed row, the linked manifest's `dsh.client` web declaration and
-`dsh.bundle.patch`, all four shipped files (both entry artifacts, the route
-module and the panel page), the client's `mcp-connector` main-panel
-registration, the host half's four injected services and its
-`/mcp-connector/ui` route, and the frame protocol in both halves, and proves the
-check rejects each incomplete form.
+Then boot `pnpm dsh web` once to confirm the row activates, `/mcp-connector/ui/`
+answers, and the Connectors tab frames it with the market loaded from the
+deployment's `sdkwork-mcp` service.
 
 **Turning it off.** Disable the row from a later patch layer
-(`- id: duhu2000-mcp-connector` with `disabled: true`) or delete it from the
+(`- id: sdkwork-mcp-connector` with `disabled: true`) or delete it from the
 web-app patch. The connector market, its routes, the managed mcp-client entries
 and the panel page go with it, so the Connectors tab states that the connector is
 unavailable instead of framing a missing route. Existing connection records stay
@@ -360,216 +363,6 @@ on disk under `$DSH_HOME`, and the `mcp`-prefixed loader entries the row created
 disappear with the row's composition. The plugin's own `showSidebarEntry`
 config is unrelated to this page: the tab embeds the panel and suppresses the
 row, so the row's stand-alone page is not a second entry either way.
-
-## dsh-market — the plugin market (插件市场)
-
-[`dsh-market`](https://github.com/sdkwork-ai/sdkwork-dsh-market) is the SDKWork
-fork of `dsh-market/dsh-market` (npm `dshmarket`), the community catalog the
-Plugins tab opens on. It is **mounted by default** as the `dsh-market` row in
-`packages/bundle/web-app/cordis.patch.yml`, so a shipped build — and the desktop
-layer patched over it — browses, searches, installs, updates, backs up and
-diagnoses community plugins with no installer step.
-
-One row carries both halves. The host half serves `/dsh-market/*` on
-`ctx.webServer`, drives the profile's own pnpm, and keeps the installed-plugin
-state, snapshots and diagnostics; the browser half publishes the `market`
-control (contract version 1, with `render`) that
-`packages/client/ui-sdkwork-markets` renders in place as the leading chip of the
-Plugins tab, and registers the market's Settings section and its own
-plugin-configuration card. The package's own `dsh.bundle.patch` is deliberately
-**not** added to the profile's bundle list: this row is the single mount, and a
-profile that selected the `dshmarket` bundle as well would mount the market
-twice (it has no double-mount guard).
-
-**Fork-owned.** The repository above is a fork of `dsh-market/dsh-market` and is
-the authority for the plugin's source and future product changes; the gitlink
-pins the fork's own release commit. Local fixes belong there, not in this
-checkout, and upstream releases are fork merges rather than pin bumps.
-
-**Pin.** The gitlink is `e8dc352`, the fork's `main` tip at pin time (plugin
-version 1.73.22). The browser half (`client/client.js`) ships committed in the
-fork and this repository never regenerates it. The host half (`lib/`) is
-gitignored there, so this repository builds it.
-
-**Build.** `pnpm run build:dsh-market` compiles `lib/` from the fork's `src/`
-with its own `tsconfig.json` and the TypeScript version the fork pins, and
-records a content-addressed stamp in `.dsh-build/dsh-market-build.json`, so a
-rebuild happens only when the sources, the artifacts, or the build mode change.
-Two modes are stamped:
-
-- **checked** — the Host compiler has emitted the `vendor/cordis` and
-  `vendor/schemastery` declarations, so the compile type-checks against the
-  framework sources this build runs. `pnpm run build:artifacts` runs the
-  `dsh-market` gate after `host-src`, so a packaged or released build always
-  takes this mode.
-- **emit-only** — a fresh checkout's `postinstall` runs before any Host compiler
-  pass and those linked packages carry no `lib/types` yet, so the build emits
-  `lib/` with `tsc --noCheck` and the checkout can boot. A later artifacts build
-  replaces that output with the checked build; the stamp records which mode
-  produced what is on disk.
-
-`postinstall` runs it with `--optional` beside the assistant and better-sidebar
-builds. Both paths skip quietly in checkouts that never initialized the
-submodule, and a lane that packages the plugin fails at the artifact gate
-instead of shipping an import that cannot load. Because only `lib/` is produced
-here, a client-half change must be built and committed in the fork.
-
-`pnpm pack` (the Desktop packaging loops every `plugins/*/package.json`) runs
-the fork's own `prepack`, which recompiles both halves, so the packed tarball
-always carries a `lib/` matching its sources.
-
-**Dependencies.** The scoped `dshmarket>` overrides in `pnpm-workspace.yaml`
-point its framework edges at this checkout: `@deepseek-ai/cordis` and
-`@deepseek-ai/schemastery` link to `vendor/`, and the rest resolve to the
-workspace's `0.2.2-rc.5` packages. Two upstream devDependencies that name
-packages this checkout no longer carries (`@deepseek-ai/dsh-invariants`,
-`@deepseek-ai/dsh-client-ui-settings-plugins`) are removed by the same block:
-nothing in the plugin's `src/` imports them, and leaving them would pull the
-published `0.1.0` line — a second complete harness closure — into the lockfile.
-Its runtime dependencies are downloaded into `plugins/dsh-market/node_modules`
-by `pnpm install`.
-
-**Update.**
-
-```sh
-git submodule update --init --remote plugins/dsh-market   # follows `branch = main`
-pnpm install                                              # relink, install, build `lib/`
-pnpm exec vitest run packages/bundle/web-app/tests/built-in-plugin-market.spec.ts
-```
-
-Then commit the new gitlink with the refreshed `pnpm-lock.yaml`. A fresh
-checkout gets a loadable `lib/` from `pnpm install` itself (the emit-only mode
-above); `pnpm run build:artifacts` then redoes it checked. Booting without ever
-installing dependencies — or in a checkout whose submodule is not populated —
-leaves the `dsh-market` row failing its import.
-
-**Verification.** `packages/bundle/web-app/tests/built-in-plugin-market.spec.ts`
-asserts the composed row, the linked manifest's `dsh.client` web declaration and
-`dsh.bundle.patch`, both shipped entry artifacts (`lib/index.js` and the
-committed `client/client.js`), and that the browser half still publishes the
-`market` control at contract version 1 with a `render` method, and proves the
-check rejects each incomplete form. The real web roster
-(`packages/test-support/client-runtime`) carries `dshmarket` among its browser
-rows with its three `dsh.client.inject` edges, which
-`assembly-bundle-roster.client.spec.ts` pins. A source `dsh web` boot of a
-scratch `$DSH_HOME` answers `/dsh-market/status` with the fork's version and
-`selfManaged: false` from the built host half, and its shell preloads
-`dshmarket/client.js`.
-
-**Documentation.** The fork keeps its own English/Chinese `README` pair in its
-repository. The translation-pairing gate skips submodule working trees for that
-reason: a sidecar written under `plugins/` could not survive the next
-`git submodule update` and would be missing from a fresh checkout, so the pair
-stays the fork's to keep current.
-
-**Turning it off.** Disable the row from a later patch layer
-(`- id: dsh-market` with `disabled: true`) or delete it from the web-app patch.
-The whole catalog goes with it; the Plugins tab's install/reload affordances
-remain as the way back. Installed plugins, snapshots and preferences already
-stored under `$DSH_HOME` stay on disk.
-
-## sdkwork-dsh-agents — the expert market (专家市场)
-
-[`sdkwork-dsh-agents`](https://github.com/sdkwork-ai/sdkwork-dsh-agents) is the
-SDKWork expert market: the `@michengai/dsh-agency-agents` DSH plugin, which
-carries 331 domain experts across 22 divisions, five built-in expert teams, a
-create-with-AI flow, the `list_experts` / `summon_expert` /
-`summon_expert_team` tools, the 设置 → 专家 management page and the composer
-`@` picker. It is one of the **fork-owned** entries above — the SDKWork mirror
-is the authority for its source — and it is **mounted by default** as the
-`agency-agents-remote` and `agency-agents` rows in
-`packages/bundle/web-app/cordis.patch.yml`, so a shipped build — and the desktop
-layer patched over it — offers the expert market with no installer step.
-
-Two rows carry it. `agency-agents-remote` registers the plugin's Typert remote
-namespace, which the browser half reads the roster and writes the enabled list
-through (`ctx.remote.agencyAgents`). `agency-agents` mounts the host half (the
-persona library over the package's own `assets/agency-agents{,-zh}` personas,
-the summon tools, the `agency-agents` settings namespace, the configurable
-subagent provider) and the browser half (the `agency-agents` main panel, its
-`sidebar.panellist` row, the 设置 → 专家 page, the composer picker and the
-task-recommendation bar). The row pins `entryLocation: both` because the
-browser half registers its `main` panel only while the plugin's own entry is
-enabled; the plugin's shipped default is settings-only, which would leave the
-Experts tab's market chip with nothing to embed.
-
-**Experts tab integration.** The fork's market page
-(`packages/client/ui-sdkwork-markets`) hosts the Experts tab as a two-chip
-sub-root: the cloud catalog leads, and 专家市场 follows it. That chip renders
-the plugin's registered `main` panel in place — this page renders another
-package's component, it does not reimplement the roster — and declares the
-plugin's sidebar row embedded through `ctx.sdkworkSidebar`, so the market keeps
-exactly one navigation entry. The panel is drawn with the props its
-registration injects — the plugin's translator, its `remote.agencyAgents`
-client and its team-selection callbacks — because that registration targets the
-`main` seat and a bare render of it throws; `mainPanelWatch` resolves the face
-once per registration and the tab passes it. The panel key (`agency-agents`) is
-the one soft contract between the two packages: `EXPERT_MARKET_PANEL_ID` in
-`packages/client/ui-sdkwork-markets/src/client/expertMarketPanel.ts`, pinned
-against the shipped `lib/client.js` by
-`packages/bundle/web-app/tests/built-in-expert-market.spec.ts`. When the row is
-off — or a person switches the plugin's own entry to settings-only — the chip
-states that the market is unavailable instead of framing a panel nobody
-registers.
-
-**Pin.** The gitlink is `a2911f0`, the SDKWork mirror's `main` after merging
-MichengAI's `1.2.34` release (plugin version 1.2.34, rebuilt `lib/` from the
-merged sources) — `lib/index.js`, `lib/client.js`, `lib/remote.js` and the shared
-`lib/src-*.js` chunk, which this repository runs as shipped rather than rebuilding
-them. The pin must be a revision where the committed build and the sources agree.
-
-**Dependencies.** `pnpm install` links the plugin's peer closure to this
-workspace's own packages (its devDependencies name every `@deepseek-ai/dsh-*`
-package at this repository's version, and `linkWorkspacePackages` resolves them
-to the members) and installs its one runtime dependency, `zod`. Its optional
-`@deepseek-ai/dsh` peer would otherwise auto-install the published line and pull
-a second, complete harness closure into the lockfile; the
-`@michengai/dsh-agency-agents>@deepseek-ai/dsh` override in
-`pnpm-workspace.yaml` points that one edge at `apps/cli` instead. The plugin is
-a workspace member for dependency installation and loading only: `plugins/*`
-stays outside tsdown's build globs, and its `lib/` ships from its own
-repository.
-
-**Update (随时更新).** The gitlink tracks the mirror's `main`, so advancing it
-is one command — it moves the pin, relinks the workspace, and re-runs the
-acceptance spec:
-
-```sh
-pnpm run update:expert-market   # submodule update --remote + pnpm install + the acceptance spec
-pnpm run check:expert-market    # report drift against origin/main without moving the pin
-```
-
-Then commit the new gitlink together with `pnpm-lock.yaml`. The manual
-equivalent is:
-
-```sh
-git submodule update --init --remote plugins/sdkwork-dsh-agents
-pnpm install
-pnpm exec vitest run packages/bundle/web-app/tests/built-in-expert-market.spec.ts
-```
-
-Upstream purged this plugin's own online updater in the 1.2.27 range — its routes,
-its settings and its client UI — so this fork ships no in-app roster refresh: the
-gitlink is the only thing a *build* delivers. Re-check the mirror for a new
-release before each release of this fork — nothing here notices one, so an
-unreviewed pin silently ships the previous roster.
-
-**Verification.**
-`packages/bundle/web-app/tests/built-in-expert-market.spec.ts` asserts the two
-composed rows, the pinned entry location, the linked manifest's `dsh.client` web
-declaration and `dsh.bundle.patch`, all three shipped entry artifacts, and the
-client's `agency-agents` main panel and sidebar row, and proves the check
-rejects each incomplete form. The real web roster keeps the row through
-`packages/test-support/client-runtime/tests/assembly-bundle-roster.client.spec.ts`,
-and `packages/client/ui-sdkwork-markets/tests` cover the Experts tab's two chips
-and the live panel source.
-
-**Turning it off.** Disable the rows from a later patch layer
-(`- id: agency-agents` and `- id: agency-agents-remote` with `disabled: true`)
-or delete them from the web-app patch. The Experts tab's market chip then says
-the market is unavailable, the composer picker and 设置 → 专家 page disappear
-with the rows, and the expert enablement and custom experts already stored under
-`$DSH_HOME` stay there for the rows' return.
 
 ## dsh-ui-usage-billing — the usage and cost dashboard
 
@@ -639,14 +432,14 @@ A third-party bundle needing one more seed key fails that suite with the
 specifier named; the fix is to add the module there, never to inline a second
 copy in the plugin.
 
-**Pin.** The gitlink is `fd0468c`, the fork's `1.8.8-sdkwork.1` commit (upstream
-`v1.8.8` merged over the fork's default-hidden card and settings-menu account
-card, rebuilt in that commit). Unlike the upstream-owned entries above, the
-pinned repository is the fork's own: it commits `lib/` here too — `lib/index.js`,
-`lib/client.js`, `lib/invariant.js` and the `lib/types` declarations — and this
-repository runs those artifacts rather than rebuilding them, so the pin must be a
-revision where the committed build and the sources agree. The plugin's own
-`dsh.compatibility` declares every host release through `0.2.2-rc.3`.
+**Pin.** The gitlink is `9cba33d`, the fork's `1.8.4-sdkwork.3` commit (the
+default-hidden card plus the settings-menu account card, built in the same
+commit). Unlike the upstream-owned entries above, the pinned repository is the
+fork's own: it commits `lib/` here too — `lib/index.js`, `lib/client.js`,
+`lib/invariant.js` and the `lib/types` declarations — and this repository runs
+those artifacts rather than rebuilding them, so the pin must be a revision where
+the committed build and the sources agree. The plugin's own `dsh.compatibility`
+declares every host release through `0.2.2-rc.1`, which is this fork's version.
 
 **Dependencies.** `plugins/*` joins `pnpm-workspace.yaml`, so `pnpm install`
 links the host-half peers (the `@deepseek-ai/dsh-*` packages this repository

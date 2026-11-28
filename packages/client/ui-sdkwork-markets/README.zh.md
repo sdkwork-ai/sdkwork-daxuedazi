@@ -1,5 +1,5 @@
 ---
-description: "Markets 应用模式插件：插件市场快捷入口与 keyed 的中心列页面，页头 tab 承载插件、专家、技能、连接器目录；插件 tab 还提供添加入口（skill 引导的插件创建与插件市场录入弹窗）。四个分类都以云端目录（SDKWork App Store 对应分类页）打头并默认选中：专家 tab 同样以云端目录作第一个 chip，第二个 chip 是专家市场（`plugins/sdkwork-dsh-agents` 插件自己的名册面板，就地内嵌渲染），插件/技能/连接器 tab 的子 tab 行也以云端目录作第一个 chip。插件 tab 其后是社区插件市场（dshmarket 插件自己的目录）与本部署的插件视图；该插件表面替换上游插件页。技能 tab 其后是 SkillHub 技能市场（独立的 @montersy123/dsh-skill-market 插件自己的面板，直接内嵌渲染），并抑制该插件自己的侧边栏行，使市场只保留一个入口。连接器 tab 其后是 MCP 连接器本身：dsh-mcp-connector 插件的面板页被就地内嵌，由一小段宿主桥回答其两类请求，并抑制该插件自己的侧边栏行，使连接器只保留一个入口。"
+description: "浏览 SDKWork 数据库中的插件与技能目录、搜索本地化记录、经 Host 插件管理器安装已发布的插件制品，并管理本地已安装插件。Markets 的四个 tab 连接插件、专家、技能与连接器。"
 kind: "package-reference"
 ---
 
@@ -9,34 +9,41 @@ kind: "package-reference"
 
 ## 概述
 
-Markets 应用模式插件拥有 `markets` 侧边栏快捷入口与 keyed 的 `mode.page` 页面。页头左侧是分类 tab 栏（插件、专家、技能、连接器），右侧是目录工具：按分类搜索框，以及插件 tab 上的添加入口。添加触发器打开三项菜单：「创建插件」打开插件来源表单，记录插件包所在位置（Git 仓库及其可选目录、压缩包，或云盘下载地址），并把该来源与成品必须满足的安装规格一起组成创建提示词派发；「从来源安装插件」以安装模式打开同一表单，并直接通过插件 store 执行得到的规格——Git 仓库按引用与目录安装，压缩包或云盘来源在 profile 内下载解包后安装；「添加插件市场」打开录入弹窗，记录市场的来源（GitHub `owner/repo`、Git URL 或本地文件夹，含可选的 Git 引用与稀疏检出路径），并把合成提示词作为一次派发提交。创建与市场录入仍需通过提示词派发通道写文件；安装是直接的宿主操作。专家 tab 的「我的专家」入口打开整页「我的专家」视图：花名册 tab（专家、专家团）带各自计数、「我创建的/我购买的」来源切换，以及「创建专家」触发器——其 hover 菜单列出三种专家类型。远程类型走 SDKWork Agents 的创建流程：先弹能力包的基础信息对话框（名称、头像、类型、简介），再以整页替换进入智能体编辑器（系统提示词、模型、记忆、能力、预览调试），全程经由嵌入式创建专家宿主适配器；本地与个人虚拟机类型保持原有行为，把引导创建提示词派发到新会话。未配置网关时远程行为禁用态。页面是公共的：未登录即可渲染，自身不挂载 IAM 会话面；每个云端目录就地显示登录提示，其唯一按钮打开本应用自己的登录入口，因为这些目录经生成客户端读取 SDKWork app-api，而该客户端必须有应用 Access-Token 才能派发请求；创建流程的后端调用同样在传输闸口等待登录浮层完成。
-
-插件 tab 就是本产品的插件表面。它的子 tab 行以**插件市场**——即 `dshmarket` 插件提供的社区目录；Web 组合把它作为 workspace 依赖链接进来（`plugins/dsh-market` fork 子模块）并挂在自己的 patch 上，所以出货构建无需安装步骤就有它——打头，由该插件发布的 `market` 控制服务渲染（`render({ surface: 'plugins' })`），这个 chip 就是落地视图：打开插件页、每次重新进入都落在它上面；其后是本部署自己的 `official` 与 `installed` 视图：官方/已安装插件包、每个插件包自己的 `plugins.bundle.config` 表单、它所声明的组件及其逐行开关、安装弹窗，以及插件包启用后的 `plugins.bundle.activation` 指引。这里没有 App Store 插件目录：门店端的插件市场已随模板货架一并退役。市场自带搜索、分类、安装弹窗、更新、备份与诊断，所以本页面不在它外面再画一层页面框架、也不重复其中任何一项：该 chip 激活时页面**保留「添加」菜单**（创建插件 / 添加插件市场），只收起自己的搜索框——市场页面已有搜索，再放一个失效的搜索框只会读作坏掉。该市场服务天生是可选的：patch 把该行关掉、或根本没有组合 Web bundle 的部署保留这个 chip 并显示安装入口，走与本地视图相同的安装流水线；已持有插件包但浏览器半边尚未加载的部署则显示刷新页面的提示；被停用的插件包会被送回「已安装」列表，而不是让人反复刷新。不管理插件包的部署永远不会看到这个安装入口。本包**替换**上游插件页而非与其并存：它声明上游页面声明过的七个插件配置 seat——一个 slot 只能有一个声明者，为同一个 key 再提交一份 children 表会让客户端拒绝加载——并提供上游页面提供过的 `pluginNavigation` 服务，因此向这两个表面贡献的插件都无需改动。组合在本行运行期间隐藏 `ui-plugin-manager`，本行关闭后自动恢复，所以启用的插件表面永远只有一个页面。技能 tab 同理也是一层子根：打头的 chip 是**云端技能目录**，**SkillHub 技能市场**——独立的 `@montersy123/dsh-skill-market` 插件自己的 `main` 面板，本页直接把它画在 chip 里，而不是重写它——保留第二个 chip。市场就是本 tab 的内容而不是一个去处：本页取该插件注册的面板并在 chip 的表面内渲染；由于这个 tab 现在持有该市场的导航，它同时把插件自己的侧边栏行声明为已内嵌，市场因此只有一个入口。面板只在它已注册时绘制——该行关闭、或插件浏览器半边尚未加载时——此时 chip 的表面改为说明市场暂不可用，而不是留一个空白 tab；添加菜单里的市场行会切回这个 chip，而不是离开本页。该插件把技能下载到 harness 的技能根目录，并发布到运行中的 `ctx.skills` 注册表，因此装好的技能不需要第二步集成：技能设置页会列出它，模型也能直接调用。专家 tab 同样是一层子根：打头的 chip 是**云端专家目录**，第二个 chip 是**专家市场**——独立的 `@michengai/dsh-agency-agents` 插件自己的 `main` 面板；它以 `plugins/sdkwork-dsh-agents` 子模块链接进本仓库，本页就地把它画在 chip 里。331 位专家名册、内置专家团、对话创建流程，以及该插件自己的启停与更新管理都归该包所有；本页只提供 chip、视口与另外两个内嵌市场相同的侧边栏行抑制，因此专家市场只保留一个导航入口。面板只在它已注册时绘制——该行关闭、或插件自己的入口被切成「仅设置」时——此时 chip 的表面改为说明专家市场暂不可用，而不是留一个空白 tab。连接器 tab 同样是一层子根：打头的 chip 是**云端目录**（App Store 的 MCP 目录），其后是 **MCP 连接器**——独立的 `dsh-mcp-connector` 插件自己的表面：它的 Host 半边把整套连接器界面作为同源页面 `/mcp-connector/ui/` 提供，本 tab 就地内嵌该页面，与该插件自己的面板做法完全一致。连接器市场、连接记录及其 OAuth/API Key 授权、跨连接工具工作台、作用域与治理规则、连接诊断都归该包所有；本页只提供框架，以及页面向宿主询问的两件事——新连接默认落在哪个工作空间，以及示例 Prompt 打开哪个会话——并声明该插件的侧边栏行为已内嵌，使连接器只保留一个导航入口。没有这一行的部署会看到不可用说明，而不是一个指向无人提供路由的框架。
+从侧边栏打开 Markets，可以浏览 SDKWork Plugins 目录、经 Host 插件管理器安装目录记录给出的目标，或管理本地已安装的插件。一级 tab 按插件、专家、技能、连接器的顺序排列；四个 tab 各自只有一个视图：插件目录、专家目录、技能目录、连接器面板。
 
 ## 目录
 
 - [运行要求](#runtime-requirements)
 - [浏览器 bundle](#browser-bundle)
-- [Composer Experts entry](#composer-experts-entry)
 - [Model Experience](#model-experience)
 - [Known Limitations and Deferred Work](#known-limitations-and-deferred-work)
 - [开发备注](#dev-note)
 
+<a id="runtime-requirements"></a>
 ## 运行要求
 
-插件通过 `ctx.slots` 注册侧边栏入口与 keyed 页面、通过 `ctx.locale` 注册字典、通过 `ctx.layout` 完成模式切换。页面是公共的：未登录即可渲染，自身不挂载 IAM 会话面；但应用 SDK 没有应用 Access-Token 就无法派发 app-api 调用，因此宿主适配器报告本应用是否持有凭据——无凭据时就地绘制登录提示而非目录，提示的唯一按钮经注入的 `iam` 服务打开本应用的登录入口，会话就位后目录随即挂载。插件声明 `slots`、`locale`、`layout`、`sessions`、`workspaces`、`env`、`iam` 与 `theme`。添加入口需要 sessions 与 workspaces 服务：派发时把框架切到 `code` 模式、运行共享的新会话流程、（有界）等待新会话成为当前会话，再把合成提示词作为排队文本轮发送进去。插件市场的控制服务按可选依赖消费（`ctx.inject(['market'], …)`）：它由 Web 组合在激活时挂上的 `dshmarket` 插件提供，因此页面等待它而非强制依赖它，并随该插件的加载/卸载而挂上或摘除。本插件同样以可选服务方式消费 fork 侧边栏的行注册表（`ctx.inject(['sdkworkSidebar'], …)`）：该列挂载时，本插件在其中声明已内嵌的 skill-market 与 MCP 连接器面板，从而把两者各自插件自己的行挡在该列之外；没有 fork 列的裸 web 外壳本来就没有面板列表可过滤。连接器面板的 Prompt 交接以可选服务方式读取工作区界面的新建会话能力（`ctx.get('uiWorkspace')`）：没有该能力的组合会在面板内报告交接不可用，而不是静默什么都不做；工作空间作用域本身来自本插件已注入的快照。
+keyed 页面使用生成的 SDKWork Plugins App SDK 与 Skills App SDK，并沿用当前网关、语言和共享 IAM token manager。只有 Host 持有应用凭据时才显示远程目录，否则会打开本应用的登录界面。插件目录返回插件制品描述，本包会把 Git 和云盘来源转换成标准插件管理规格，再启动 Host 安装弹窗。技能目录直接从 Skills API 读取市场记录、分类、云端安装记录与包制品。本插件还声明 `slots`、`locale`、`layout`、`sessions`、`workspaces`、`env`、`iam` 和 `theme`。插件创建提示与技能操作通过 sessions 和 workspaces 服务运行。fork 侧边栏注册表仍是可选服务，用于在本页面显示 SkillHub 和 MCP connector 面板时隐藏重复的行。
 
+<a id="browser-bundle"></a>
 ## 浏览器 bundle
 
-客户端插件只发射一个 `client.js` 闭包，样式为自包含的 CSS modules，字形为内联 SVG。市场页面嵌入 SDKWork App Store 的 PC 界面，远程专家创建流程嵌入 SDKWork Agents 的创建界面，因此 bundle 会内联这些兄弟检出的源码（加入 workspace 的 `../sdkwork-*` 成员；见仓库的 `pnpm-workspace.yaml`），本地安装也需要这些检出位于本仓库旁边。
+客户端插件只发射一个 `client.js` 闭包，样式为自包含的 CSS modules，字形为内联 SVG。专家目录使用生成的 Agents App SDK，连接器 tab 内嵌 SDKWork MCP 连接器插件自己的面板页，远程专家创建流程嵌入 SDKWork Agents 的创建界面，因此 bundle 会内联这些兄弟检出的源码（加入 workspace 的 `../sdkwork-*` 成员；见仓库的 `pnpm-workspace.yaml`），本地安装也需要这些检出位于本仓库旁边。技能云端目录直接使用生成的 Skills API 客户端，不嵌入 App Store 的技能页。
 
-## Composer Experts entry
+## 运行时不变量
 
-本插件发布可选的 `ctx.marketsExperts` 服务（`src/client/expertsEntry.ts`），供 `ui-sdkwork-capabilities` 输入框的「专家」条目调用：创建专家复用本页既有的引导提示词派发；「专家市场」把页面落到专家 tab 的云端目录；「我的专家」落到整页花名册视图。落点以已发布、可确认的请求值（而不是一次性事件）交给 `MarketsPage`，因此在市场页面尚未挂载时发出的请求，等页面打开后仍然生效；页面应用后立即确认，不残留状态。服务是可选的：没有挂载本插件的组合里，输入框条目仍然可见，选择时给出本地化的不可用提示。
+不发布运行时不变量伴随检查；模式状态保存在布局 store 的声明动作集合中，入口/页面注册遵循 keyed 分发；store/模式一致性直接由本包的客户端行为规格测试覆盖。
+
+## 理解实现
+
+页面在 SDKWork Plugins 目录周围保留插件导航和本地管理视图。目录通过生成的 App SDK 读取插件与分类记录，显示本地化字段，并经现有 Host 安装器安装目录记录给出的目标。添加操作打开来源表单，创建操作仍将提示词派发到新会话。专家、技能与连接器都不再有「云端目录 / 市场」子标签：每个 tab 就是一个目录或一个面板。专家 tab 的「我的专家」页面使用 SDKWork Agents 创建流程处理远程专家，并用引导提示处理本地和个人虚拟机专家。专家、技能和连接器等 SDKWork 云端视图在缺少应用凭据时显示本应用的登录界面。
+
+技能云端目录由 BirdCoder 自己实现，直接读取 Skills API。它展示精选记录、推荐卡片、API 分类、安装量排序、最新排序、已安装筛选与详情对话框。搜索框、已安装筛选与添加入口位于页头：目录服从这个筛选（精选栏也一并服从），把页头 chip 显示的已安装数量发布出去，并在五列推荐网格之上绘制精选栏。搜索和分类由服务端过滤，客户端在加载完所有结果页后排序。添加技能会为与记录版本完全匹配的已发布制品创建云端技能库安装记录；写入未完成时界面会阻止重复请求。该操作不会下载技能，也不会把技能注册到本机运行时；本机安装与执行由 SkillHub 负责。添加成功与一般添加失败使用应用级 Toast，离开技能 tab 后仍能看到反馈；制品版本缺失与目录加载失败保留在页面内。
+
+插件 tab 以 SDKWork Plugins 目录打头。生成的 App SDK 从 SDKWork Plugins 后端数据库读取分类与插件记录。精选卡片和热门列表使用记录中的本地化标题、描述、图标、使用量、制品来源与安装目标。安装把记录的目标交给本包的 Host 适配器：解析云盘下载 URL、验证压缩包校验和，并打开现有插件管理器安装弹窗。同一个适配器把 Host bundle 列表关联回卡片，已安装的记录会显示已安装版本、在目录有更新的注册表版本时提供更新，并可卸载。Host 确认安装、更新或卸载后，适配器把这次变更连同当时使用的目录快照写入后端，使每台设备保留一条持久的安装记录；Host 失败或取消时不写入，写库被拒绝时与 Host 结果分开报告。管理打开本地已安装插件列表，添加打开来源安装器。目录保留搜索、分类筛选和操作行为，本包把它的工具栏放入主分类行，并应用紧凑的页面密度。Host 未开放插件管理、另一个安装正在运行，或记录没有发布安装目标时，目录操作会禁用并说明原因。本包仍替换上游插件页，声明原有七个插件配置 slot，并提供 `pluginNavigation` 服务。SkillHub、专家市场与 MCP 连接器继续内嵌各自的独立面板，并隐藏重复的侧边栏入口。
 
 ## Model Experience
 
-提示词派发通道只把用户撰写的文本作为排队文本轮提交；插件本身不添加提示词内容、工具或会话事件。实际的插件创建（由可用的插件创建技能引导）与市场添加（拉取仓库、按需稀疏检出并读取插件清单）由对话代理执行。从来源安装插件不经过对话：它直接走宿主插件管理器的安装流水线，进度显示在安装弹窗中。
+无，因为插件不添加提示词内容、工具或会话事件；插件创建与技能操作只把用户撰写的文本作为一次普通的排队文本轮提交。
 
 #### KV Cache effect
 
@@ -44,35 +51,34 @@ Markets 应用模式插件拥有 `markets` 侧边栏快捷入口与 keyed 的 `m
 
 ## Known Limitations and Deferred Work
 
-- **空面板** —— 云端目录在 SDKWork 目录有内容前渲染 App Store 自己的空状态或建设提示。连接器 tab 的云端目录是 App Store 的 MCP 页，不属于这一类；它的连接器 chip 内嵌的是 MCP 连接器插件自己的页面。
+- **空面板** —— 专家视图在 SDKWork 目录有内容前保留 App Store 自己的空状态或建设提示。技能云端目录有明确的加载、失败、重试与筛选无结果状态。连接器 tab 不再内嵌 App Store 的 MCP 页：它的整页就是 MCP 连接器插件自己的面板，货架数据由 `sdkwork-mcp` 应用提供。
 - **空的专家花名册** —— 在专家目录 store 落地并供给数据前，「我的专家」页面在空花名册上渲染计数角标与按来源的空状态文案；刚创建的专家出现在 Agents 编辑器里，但尚未进入本花名册。
 - **对话执行的创建入口** —— 创建插件与添加市场通过合成提示词执行，因为它们要写文件；失败在会话内呈现，而非页面内。从来源安装插件是直接操作：它运行插件管理器的安装流水线，并在安装弹窗中报告进度。远程专家创建流程是例外：它完全在页面内经嵌入的 Agents 创建界面运行。
 - **压缩包与云盘安装属于 Host** —— 页面只传递标准规格，从不下包；下载、解包、限额与 `.plugin-manager/sources` 缓存归 profile 的插件管理器所有。
 - **远程专家由网关决定** —— 创建流程的第一步要经 Agents app API 持久化智能体，所以环境服务携带网关之前远程行为禁用；未登录用户在传输闸口遇到登录浮层。
-- **仅插件 tab 的添加触发器** —— 添加触发器挂在插件 tab（插件市场与两个本地视图都有）；专家 tab 的「我的专家」入口打开「我的专家」页面，连接器 tab 没有该入口，因为它的云端目录与连接器面板各自带自己的操作。插件市场 chip 激活时触发器仍留在页头，只收起本页的搜索框，因为市场页面自带搜索。技能 tab 的两个 chip 各自挂载自己的添加触发器；其中的市场行会切回技能市场 chip，并且只在该技能市场面板已注册时出现，菜单因此不会列出一个显示不出来的去处。
-- **插件市场是访客** —— 社区目录、其安装/更新/备份流程与诊断都属于 `dshmarket`；Web 组合把它作为 workspace 依赖链接进来并挂在自己的 patch 上，所以出货构建无需安装步骤就能打开该目录。本页面只提供 tab 与视口、渲染该插件发布的服务、提供安装与刷新入口；它不重写也不锁定市场行为，因此市场更新随 `plugins/dsh-market` gitlink 的移动。控制契约——服务名 `market`、契约版本 1、`render` 方法——由 `packages/bundle/web-app/tests/built-in-plugin-market.spec.ts` 针对已发布产物钉住；市场若改掉它，本页会先回落到安装/刷新入口，直到本页跟上。安装入口只在宿主管理插件包的部署上出现。
+- **插件页交互** —— SDKWork Marketplace 自己管理目录搜索与分类筛选。本包把目录工具栏放入主分类行，并应用紧凑的页面密度。管理打开已安装插件列表，添加打开来源安装器。Host 报告成功后，安装、更新与卸载才按设备同步到后端；数据库保存当时的完整目录快照，因此目录记录日后消失时，仍能用已存快照把该插件记为已更新或已移除。只有技能市场面板已注册时，技能添加菜单才显示通往该面板的入口。
+- **SDKWork 目录鉴权** —— Marketplace 需要应用 Access-Token 才能调用 SDKWork Plugins App API。Host 在 IAM 会话或静态环境 token 可用前显示共享登录界面。
 - **技能市场同样是访客** —— 目录、其安装/停用/回退流程、持久化以及 SkillHub 代理都属于 `@montersy123/dsh-skill-market`：它以 `plugins/dsh-skill-market` 子模块链接进本仓库，并由 web-app bundle patch 挂载。本页面只提供技能 chip、在该 chip 内渲染该插件注册的面板、把插件自己的侧边栏行声明为已内嵌，以及关闭该行时显示的说明文案；它不重写市场。面板经由 ledger 取得（该插件不发布客户端服务），因此两个包只共享一个字符串——它的 `skill-market` 面板 key；面板组件也必须保持无 props（它被画在其声明 seat 之外）。市场更新随该包发布，其 `skill-market` 面板 key 若改名，由 bundle 验收用例（`packages/bundle/web-app/tests/built-in-skill-market.spec.ts`）发现。
-- **MCP 连接器是第三个访客** —— 连接器目录、OAuth/API Key 与 `mcpServers` 授权、受管的 `@deepseek-ai/dsh-mcp-client` 条目、作用域、治理规则、工具工作台与诊断都属于 `dsh-mcp-connector`：它以 `plugins/dsh-mcp-connector` 子模块链接进本仓库，并由 web-app bundle patch 挂载。本页面内嵌该插件 Host 半边提供的面板页、把插件自己的侧边栏行声明为已内嵌，并回答页面的两个宿主问题（工作空间作用域与示例 Prompt 会话）；它不重写连接器的任何部分。两个包共享四个字符串——`mcp-connector` 面板 key、`/mcp-connector/ui/` 页面路径，以及请求/应答的消息名——bundle 验收用例（`packages/bundle/web-app/tests/built-in-mcp-connector.spec.ts`）针对已发布产物把它们全部钉住。连接器更新随该包发布。
-- **专家市场是第四个访客** —— 331 位专家名册、专家团、对话创建流程、启停管理与该插件自己的更新器都属于 `@michengai/dsh-agency-agents`：它以 `plugins/sdkwork-dsh-agents` 子模块链接进本仓库，并由 web-app bundle patch 挂载。本页面只提供专家 tab 的市场 chip、在该 chip 内渲染该插件注册的面板、把插件自己的侧边栏行声明为已内嵌，以及没有该行时显示的说明文案；它不重写市场。面板渲染时带上它注册时注入的 props——插件自己的翻译函数、Remote 客户端与选择回调——因为该注册是为 `main` seat 写的，裸渲染会直接抛错；`mainPanelWatch` 每次注册解析一次这个注入面，专家 tab 负责透传（技能市场表面同理，把它注册注入的内容全部展开）。该插件只在自己的入口启用时注册 `main` 面板，所以 web-app 行把 `entryLocation` 钉成 `both`：关掉该行、或把入口切成「仅设置」的部署会看到 chip 的不可用说明，而不是一个不能工作的框架。面板 key（`agency-agents`）是两个包唯一共享的字符串，`packages/bundle/web-app/tests/built-in-expert-market.spec.ts` 把它与两行组合、已发布产物一起钉住。
+- **MCP 连接器是自带的一方插件** —— 连接器目录、OAuth/API Key 与 `mcpServers` 授权、受管的 `@deepseek-ai/dsh-mcp-client` 条目、作用域、治理规则、工具工作台与诊断都属于 `@sdkwork/dsh-mcp-connector`：它是本仓库的一方插件（`plugins/sdkwork-mcp-connector`，提交 `lib/` 与 `ui/` 产物），由 web-app bundle patch 挂载。连接器货架自己不再随包发布，也不再从公共 CDN registry 拉取：插件 Host 半边用 `sdkwork-mcp` 应用的生成 App SDK（`@sdkwork/mcp-app-sdk`）从该应用的数据库读取目录，凭据取自 `ui-sdkwork-env` 的部署环境设置。本页面只把该插件 Host 半边提供的面板页整页内嵌（连接器 tab 就是这一页，没有额外的「云端目录」子标签），把插件自己的侧边栏行声明为已内嵌，并回答页面的两个宿主问题（工作空间作用域与示例 Prompt 会话）；它不重写连接器的任何部分。面板自己的工具栏——市场 / 已安装 / 工具三个视图（带计数）、搜索框与「添加连接」——由本页的表头行承载（与技能 tab 相同的做法），通过帧协议下发给面板并把面板上报的视图与计数显示成 chip，面板内因此只剩分类导轨，整个 tab 只有一行 chrome。两个包共享四个字符串——`mcp-connector` 面板 key、`/mcp-connector/ui/` 页面路径，以及请求/应答的消息名——bundle 验收用例（`packages/bundle/web-app/tests/built-in-mcp-connector.spec.ts`）针对已发布产物把它们全部钉住，并钉住「目录来自 sdkwork-mcp SDK、没有随包目录」。连接器更新随本仓库发布。
+- **专家 tab 就是一个云端目录** —— SDKWork Agents 的专家目录是这个 tab 唯一的视图：精选场景货架、专家 / 专家团切换、综合 / 最热 / 最新排序胶囊、分类 chip 导轨与卡片网格，全部来自 Agents App API（`GET /app/v3/api/ai/expert_divisions`、`/experts`、`/expert_teams`、`/expert_collections`）。一个专家就是一受管 agent，专家团是多个专家，因此两类共用一个页面和一条筛选导轨。该 tab 不再拆成「云端目录」与「专家市场」两个子标签：`ExpertsCatalogPage` 自己绘制两类内容，内置专家包（`@deepseek-ai/dsh-client-ui-sdkwork-experts`）保留目录无法承担的职责——`@` 选择器、六个召唤工具、专家团引擎与它的设置页。本页面因此把该包的侧边栏行声明为已内嵌，专家 tab 成为专家的导航入口；面板 key（`agency-agents`）仍是两个包唯一共享的字符串，`packages/bundle/web-app/tests/built-in-expert-market.spec.ts` 把它与两行组合一起钉住。卡片动作经该包的 `agencyAgents` Remote 执行：「立即体验」先把专家或专家团启用，再用该包自己的引用格式开一个新会话。本页面同时保留目录数据面的触发：把名册、专家团与两种语言的人格推入该 Remote 覆盖层，使该包的工具与选择器与 tab 展示同一份目录。
 - **上游页面是回退而非并存** —— fork 组合在本行运行期间隐藏 `ui-plugin-manager`，本行关闭后自动恢复，因此插件表面永远不会渲染两次；手工同时启用两行按设计是加载失败，而不是出现两个插件页。
 
+<a id="dev-note"></a>
 ### 开发备注
 
 <details>
 <summary>维护者的工作上下文——点击展开</summary>
 
-提示词派发是创建与市场录入两条流程的唯一执行通道：先调用 `ctx.layout.setMode('code')`，再经工作区 provision 的 runtime 面调用 `ctx.workspaces.startSession()`，在有界超时内等待 `ctx.sessions.list` 落地一个新的当前会话后才发送提示词。若没有会话落地（连接失败、无工作区），框架停留在会话界面，用户可直接操作。添加市场弹窗通过模板替换合成提示词，空白引用与稀疏路径字段使用 locale 属主的回退文案。
+提示词派发负责插件创建与技能引导操作。它调用 `ctx.layout.setMode('code')`，通过 workspaces runtime 启动会话，等待新会话成为当前会话，再将合成提示词作为排队文本轮发送。
 
-插件来源表单（`PluginSourceDialog.tsx`）与云端目录桥共用同一标准：表单经 `@deepseek-ai/dsh-plugin-manager/source` 校验，并渲染 Host 将安装的 spec；`MarketsApp` 给内嵌目录一个 `pluginsHost` 端口，其 `install` 归一化条目公布的来源并打开 store 的安装会话。页面把进度弹窗挂在官方/已安装名册之外，因此从云端 chip 或添加菜单发起的安装会显示在那里，而这两个名册仍为自己发起的安装挂载各自的副本。
+插件来源表单和 SDKWork Marketplace 共用 `@deepseek-ai/dsh-plugin-manager/source` 校验。生成的 Plugins App SDK 提供目录记录；Host 适配器把 Git 或 Drive 制品描述转换成安装规格，通过同一个 store 和安装弹窗执行。Drive 文件记录携带 SHA-256 校验和，由压缩包安装器验证。
 
 远程专家创建流程运行在 `expertsHost.tsx`——每个 SDKWork 界面包各自持有的会话/端口适配模板：它把 Agents、Memory、Voice、Skills、Knowledgebase、Drive 六个生成客户端绑定到活动网关与 IAM 会话（未登录时请求在登录闸口等待），随环境变化重建，并向创建入口上报网关就绪状态。能力包的创建界面（基础信息对话框与编辑器）按需代码分割加载；知识选择适配器在该界面加载时绑定，因为它的状态住在能力包自己的模块注册表里。
 
-连接器 tab 的框架协议属于连接器插件而非本包：页面向其父框架索取工作空间作用域（`mcp-connector:workspace-context-request`，加载时与每次请求时都会回答），并要求它把示例 Prompt 打开成一个会话（`mcp-connector:start-session`，以 `mcp-connector:start-session-result` 应答）。`mcpConnectorPanel.ts` 持有这些消息名与面板 key，`connectorBridge.ts` 把本应用的工作区/会话快照映射成作用域——当前会话所在的 Workspace，否则最近使用的那一个，否则唯一列出的那一个——并把交接委托给 `uiWorkspace.startSession(workspaceId, { prompt, whenDraftExists: 'replace' })`，按每次交接解析，因此更晚激活的行仍然有效；这里不创建任何会话。`McpConnectorSurface.tsx` 只接受来自自己这个 iframe、且来源为本应用同源的这两类请求。连接器的 `main` 注册才决定 tab 是否显示面板：这里用的是技能市场同一套 `main` ledger 观察（`mainPanelWatch.ts`），因此两个面板都不需要各自的包提供客户端服务。
+连接器 tab 的框架协议属于 SDKWork MCP 连接器插件而非本包：页面向其父框架索取工作空间作用域（`mcp-connector:workspace-context-request`，加载时与每次请求时都会回答），并要求它把示例 Prompt 打开成一个会话（`mcp-connector:start-session`，以 `mcp-connector:start-session-result` 应答）。`mcpConnectorPanel.ts` 持有这些消息名与面板 key，`connectorBridge.ts` 把本应用的工作区/会话快照映射成作用域——当前会话所在的 Workspace，否则最近使用的那一个，否则唯一列出的那一个——并把交接委托给 `uiWorkspace.startSession(workspaceId, { prompt, whenDraftExists: 'replace' })`，按每次交接解析，因此更晚激活的行仍然有效；这里不创建任何会话。`McpConnectorSurface.tsx` 只接受来自自己这个 iframe、且来源为本应用同源的这两类请求。连接器的 `main` 注册才决定 tab 是否显示面板：这里用的是技能市场同一套 `main` ledger 观察（`mainPanelWatch.ts`），因此两个面板都不需要各自的包提供客户端服务。
 
-被内嵌的页面自带一套靛蓝强调色族，而本仓库不编辑那个包，因此由框架的拥有者承载主题：`connectorTheme.ts` 在每次加载时向面板文档追加一个 style 元素，把 `--accent`、`--accent-hover`、`--accent-light` 重指向宿主品牌阶梯（浅色面板的 hover 取 600 阶，深色取 400 阶，`--accent-light` 与面板自己的 `--card` 混出）。状态色、中性面与文字色仍归面板。这三个变量名是与已发布产物之间的软契约，与面板 key、框架协议一起由 bundle 验收用例钉住。
+被内嵌页面是一份独立文档，因此既不继承本页的样式表也不继承它的配色方案。面板自己的样式表是「先读宿主令牌」的：每一处表面、文字、强调色、圆角与海拔都读 `--dsw-*` 别名并带独立回退（扁平、无边框、无阴影），而 `connectorTheme.ts` 在每次加载与每次主题切换时把这些别名的**宿主计算值**连同解析后的 `color-scheme` 注入面板文档（`--accent` 取 `state-business-primary`，主按钮填充取 `button-primary-fill` + `label-primary-foreground`，主色调取 `state-business-tertiary`），因此应用换主题、换 OEM 品牌或改令牌时面板同步变化，面板不需要第二份配色。`--accent`、`--accent-hover`、`--accent-light` 三个变量名是与已发布产物之间的软契约，与面板 key、框架协议一起由 bundle 验收用例钉住。
+
+主题随应用解析后的模式走，而不是操作系统：注入的 `:root` 声明 `color-scheme`，ifram 元素本身也带同一个 `color-scheme`，深色应用里不会先闪一帧白。
 
 </details>
-
-## 运行时不变量
-
-不发布运行时不变量伴随检查；模式状态保存在布局 store 的声明动作集合中，入口/页面注册遵循 keyed 分发；store/模式一致性直接由本包的客户端行为规格测试覆盖。

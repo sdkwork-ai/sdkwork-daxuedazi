@@ -41,6 +41,10 @@ lib/
 !bin/lib/
 # ...except SDKWork Dart package sources, which APP_FLUTTER_UI_SPEC.md places under lib/.
 !apps/sdkwork-birdcoder2-flutter-mobile/packages/*/lib/
+# ...except a committed in-tree plugin build: `plugins/<name>/lib/` is source for a
+# plugin that is not a git submodule, exactly as the git-linked plugins ship theirs
+# from their own repositories.
+!plugins/*/lib/
 *.tsbuildinfo
 pnpm-debug.log
 .pnpm-store/
@@ -282,3 +286,11 @@ build/
 # .git and is not a registered submodule here, so committing it would record a
 # bare gitlink with no URL to clone from.
 /plugins/dsh-market/
+
+# Local market visual-check diagnostics: Playwright screenshots and catalog dumps.
+/apps/web/artifacts/
+
+# The dsh-mcp-connector git submodule was retired upstream in favour of the
+# first-party plugins/sdkwork-mcp-connector. A stale local checkout must not be
+# re-recorded as a bare gitlink with no .gitmodules entry.
+/plugins/dsh-mcp-connector/

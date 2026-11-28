@@ -10,10 +10,16 @@
   ],
   "references": [
     {
+      "path": "../../host/sdkwork-skillhub"
+    },
+    {
       "path": "../locale/tsconfig.client.json"
     },
     {
       "path": "../runtime"
+    },
+    {
+      "path": "../store"
     },
     {
       "path": "../ui-sdkwork-app-modes"

@@ -3,38 +3,38 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/client/ui-sdkwork-markets/README.md
 /:
-  en: 83563dfe4216dc2a
-  zh: 0e4206990f44ebe0
+  en: 3b213ce2580b4621
+  zh: 4ee4786774fb78b8
 /deepseek-ai-dsh-client-ui-sdkwork-markets:
   en: abadad5cdc4a2501
   zh: 02e746625d985b24
 /deepseek-ai-dsh-client-ui-sdkwork-markets/summary:
-  en: da36664f9d883b40
-  zh: d18ee7c4ba68c327
+  en: ce3c74cf06aad514
+  zh: 38dfb0c06a6e7dd6
 /deepseek-ai-dsh-client-ui-sdkwork-markets/table-of-contents:
-  en: 141db42e447a4f76
-  zh: 091099fd8e6d8878
+  en: ffd640d553db616a
+  zh: ad857ca879b589bb
 /deepseek-ai-dsh-client-ui-sdkwork-markets/runtime-requirements:
-  en: 7c7a502ab230a327
-  zh: cc6f078b51a21282
+  en: d35176d15496ff16
+  zh: 7c00a48baf7459c9
 /deepseek-ai-dsh-client-ui-sdkwork-markets/browser-bundle:
-  en: 77edd77d0ef00fd9
-  zh: 4825bc4760a66aba
-/deepseek-ai-dsh-client-ui-sdkwork-markets/composer-experts-entry:
-  en: 8bfc8888f1517ade
-  zh: 91382cfe51544ae2
+  en: 155ea46e419231d1
+  zh: 098aac6632fd3d1e
+/deepseek-ai-dsh-client-ui-sdkwork-markets/runtime-invariants:
+  en: f548a014e55b82cd
+  zh: 144a59b105226e80
+/deepseek-ai-dsh-client-ui-sdkwork-markets/understand-the-implementation:
+  en: bc41b5cfc36d5747
+  zh: 042847a1b9dc82c4
 /deepseek-ai-dsh-client-ui-sdkwork-markets/model-experience:
-  en: 41219a2c36670ac1
-  zh: 80cc20d0f990e10d
+  en: 45a1efe49dda99e6
+  zh: c687cf14b723208e
 /deepseek-ai-dsh-client-ui-sdkwork-markets/model-experience/kv-cache-effect:
   en: 22773f28554e56ea
   zh: 15d7403386053700
 /deepseek-ai-dsh-client-ui-sdkwork-markets/known-limitations-and-deferred-work:
-  en: 789671acc63d11e6
-  zh: dca4a066b918fa2c
+  en: 48bbd4de0aaf335a
+  zh: d362c8fdfec122b7
 /deepseek-ai-dsh-client-ui-sdkwork-markets/known-limitations-and-deferred-work/dev-note:
-  en: 74785a3e4d913870
-  zh: 871490d6dc2950a9
-/deepseek-ai-dsh-client-ui-sdkwork-markets/runtime-invariants:
-  en: f548a014e55b82cd
-  zh: 144a59b105226e80
+  en: c2e041d36eda2ec6
+  zh: aeb31e80cdaebd29

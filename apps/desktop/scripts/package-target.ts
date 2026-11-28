@@ -544,9 +544,9 @@ async function main(): Promise<void> {
  * install executes, so the shebang is normalized to the form that runs there.
  *
  * The executable set is the plugin's `bin/*` files plus every path the
- * manifest's `bin` field names (string or map form): `dsh-mcp-connector`
- * declares its entry at `scripts/probe-connector.mjs`, outside `bin/`, and the
- * 0.2.2-alpha.4 Windows lanes failed on exactly that file.
+ * manifest's `bin` field names (string or map form): a plugin that declares its
+ * entry outside `bin/` (a `scripts/*.mjs` probe, say) otherwise keeps a CRLF
+ * shebang through packing, and the Windows lanes failed on exactly that file.
  * @param directory - absolute plugin directory about to be packed.
  */
 function normalizePackedPluginShebangs(directory: string): void {
@@ -653,6 +653,7 @@ export async function packageTarget(
   await execute(invocation.unsigned ? ['run', 'build', '--profile', 'local'] : ['run', 'build:official'], buildEnv, REPOSITORY_ROOT)
   // A failed preparation records itself so the sibling lane stops before its
   // next stage instead of racing the one that already refused.
+  if (target.platform === 'darwin' || target.platform === 'win32') await execute(['run', 'build:native', '--arch', target.arch], buildEnv)
   let preparationFailure: { error: unknown } | undefined
   const executePreparation = async (args: readonly string[], env: NodeJS.ProcessEnv, cwd?: string): Promise<void> => {
     if (preparationFailure !== undefined) throw preparationFailure.error

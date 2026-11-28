@@ -5,7 +5,15 @@
    market follows the running theme in both schemes. */
 
 .page {
+  position: relative;
   height: 100%;
+  /* A mode frame hands this page a height, but a frame that sizes its slot by
+     content would let the page grow past the window: the column around it then
+     clips the overflow and no panel inside can be short enough to scroll. The
+     viewport cap keeps the page bounded in either frame, so the panel always has
+     a height to scroll in. */
+  max-height: 100vh;
+  max-height: 100dvh;
   display: flex;
   flex-direction: column;
   min-height: 0;
@@ -15,15 +23,23 @@
   background: var(--dsw-alias-bg-base);
 }
 
-/* Category header: tabs lead, tools trail, one row across the column top. */
-.header {
+/* Category header: tabs lead, tools trail, one row across the column top. The
+   page is flat and borderless, so no row carries a divider: whitespace and the
+   controls' own fills separate the bands. */
+.header,
+.pluginMarketHeader {
   flex: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
   padding: 10px 16px;
-  border-bottom: 0.5px solid var(--dsw-alias-border-l3);
+}
+
+/* The Plugins catalog's row is the same header: the embedded catalog draws no
+   header of its own, so this row owns its search and action pair too. */
+.pluginMarketHeader {
+  background: var(--dsw-alias-bg-base);
 }
 
 /* Catalog tools: the search field plus the my-catalog affordance. */
@@ -38,17 +54,23 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  width: 240px;
-  height: 30px;
-  padding: 0 10px;
-  border: 0.5px solid var(--dsw-alias-border-l2);
-  border-radius: 8px;
-  background: var(--dsw-alias-bg-layer-1);
+  width: 200px;
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--dsw-alias-border-l2);
+  border-radius: 10px;
+  background: var(--dsw-alias-bg-base);
   color: var(--dsw-alias-label-tertiary);
 }
 
-.search:focus-within {
+.search:hover {
   border-color: var(--dsw-alias-border-l3);
+}
+
+.search:focus-within {
+  border-color: var(--dsw-alias-state-business-primary);
+  outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline-offset: 1px;
 }
 
 .searchIcon {
@@ -73,6 +95,55 @@
   outline: none;
 }
 
+/* The Skills catalog's installed filter: a hairline chip beside the search
+   field, filled while the grid is filtered to installed skills. */
+.installedFilter {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 14px;
+  border: 1px solid var(--dsw-alias-border-l2);
+  border-radius: 10px;
+  background: var(--dsw-alias-bg-base);
+  color: var(--dsw-alias-label-primary);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 20px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.installedFilter:hover {
+  border-color: var(--dsw-alias-border-l3);
+  background: var(--dsw-alias-interactive-bg-hover);
+}
+
+.installedFilter:focus-visible {
+  outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline-offset: 2px;
+}
+
+.installedFilterActive {
+  border-color: transparent;
+  background: var(--dsw-alias-interactive-bg-active);
+}
+
+.installedFilterActive:hover {
+  border-color: transparent;
+  background: var(--dsw-alias-interactive-bg-active);
+}
+
+.toolIcon {
+  flex: none;
+  color: var(--dsw-alias-label-secondary);
+}
+
+.installedFilterActive .toolIcon {
+  color: var(--dsw-alias-label-primary);
+}
+
 /* The my-catalog affordance renders inert on Connectors until the catalog
    and account actions land: full-contrast styling stays, but the cursor
    stays off. The Experts tab's affordance is live — it opens the full-page
@@ -81,11 +152,11 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 30px;
-  padding: 0 12px;
-  border: 0.5px solid var(--dsw-alias-border-l2);
-  border-radius: 8px;
-  background: var(--dsw-alias-bg-layer-1);
+  height: 34px;
+  padding: 0 14px;
+  border: 1px solid var(--dsw-alias-border-l2);
+  border-radius: 10px;
+  background: var(--dsw-alias-bg-base);
   color: var(--dsw-alias-label-primary);
   font-size: 13px;
   font-weight: 500;
@@ -110,15 +181,13 @@
    Skills, Connectors), splitting each tab between its cloud catalog (the
    leading chip and the landing view) and the rest of that category's views.
    The row collapses out of the DOM for the categories that do not mount it,
-   so it never adds chrome to Experts. The divider is a hairline that groups
-   the two "this app" plugin chips without breaking the row's flow. */
+   so it never adds chrome to Experts. */
 .subTabs {
   flex: none;
   display: flex;
   align-items: center;
   gap: 6px;
   padding: 6px 16px 8px;
-  border-bottom: 0.5px solid var(--dsw-alias-border-l3);
   background: var(--dsw-alias-bg-base);
 }
 
@@ -128,7 +197,7 @@
   gap: 6px;
   height: 24px;
   padding: 0 10px;
-  border: 1px solid transparent;
+  border: 0;
   border-radius: 999px;
   corner-shape: round;
   background: transparent;
@@ -138,7 +207,7 @@
   line-height: 18px;
   cursor: pointer;
   white-space: nowrap;
-  transition: background 120ms, color 120ms, border-color 120ms;
+  transition: background 120ms, color 120ms;
 }
 
 .subTab:hover {
@@ -147,24 +216,23 @@
 }
 
 .subTabActive {
-  background: var(--dsw-alias-bg-layer-2);
-  border-color: var(--dsw-alias-border-l3);
+  background: var(--dsw-alias-interactive-bg-active);
   color: var(--dsw-alias-label-primary);
 }
 
 .subTabActive:hover {
-  background: var(--dsw-alias-bg-layer-2);
+  background: var(--dsw-alias-interactive-bg-active);
 }
 
 .subTabIcon {
   flex: none;
 }
 
-.subTabDivider {
-  width: 0.5px;
-  height: 14px;
-  margin: 0 4px;
-  background: var(--dsw-alias-border-l3);
+/* A group break is whitespace: the market chip separates from the local views
+   by a wider gap, not a rule. */
+.subTabBreak {
+  flex: none;
+  width: 6px;
 }
 
 /* The active market's panel: fills the column below the header; each panel
@@ -182,14 +250,416 @@
    panel provides one — the whole embedded page (hero banner, filter bar,
    card grid) scrolls together as a single column. */
 .marketScroll {
-  flex: 1;
+  /* Basis auto, not 0: in a column whose height is not definite a zero basis
+     collapses the panel to nothing, while a content basis is capped by the
+     page's viewport limit and then shrunk to the space left. With a definite
+     height both forms behave the same. */
+  flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
+  overflow-x: hidden;
+  /* Keep the rail's space reserved so the panel never reflows on scroll and the
+     scrollbar is visible as soon as content overflows. */
+  scrollbar-gutter: stable;
   overscroll-behavior: contain;
   /* Elevated-surface scrollbar rebind (ui-theme scrollbar.css contract): the
      panel scrolls over the layer-2 page background. */
   --dsh-scrollbar-thumb: var(--dsw-alias-scrollbar-bg-l2);
   --dsh-scrollbar-thumb-hover: var(--dsw-alias-scrollbar-hover-l2);
+}
+
+/* AppFrame contains SDK surfaces for window-safe fixed overlays. Keep the
+   catalog's scrollport inside that containment boundary so its content and
+   paging sentinel share the same scroll root. */
+.pluginMarketViewport {
+  scrollbar-gutter: auto;
+}
+
+.pluginMarketplace {
+  height: 100%;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
+}
+
+/* Embedded Plugins catalog density. The component keeps search, filtering and
+   installation behavior; these rules give that component the same compact
+   header and type scale as the Experts page. */
+.pluginMarketplace :global(main) {
+  font-size: 13px;
+  line-height: 20px;
+}
+
+/* The embedded catalog draws no toolbar of its own — the page's header row
+   owns the search and the action pair — so nothing here is pinned over it. The
+   catalog's wrappers stay unpositioned so its first row keeps its place in the
+   page's column. */
+.marketScroll,
+.pluginMarketplace,
+.pluginMarketplace :global(main) {
+  position: static;
+}
+
+/* The category strip keeps one row: a catalog with more categories than fit
+   shows the trailing toggle, which wraps them onto further rows on request. */
+.pluginMarketplace :global(main > nav) {
+  gap: 4px;
+  padding: 6px 16px 8px;
+}
+
+.pluginMarketplace :global(main > nav button) {
+  min-height: 26px;
+  padding: 0 10px;
+  border: 0;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+}
+
+/* The trailing toggle is an icon control, not a chip: one square wash that sits
+   on the row's trailing edge and hides the chip it covers. */
+.pluginMarketplace :global(main > nav [data-category-toggle]) {
+  width: 28px;
+  min-width: 28px;
+  height: 28px;
+  min-height: 28px;
+  padding: 0;
+  border-radius: 999px;
+  background: var(--dsw-alias-interactive-bg-active);
+  color: var(--dsw-alias-label-primary);
+  /* Fade on both sides: the chips run under the control and stop at the strip's
+     trailing inset, so nothing peeks past it. */
+  box-shadow:
+    -16px 0 12px 8px var(--dsw-alias-bg-base),
+    16px 0 12px 8px var(--dsw-alias-bg-base);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pluginMarketplace :global(main > nav button:hover) {
+    background: var(--dsw-alias-interactive-bg-hover);
+  }
+
+  .pluginMarketplace :global(main > nav [data-category-toggle]:hover) {
+    background: var(--dsw-alias-interactive-bg-active);
+  }
+}
+
+/* The catalog marks its selected category with a white wash, which disappears
+   on the white light-theme page; the host's selected-surface alias stays
+   visible in both themes. */
+.pluginMarketplace :global(main > nav button[class*="categoryActive"]) {
+  background: var(--dsw-alias-interactive-bg-active);
+}
+
+.pluginMarketplace :global(main > div) {
+  padding: 8px 16px 32px;
+}
+
+.pluginMarketplace :global(main h1) {
+  margin: 24px 0 12px;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 22px;
+}
+
+.pluginMarketplace :global(main section) {
+  gap: 12px;
+}
+
+.pluginMarketplace :global(main article) {
+  gap: 12px;
+  min-height: 96px;
+  padding: 12px;
+  border-radius: 12px;
+}
+
+/* The catalog's featured card and its install buttons are flat surfaces: the
+   sibling card paints a white/transparent frame that dissolves into the light
+   page, and its buttons draw an outline. Here the card is one neutral wash and
+   a button is the same wash, so a control never reads by its stroke. */
+.pluginMarketplace :global(main article[class*="featureCard"]) {
+  border: 0;
+  background: var(--dsw-alias-interactive-bg-hover);
+}
+
+.pluginMarketplace :global(main article > span:first-child) {
+  gap: 6px;
+}
+
+.pluginMarketplace :global(main article > span:first-child > span:first-child) {
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.pluginMarketplace :global(main article > span:first-child > span:nth-child(2)),
+.pluginMarketplace :global(main article > span:first-child > button:nth-child(2)) {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 22px;
+}
+
+.pluginMarketplace :global(main article > span:first-child > span:nth-child(3)) {
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.pluginMarketplace :global(main article > span:first-child + img) {
+  width: 80px;
+  height: 80px;
+  border-radius: 10px;
+  background: var(--dsw-alias-interactive-bg-active);
+}
+
+.pluginMarketplace :global(main article > img:first-child),
+.pluginMarketplace :global(main article > div:first-child[aria-hidden="true"]) {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  font-size: 16px;
+}
+
+/* The sibling paints the plugin tiles with a white wash, which disappears on
+   the light page, and the fallback initial sits on no fill at all; the host's
+   selected-surface wash keeps both tiles visible in either theme. */
+.pluginMarketplace :global(main article > img:first-child),
+.pluginMarketplace :global(main article > div:first-child[aria-hidden="true"]) {
+  background: var(--dsw-alias-interactive-bg-active);
+}
+
+.pluginMarketplace :global(main article > div:nth-child(2) > div:first-child) {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+}
+
+.pluginMarketplace :global(main article > div:nth-child(2) > div:nth-child(2)) {
+  margin-top: 2px;
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.pluginMarketplace :global(main article > div:nth-child(2) > div:nth-child(3)) {
+  font-size: 12px;
+  line-height: 18px;
+}
+
+/* Install, update and remove controls sit in the catalog's own control group:
+   the row's trailing span, and the featured card's trailing group inside the
+   copy. Both draw the same compact fill-only button. */
+.pluginMarketplace :global(main article > span:last-child span button),
+.pluginMarketplace :global(main article > span:first-child > span:last-child span button) {
+  min-height: 28px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--dsw-alias-interactive-bg-hover);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pluginMarketplace :global(main article > span:last-child span button:not(:disabled):hover),
+  .pluginMarketplace :global(main article > span:first-child > span:last-child span button:not(:disabled):hover) {
+    background: var(--dsw-alias-interactive-bg-active);
+  }
+}
+
+/* The installed marker is a tint-only pill: the sibling frames it with a
+   hairline that reads as chrome, and the host's selected wash carries the
+   phase in both themes. */
+.pluginMarketplace :global(main span[class*="installedBadge"]) {
+  border: 0;
+  background: var(--dsw-alias-interactive-bg-active);
+  color: var(--dsw-alias-label-primary);
+}
+
+.pluginMarketplace :global(main > div > button),
+.pluginMarketplace :global(main > div > div > button) {
+  min-height: 30px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--dsw-alias-interactive-bg-hover);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pluginMarketplace :global(main > div > button:not(:disabled):hover),
+  .pluginMarketplace :global(main > div > div > button:not(:disabled):hover) {
+    background: var(--dsw-alias-interactive-bg-active);
+  }
+}
+
+.pluginMarketplace :global(main p) {
+  font-size: 15px;
+  line-height: 22px;
+}
+
+.pluginMarketplace :global(main div[aria-busy="true"] > div) {
+  min-height: 96px;
+  background: var(--dsw-alias-interactive-bg-hover);
+}
+
+/* The embedded App Store catalogs (experts, MCP connectors) ship the store's
+   own framed card language: every card, chip, footer rule and empty panel
+   carries a hairline, and cards lift with a shadow on hover. This page is flat
+   and borderless, so inside its panel those frames collapse: fills carry the
+   grouping instead. A store card is painted with the store's own white panel
+   fill, which on this page's white background has no affordance of its own —
+   that is what the frames are for there. The host's interactive wash replaces
+   it, so the card stays legible once its frame is gone.
+
+   Dialogs keep their own elevation: the scrim and the overlay shadow separate
+   them, and the modal frame is an overlay edge, not a card frame. */
+.panelArea [data-sdk-surface='markets-experts'] [class*='border-store-'],
+.panelArea [data-sdk-surface='markets-mcp'] [class*='border-store-'] {
+  border-color: transparent;
+}
+
+.panelArea [data-sdk-surface='markets-experts'] [class~='rounded-store-card'],
+.panelArea [data-sdk-surface='markets-mcp'] [class~='rounded-store-card'] {
+  background: var(--dsw-alias-interactive-bg-hover);
+}
+
+/* The category chips rest on the store's panel fill; on this page's white
+   background that is the page itself, so an unselected chip would dissolve
+   without the hairline this page removes. */
+.panelArea [data-sdk-surface='markets-experts'] button[class~='bg-store-surface'],
+.panelArea [data-sdk-surface='markets-mcp'] button[class~='bg-store-surface'] {
+  background: var(--dsw-alias-interactive-bg-hover);
+}
+
+.panelArea [data-sdk-surface='markets-experts'] [class~='shadow-sm'],
+.panelArea [data-sdk-surface='markets-experts'] [class*='hover:shadow-lg'],
+.panelArea [data-sdk-surface='markets-mcp'] [class~='shadow-sm'],
+.panelArea [data-sdk-surface='markets-mcp'] [class*='hover:shadow-lg'] {
+  box-shadow: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .panelArea [data-sdk-surface='markets-experts'] :is([class~='bg-store-surface'], [class~='bg-store-subtle'])[class~='cursor-pointer']:hover,
+  .panelArea [data-sdk-surface='markets-mcp'] :is([class~='bg-store-surface'], [class~='bg-store-subtle'])[class~='cursor-pointer']:hover {
+    background-color: var(--dsw-alias-interactive-bg-active);
+  }
+}
+
+/* The connector status is one short phrase; the card header squeezes it, and
+   the squeezed pill breaks its label onto two lines. */
+.panelArea [data-sdk-surface='markets-mcp'] span[class~='inline-flex'][class~='rounded-full'] {
+  flex: none;
+  white-space: nowrap;
+}
+
+/* Four columns leave a 248px card at this panel width: the header's trailing
+   badge (a featured mark, or the connector's status phrase) then squeezes the
+   title down to about two characters. Three columns keep both titles readable;
+   below the store's own 48rem tier its 1/2/3-column ramp still applies. */
+@container (min-width: 48rem) {
+  .panelArea [data-sdk-surface='markets-experts'] [class~='grid'],
+  .panelArea [data-sdk-surface='markets-mcp'] [class~='grid'] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* The connector card's connect control is the store's muted pill, which has no
+   affordance on this page's flat card fill: in the light scheme it is a
+   near-white pill on the card wash. The page's control wash carries it in both
+   schemes, the same fill the plugin catalog's install buttons take. */
+.panelArea [data-sdk-surface='markets-mcp'] button[class*='bg-store-subtle'] {
+  background: var(--dsw-alias-interactive-bg-hover);
+  color: var(--dsw-alias-label-primary);
+  box-shadow: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .panelArea [data-sdk-surface='markets-mcp'] button[class*='bg-store-subtle']:hover {
+    background: var(--dsw-alias-interactive-bg-active);
+  }
+}
+
+/* The 专家市场 subtab is the expert-library UI, which ships its own framed
+   chrome: a bordered section card, ringed tab strip, outlined selects, cards
+   with hairlines and ruled action rows. Inside this page those frames collapse
+   the same way: the wash carries the grouping, the rules disappear. The
+   library's selectors are wrapped in `:global()` because the module would
+   otherwise hash `aag-*` into this file's own scope, matching nothing. The
+   `!important` pair answers the library's own important rules. */
+.panelArea :global(.aag-section-card),
+.panelArea :global(.aag-expert-card) {
+  border-color: transparent;
+  background: var(--dsw-alias-interactive-bg-hover);
+}
+
+.panelArea :global(.aag-expert-card):hover {
+  border-color: transparent;
+}
+
+.panelArea :global(.aag-card-actions) {
+  border-top-color: transparent;
+  background: transparent;
+}
+
+.panelArea :global(.aag-card-action + .aag-card-action) {
+  border-left-color: transparent;
+}
+
+.panelArea :global(.aag-division-pill) {
+  border-color: transparent;
+}
+
+.panelArea :global(.aag-chip) {
+  background: var(--dsw-alias-interactive-bg-hover);
+}
+
+.panelArea :global(.aag-library-tabs) {
+  background: var(--dsw-alias-interactive-bg-hover) !important;
+  box-shadow: none !important;
+}
+
+.panelArea :global(.aag-library-tabs > span[aria-hidden='true']) {
+  border-color: transparent !important;
+}
+
+.panelArea :global(.aag-menu-select-trigger),
+.panelArea :global(.aag-settings-links button) {
+  border-color: transparent;
+  background: var(--dsw-alias-interactive-bg-hover);
+  box-shadow: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .panelArea :global(.aag-menu-select-trigger):hover,
+  .panelArea :global(.aag-settings-links button):hover {
+    background: var(--dsw-alias-interactive-bg-active);
+  }
+}
+
+.panelArea :global(.aag-empty) {
+  border: 0;
+  background: transparent;
+}
+
+/* The library's host input and its outlined small buttons are the shelf's
+   remaining framed controls; they take the same wash as every other control
+   here. The outlined class is named by the library's button module, so the
+   attribute match carries that variant without pinning its build hash. */
+.panelArea :global(.aag-host-input) {
+  border-color: transparent;
+  background: var(--dsw-alias-interactive-bg-hover);
+}
+
+.panelArea :global(.aag-host-btn[class*='_outline_']) {
+  border-color: transparent;
+  background: var(--dsw-alias-interactive-bg-hover);
+  box-shadow: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .panelArea :global(.aag-host-btn[class*='_outline_']):hover:not(:disabled) {
+    background: var(--dsw-alias-interactive-bg-active);
+  }
 }
 
 /* Empty-category panel: the construction notice keeps the tab a complete
@@ -269,10 +739,10 @@
   flex: none;
   margin: 8px 16px;
   padding: 9px 12px;
-  border: 0.5px solid var(--dsw-alias-border-l3);
+  border: 0;
   border-radius: 6px;
   color: var(--dsw-alias-label-secondary);
-  background: var(--dsw-alias-bg-layer-1);
+  background: color-mix(in srgb, var(--dsw-alias-state-error-primary) 10%, transparent);
   font-size: 12px;
   line-height: 18px;
   overflow-wrap: anywhere;
@@ -291,14 +761,93 @@
 }
 
 /* The connector panel is one same-origin page in a frame: it owns its whole
-   layout and its own light/dark scheme, so the frame is only the viewport. */
+   layout, and its color scheme is the application's resolved one — the surface
+   sets it inline on the element and projects the host tokens into the page, so
+   the frame is only the viewport. */
 .connectorFrame {
   flex: 1;
   width: 100%;
   min-height: 0;
   border: none;
   background: transparent;
-  color-scheme: light dark;
+}
+
+/* The connector page's own toolbar lives in this header row (the Skills tab's
+   arrangement): three view chips with the page's counts, the search field the
+   page obeys, and the add action that opens the page's add dialog. The chips
+   are flat — fill, no stroke — and the active one is the only filled chip. */
+.connectorViews {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+}
+
+.connectorViewChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 20px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.connectorViewChip:hover {
+  background: var(--dsw-alias-interactive-bg-hover);
+  color: var(--dsw-alias-label-primary);
+}
+
+.connectorViewChip:focus-visible {
+  outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline-offset: 2px;
+}
+
+.connectorViewChipActive {
+  background: var(--dsw-alias-interactive-bg-active);
+  color: var(--dsw-alias-label-primary);
+}
+
+.connectorViewCount {
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.connectorViewChipActive .connectorViewCount {
+  color: var(--dsw-alias-label-secondary);
+}
+
+/* The header's refresh control: an icon-only ghost button beside the add action. */
+.connectorRefresh {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
+  cursor: pointer;
+}
+
+.connectorRefresh:hover {
+  background: var(--dsw-alias-interactive-bg-hover);
+  color: var(--dsw-alias-label-primary);
+}
+
+.connectorRefresh:focus-visible {
+  outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline-offset: 2px;
 }
 
 /* An embedded panel's surface, unavailable: a single card, centered in
@@ -314,10 +863,10 @@
   flex-direction: column;
   align-items: center;
   gap: 12px;
-  border: 0.5px solid var(--dsw-alias-border-l3);
+  border: 0;
   border-radius: 16px;
   corner-shape: round;
-  background: var(--dsw-alias-bg-layer-1);
+  background: var(--dsw-alias-interactive-bg-hover);
   text-align: center;
 }
 
@@ -329,7 +878,7 @@
   justify-content: center;
   border-radius: 9999px;
   corner-shape: round;
-  background: var(--dsw-alias-bg-layer-2);
+  background: var(--dsw-alias-interactive-bg-active);
   color: var(--dsw-alias-label-primary);
 }
 

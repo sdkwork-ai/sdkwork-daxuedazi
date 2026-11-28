@@ -1,7 +1,7 @@
 /** Build and launch the unpackaged Electron shell; `--online` targets the production tier with a request log. */
 
 import { spawn, execFileSync } from 'node:child_process'
-import { cpSync, existsSync, readFileSync, rmSync, statSync } from 'node:fs'
+import { cpSync, existsSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { homedir } from 'node:os'
 import { join, resolve } from 'node:path'
@@ -31,6 +31,15 @@ import { UPSTREAM_DSH_HOME_DIR_NAME, brandHomePath, resolveRuntimeBrand } from '
 import { applyDevelopmentGateway, resolveDevelopmentGateway } from './development-gateway.ts'
 import { parseDevelopmentArguments, type DevelopmentArguments } from './development-arguments.ts'
 import { assertDevelopmentLanePortFree } from './development-ports.ts'
+import {
+  acquireDevelopmentLauncherLock,
+  claimDevelopmentLane,
+  clearLaneInstance,
+  laneIdentityMarkers,
+  laneInstancePath,
+  writeLaneInstance,
+} from './development-lane-instance.ts'
+import { buildNativePackage, nativeBuildEnvironment, nativePackageBuildAt, type NativePackageBuild } from './native-package-builds.mjs'
 import { INSECURE_TLS_ELECTRON_SWITCH, ONLINE_REQUEST_LOG_VARIABLE, PRODUCTION_GATEWAY_URL, PRODUCTION_PROFILE_ID, insecureTlsLaunchEnvironment, onlineBuildEnvironment, onlineLaunchEnvironment } from './online-debug-launch.ts'
 
 const APP_ROOT = resolve(import.meta.dirname, '..')
@@ -73,9 +82,11 @@ class ChildExitError extends Error {
   }
 }
 
-async function run(command: string, args: readonly string[], cwd: string, environment = process.env): Promise<void> {
+async function run(command: string, args: readonly string[], cwd: string, environment = process.env,
+  onSpawn?: (pid: number | undefined) => void): Promise<void> {
   await new Promise<void>((resolvePromise, reject) => {
     const child = spawn(command, args, { cwd, env: environment, stdio: 'inherit' })
+    onSpawn?.(child.pid)
     child.once('error', reject)
     child.once('exit', (code, signal) => {
       if (code === 0) resolvePromise()
@@ -151,15 +162,17 @@ const BREAKPOINT_HINT = 'desktop development: STATUS_BREAKPOINT means the operat
  * @param args - command line switches followed by the application directory.
  * @param cwd - working directory of the child.
  * @param environment - composed launch environment.
+ * @param onSpawn - receives the child pid once it is running, for lane-instance tracking.
  */
 async function runElectron(
   executable: string,
   args: readonly string[],
   cwd: string,
   environment: NodeJS.ProcessEnv,
+  onSpawn?: (pid: number | undefined) => void,
 ): Promise<void> {
   try {
-    await run(executable, args, cwd, environment)
+    await run(executable, args, cwd, environment, onSpawn)
   } catch (error) {
     if (!(error instanceof ChildExitError) || error.status !== STATUS_BREAKPOINT) throw error
     throw new ChildExitError(`${error.message}\n${BREAKPOINT_HINT}`, error.status)
@@ -177,12 +190,31 @@ function installedHarnessHomes(): string[] {
   return [brandHomePath(brand), join(homedir(), UPSTREAM_DSH_HOME_DIR_NAME)]
 }
 
+/** Workspace packages declaring `dsh.native`; development loads them in place, so they build in their own directories. */
+function workspaceNativePackages(): NativePackageBuild[] {
+  const packages = join(REPOSITORY_ROOT, 'packages')
+  return readdirSync(packages, { withFileTypes: true }).filter(group => group.isDirectory())
+    .flatMap(group => readdirSync(join(packages, group.name), { withFileTypes: true }).filter(entry => entry.isDirectory())
+      .map(entry => nativePackageBuildAt(join(packages, group.name, entry.name))))
+    .filter(declaration => declaration !== undefined)
+}
+
+/** Lane state owned by one Electron launch, recorded so the next launch can replace a window hidden in the tray. */
+interface LaunchingLane {
+  readonly lane: DevelopmentLaneName
+  readonly port: number
+  readonly instancePath: string
+  readonly userData: string
+  readonly projectDir: string
+}
+
 async function launchElectron(
   sdkworkEnvironment: NodeJS.ProcessEnv,
   lane: DevelopmentLaneName,
   directories: DevelopmentLaneDirectories,
   webDist: string,
   insecureTls: boolean,
+  laneState: LaunchingLane,
 ): Promise<void> {
   const require = createRequire(import.meta.url)
   const electron: unknown = require('electron')
@@ -254,11 +286,27 @@ async function launchElectron(
   console.log(`desktop development: web page=${webDist}`)
   console.log(`desktop development: inspectors main=${String(mainPort)}, renderer=${String(rendererPort)}, host=${String(hostPort)}`
     + (lane === 'online' ? '; attach the debugger through chrome://inspect (renderer console) or your IDE inspector (main and host)' : ''))
+  // Record the shell as this lane's owner while it runs; the next launch can then
+  // replace a window that was closed into the tray instead of leaving the relaunch
+  // without a window to show.
+  const launch = async (executable: string, args: readonly string[]): Promise<void> => {
+    let launched: number | undefined
+    try {
+      await runElectron(executable, args, APP_ROOT, launchEnvironment, (pid) => {
+        launched = pid
+        if (pid !== undefined) {
+          writeLaneInstance(laneState.instancePath, { schemaVersion: 1, lane: laneState.lane, port: laneState.port, pid })
+        }
+      })
+    } finally {
+      if (launched !== undefined) clearLaneInstance(laneState.instancePath, launched)
+    }
+  }
   if (process.platform === 'darwin') {
     const executable = prepareDevelopmentApp({ electron, appRoot: APP_ROOT, directory: directories.stateRoot,
       home: laneHome.home, dshDir: directories.project, webDist, userData, webPort, mainPort, rendererPort, hostPort,
       openDevtools: launchEnvironment.DSH_DESKTOP_OPEN_DEVTOOLS! })
-    await runElectron(executable, [], APP_ROOT, launchEnvironment)
+    await launch(executable, [])
     return
   }
   let executable = electron
@@ -285,7 +333,7 @@ async function launchElectron(
     console.log('desktop development: chromium sandbox disabled (DSH_DESKTOP_DEV_NO_SANDBOX=1)')
   }
   arguments_.push(APP_ROOT)
-  await runElectron(executable, arguments_, APP_ROOT, launchEnvironment)
+  await launch(executable, arguments_)
 }
 
 async function main(): Promise<void> {
@@ -362,79 +410,109 @@ async function launchDevelopment(
 ): Promise<void> {
   const directories = developmentLaneDirectories(BUILD_ROOT, lane)
   const webEnvironment = developmentLaneWebEnvironment(lane)
-  // Adopt the upstream home-selection diagnostic, scoped to this lane's own state
-  // directory so an installed application's home is never adopted by inheritance.
-  // `developmentLaneHome` in launchElectron stays authoritative: it also refuses a
-  // home owned by any other brand on the machine, which this check cannot see.
-  const homeSelection = selectDevelopmentHome({
-    environment: process.env,
-    laneHome: directories.home,
-    installedHomes: installedHarnessHomes(),
-    allowInstalledHome: process.env.DSH_DESKTOP_DEV_INSTALLED_HOME === '1',
-  })
-  if (homeSelection.notice !== undefined) console.log(homeSelection.notice)
-  // A previous window of this lane owns this brand's lane web port; the Electron
-  // single-instance lock would only focus it and render that old Host's plugin
-  // snapshots instead of this build. Refuse before building, probing the same
-  // brand-derived port this lane will actually bind.
-  const launchBrand = resolveBrand(process.env)
-  await assertDevelopmentLanePortFree({
-    lane,
-    port: debugPort('DSH_DESKTOP_HOST_WEB_PORT', developmentLanePorts(launchBrand).web[lane]),
-  })
-  if (!options.skipBuild) {
-    // Each lane bakes its own deployment into the Web page: the development lane
-    // reads `.env.standalone.development`, the online lane the release's
-    // `.env.cloud.production`. The resolved gateway is the one launch-time value
-    // the file cannot carry (`--gateway`), so it goes through the build's
-    // explicit override channel.
-    const gatewayOverride = buildEnvironment.SDKWORK_BIRDCODER_PLATFORM_API_GATEWAY_HTTP_URL?.trim()
-    await runPackageScript('build:artifacts', REPOSITORY_ROOT, {
-      ...buildEnvironment,
-      DSH_WEB_BUILD_MODE: webEnvironment.environment,
-      DSH_WEB_DEPLOYMENT_PROFILE: webEnvironment.deploymentProfile,
-      ...gatewayOverride === undefined || gatewayOverride === ''
-        ? {}
-        : { DSH_WEB_SDKWORK_BIRDCODER_PLATFORM_API_GATEWAY_HTTP_URL: gatewayOverride },
+  const launcherLock = await acquireDevelopmentLauncherLock({ lane, stateRoot: directories.stateRoot })
+  try {
+    // Adopt the upstream home-selection diagnostic, scoped to this lane's own state
+    // directory so an installed application's home is never adopted by inheritance.
+    // `developmentLaneHome` in launchElectron stays authoritative: it also refuses a
+    // home owned by any other brand on the machine, which this check cannot see.
+    const homeSelection = selectDevelopmentHome({
+      environment: process.env,
+      laneHome: directories.home,
+      installedHomes: installedHarnessHomes(),
+      allowInstalledHome: process.env.DSH_DESKTOP_DEV_INSTALLED_HOME === '1',
     })
-    await runPackageScript('build', APP_ROOT, buildEnvironment)
+    if (homeSelection.notice !== undefined) console.log(homeSelection.notice)
+    const userData = resolve(process.env.DSH_DESKTOP_USER_DATA_DIR ?? directories.userData)
+    const instancePath = laneInstancePath(directories.stateRoot)
+    // A previous window of this lane owns this brand's lane web port and its
+    // instance record; claim it before building so a window closed into the tray
+    // does not leave this launch without a window.
+    const lanePort = debugPort('DSH_DESKTOP_HOST_WEB_PORT', developmentLanePorts(resolveBrand(process.env)).web[lane])
+    const claimed = await claimDevelopmentLane({
+      lane,
+      port: lanePort,
+      instancePath,
+      markers: laneIdentityMarkers({ stateRoot: directories.stateRoot, userData, home: homeSelection.home }),
+    })
+    if (claimed.replaced.length > 0) {
+      console.log(`desktop development: replaced the ${lane} lane window of the previous launch `
+        + `(pid ${claimed.replaced.join(', ')}); closing a window hides it, so it was still running`)
+    }
+    // The Electron single-instance lock would only focus a previous window and
+    // render that old Host's plugin snapshots instead of this build.
+    await assertDevelopmentLanePortFree({ lane, port: lanePort })
+    if (!options.skipBuild) {
+      // Each lane bakes its own deployment into the Web page: the development lane
+      // reads `.env.standalone.development`, the online lane the release's
+      // `.env.cloud.production`. The resolved gateway is the one launch-time value
+      // the file cannot carry (`--gateway`), so it goes through the build's
+      // explicit override channel.
+      const gatewayOverride = buildEnvironment.SDKWORK_BIRDCODER_PLATFORM_API_GATEWAY_HTTP_URL?.trim()
+      await runPackageScript('build:artifacts', REPOSITORY_ROOT, {
+        ...buildEnvironment,
+        DSH_WEB_BUILD_MODE: webEnvironment.environment,
+        DSH_WEB_DEPLOYMENT_PROFILE: webEnvironment.deploymentProfile,
+        ...gatewayOverride === undefined || gatewayOverride === ''
+          ? {}
+          : { DSH_WEB_SDKWORK_BIRDCODER_PLATFORM_API_GATEWAY_HTTP_URL: gatewayOverride },
+      })
+      await runPackageScript('build', APP_ROOT, buildEnvironment)
+      // Without a C++ toolchain, development uses the consumers' unavailable-addon
+      // fallbacks; native packages are built in their own workspace directories.
+      if (process.platform === 'darwin' || process.platform === 'win32') {
+        await runPackageScript('build:native', APP_ROOT, buildEnvironment).catch((error: unknown) => {
+          console.warn(`desktop development: shared-texture addons not built: ${error instanceof Error ? error.message : String(error)}`)
+        })
+      }
+      for (const declaration of workspaceNativePackages()) {
+        try { buildNativePackage(declaration, process.arch, nativeBuildEnvironment(process.arch)) } catch (error) {
+          console.warn(`desktop development: ${declaration.name} native addon not built: ${error instanceof Error ? error.message : String(error)}`)
+        }
+      }
+    }
+    assertLaneWebBuild(lane)
+    // Serve a snapshot of the page this launch verified: a later build for another
+    // lane rewrites the shared `apps/web/dist`, and a running shell must keep the
+    // document its own deployment produced.
+    const webDist = join(directories.stateRoot, 'web')
+    snapshotWebApplicationDist(join(REPOSITORY_ROOT, 'apps', 'web', 'dist'), webDist)
+    for (const path of [
+      join(APP_ROOT, 'lib', 'main.js'),
+      join(REPOSITORY_ROOT, 'apps', 'desktop-host', 'lib', 'index.js'),
+    ]) {
+      if (!existsSync(path)) throw new Error(`desktop development: missing built artifact ${path}`)
+    }
+    const version = packageVersion(join(APP_ROOT, 'package.json'), 'desktop package')
+    const pnpmVersion = packageVersion(join(APP_ROOT, 'node_modules', 'pnpm', 'package.json'), 'pnpm package')
+    const release: DesktopRelease = {
+      schemaVersion: 1,
+      version,
+      hostProtocolVersion: DESKTOP_HOST_PROTOCOL_VERSION,
+      nodeVersion: execFileSync(createRequire(import.meta.url)('electron') as string, ['-p', 'process.versions.node'],
+        { encoding: 'utf8', env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' } }).trim(),
+      pnpmVersion,
+    }
+    prepareDevelopmentProject({
+      // One project per lane: the directory is replaced on every preparation, so a
+      // shared one would let the other lane delete the runtime this lane serves from.
+      projectDir: directories.project,
+      cliDir: join(REPOSITORY_ROOT, 'apps', 'cli'),
+      hostDir: join(REPOSITORY_ROOT, 'apps', 'desktop-host'),
+      dependencyDir: join(REPOSITORY_ROOT, 'node_modules', '.pnpm', 'node_modules'),
+      release,
+      target: resolveDesktopBuildTarget(),
+    })
+    // The lane's own payload, never the release target directory a packaging run
+    // consumes and verifies.
+    await preparePrimaryRuntime({ output: directories.runtimeRoot })
+    await launchElectron(launchEnvironment, lane, directories, webDist, options.insecureTLS,
+      { lane, port: lanePort, instancePath, userData, projectDir: directories.project })
+  } finally {
+    // The started shell has its own record, so the claim never outlives a failed
+    // preparation or a launcher that stopped before spawning one.
+    launcherLock.release()
   }
-  assertLaneWebBuild(lane)
-  // Serve a snapshot of the page this launch verified: a later build for another
-  // lane rewrites the shared `apps/web/dist`, and a running shell must keep the
-  // document its own deployment produced.
-  const webDist = join(directories.stateRoot, 'web')
-  snapshotWebApplicationDist(join(REPOSITORY_ROOT, 'apps', 'web', 'dist'), webDist)
-  for (const path of [
-    join(APP_ROOT, 'lib', 'main.js'),
-    join(REPOSITORY_ROOT, 'apps', 'desktop-host', 'lib', 'index.js'),
-  ]) {
-    if (!existsSync(path)) throw new Error(`desktop development: missing built artifact ${path}`)
-  }
-  const version = packageVersion(join(APP_ROOT, 'package.json'), 'desktop package')
-  const pnpmVersion = packageVersion(join(APP_ROOT, 'node_modules', 'pnpm', 'package.json'), 'pnpm package')
-  const release: DesktopRelease = {
-    schemaVersion: 1,
-    version,
-    hostProtocolVersion: DESKTOP_HOST_PROTOCOL_VERSION,
-    nodeVersion: execFileSync(createRequire(import.meta.url)('electron') as string, ['-p', 'process.versions.node'],
-      { encoding: 'utf8', env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' } }).trim(),
-    pnpmVersion,
-  }
-  prepareDevelopmentProject({
-    // One project per lane: the directory is replaced on every preparation, so a
-    // shared one would let the other lane delete the runtime this lane serves from.
-    projectDir: directories.project,
-    cliDir: join(REPOSITORY_ROOT, 'apps', 'cli'),
-    hostDir: join(REPOSITORY_ROOT, 'apps', 'desktop-host'),
-    dependencyDir: join(REPOSITORY_ROOT, 'node_modules', '.pnpm', 'node_modules'),
-    release,
-    target: resolveDesktopBuildTarget(),
-  })
-  // The lane's own payload, never the release target directory a packaging run
-  // consumes and verifies.
-  await preparePrimaryRuntime({ output: directories.runtimeRoot })
-  await launchElectron(launchEnvironment, lane, directories, webDist, options.insecureTLS)
 }
 
 await main().catch((error: unknown) => {

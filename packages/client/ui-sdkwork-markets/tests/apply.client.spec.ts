@@ -16,9 +16,11 @@ import type {
 } from '@deepseek-ai/dsh-client-ui-sdkwork-markets/client'
 import { MarketsAction } from '../src/client/MarketsAction.tsx'
 import { MarketsPage } from '../src/client/MarketsPage.tsx'
+import { SkillsToast } from '../src/client/SkillsToast.tsx'
 
 const ACTIONS = 'sidebar.actions'
 const PAGE = 'mode.page'
+const OVERLAY = 'shell.overlay'
 
 async function bench(declare = true) {
   const ctx = new Context()
@@ -52,11 +54,13 @@ async function bench(declare = true) {
     subscribe: () => () => {},
   }
   ctx.provide('env', env)
+  const openSignIn = vi.fn()
   const iam = {
     controller: {
       getState: () => ({ session: null }),
       subscribe: () => () => {},
     },
+    openSignIn,
   }
   ctx.provide('iam', iam)
   const theme = {
@@ -140,6 +144,7 @@ async function bench(declare = true) {
         children: {
           'sidebar': { kind: 'single', scope: 'root' },
           [PAGE]: { kind: 'keyed', scope: 'root' },
+          [OVERLAY]: { kind: 'list', scope: 'root' },
           // The frame declares the keyed `main` seat the SkillHub market (and
           // every other global panel) registers into; this bench stands in for
           // that declaration so a panel registration can be exercised.
@@ -153,7 +158,7 @@ async function bench(declare = true) {
       () => null,
     )
   }
-  return { ctx, slots, layout, sessions, workspaces, manager: pluginManager, remote, sdkworkSidebar }
+  return { ctx, slots, layout, sessions, workspaces, manager: pluginManager, remote, sdkworkSidebar, openSignIn }
 }
 describe('ui-sdkwork-markets apply', () => {
   it('declares the services it uses', () => {
@@ -175,6 +180,10 @@ describe('ui-sdkwork-markets apply', () => {
     const [page] = b.slots.entries(PAGE)
     expect(page?.options.key).toBe('markets')
     expect(page?.component).toBe(MarketsPage)
+    const [toast] = b.slots.entries(OVERLAY)
+    expect(toast?.options.id).toBe('sdkwork-skills.toast')
+    expect(toast?.component).toBe(SkillsToast)
+    expect(toast?.locale).toBe('markets')
     // The market page declares the seven seats upstream's Plugins page
     // declared. That page is disabled in this composition, so without these
     // declarations the registrants have nowhere to land and the official group
@@ -190,6 +199,14 @@ describe('ui-sdkwork-markets apply', () => {
     const injected = (page.inject as unknown as () => MarketsPageInjected)()
     expect(injected.mode).toBe('markets')
     expect(typeof injected.dispatchPrompt).toBe('function')
+    expect(injected.hooks.hostSnapshot.getSnapshot()).toMatchObject({ authenticated: false })
+    expect(typeof injected.skillsCatalog.listMarketplace).toBe('function')
+    expect(typeof injected.skillsCatalog.createInstallation).toBe('function')
+    expect(typeof injected.requestSignIn).toBe('function')
+    injected.requestSignIn()
+    expect(b.openSignIn).toHaveBeenCalledOnce()
+    expect(typeof injected.onSkillAdded).toBe('function')
+    expect(typeof injected.onSkillAddFailed).toBe('function')
     // The upstream navigation contract this page took over: `pluginNavigation`
     // is provided beside the page declaration (the only production consumer is
     // voice input, which opens its own bundle's configuration through it) and
@@ -201,41 +218,13 @@ describe('ui-sdkwork-markets apply', () => {
     expect(injected.bundleRequest.getSnapshot()).toBe('@deepseek-ai/dsh-experimental-voice-input-bundle')
     injected.onBundleRequestHandled()
     expect(injected.bundleRequest.getSnapshot()).toBeUndefined()
-    // The SkillHub market publishes no client service: this page reads the live
-    // `main` ledger for its panel key instead, and draws the registered
-    // component inside the Skills tab. Nothing is mounted in this composition,
-    // so the tab shows its unavailable notice.
-    expect(injected.skillMarketPanel.getSnapshot()).toBeUndefined()
-    // The plugin's own registration flips the source live and hands over the
-    // component the tab must render — the plugin's own panel, never a copy.
-    const marketPanel = () => null
-    const disposeSkillMarket = b.slots.register(
-      { name: 'main', key: 'skill-market' } as never,
-      marketPanel as never,
-    )
-    await vi.waitFor(() => {
-      expect(injected.skillMarketPanel.getSnapshot()?.component).toBe(marketPanel)
-    })
-    disposeSkillMarket()
-    await vi.waitFor(() => { expect(injected.skillMarketPanel.getSnapshot()).toBeUndefined() })
     // The market's content lives on the Skills tab now, so the plugin's own
     // sidebar row is suppressed instead of listed twice. The declaration is an
     // owned effect: unloading this plugin restores the row.
     expect(b.sdkworkSidebar.suppressPanel).toHaveBeenCalledWith('skill-market')
-    // The expert market's row is suppressed the same way: the Experts tab
-    // embeds the built-in experts package's roster panel, so its own sidebar
-    // row would be a second entry to the same page.
-    expect(injected.expertMarketPanel.getSnapshot()).toBeUndefined()
-    const expertPanel = () => null
-    const disposeExpertMarket = b.slots.register(
-      { name: 'main', key: 'agency-agents' } as never,
-      expertPanel as never,
-    )
-    await vi.waitFor(() => {
-      expect(injected.expertMarketPanel.getSnapshot()?.component).toBe(expertPanel)
-    })
-    disposeExpertMarket()
-    await vi.waitFor(() => { expect(injected.expertMarketPanel.getSnapshot()).toBeUndefined() })
+    // The expert library's row is suppressed the same way: the Experts tab is
+    // the expert navigation entry, so the built-in experts package's own
+    // sidebar row would be a second entry to the same experts.
     expect(b.sdkworkSidebar.suppressPanel).toHaveBeenCalledWith('agency-agents')
     // The official group's second source rides the same injection as one live
     // ledger over the three seats the page renders from. With no registrant the
@@ -286,7 +275,7 @@ describe('ui-sdkwork-markets apply', () => {
     b.slots.register(
       {
         name: 'root',
-        children: { [PAGE]: { kind: 'keyed', scope: 'root' } },
+        children: { [PAGE]: { kind: 'keyed', scope: 'root' }, [OVERLAY]: { kind: 'list', scope: 'root' } },
       } as never,
       () => null,
     )
@@ -342,8 +331,10 @@ describe('ui-sdkwork-markets apply', () => {
     // inspection result and the settled bundle onto the session.
     store.openInstall('@scope/demo')
     await store.inspectInstall()
+    expect(b.manager.inspect).toHaveBeenLastCalledWith('@scope/demo', {})
     expect(store.getSnapshot().install?.inspection).toMatchObject({ status: 'accepted', name: 'demo-plugin' })
     await store.runInstall()
+    expect(b.manager.inspect).toHaveBeenLastCalledWith('@scope/demo', {})
     expect(b.manager.installBundle).toHaveBeenCalledWith('@scope/demo', expect.objectContaining({
       requestId: expect.any(String),
     }))
@@ -421,8 +412,10 @@ describe('ui-sdkwork-markets apply', () => {
     await fiber.await()
     expect(b.slots.entries(ACTIONS)).toHaveLength(1)
     expect(b.slots.entries(PAGE)).toHaveLength(1)
+    expect(b.slots.entries(OVERLAY)).toHaveLength(1)
     await fiber.dispose()
     expect(b.slots.entries(ACTIONS)).toHaveLength(0)
     expect(b.slots.entries(PAGE)).toHaveLength(0)
+    expect(b.slots.entries(OVERLAY)).toHaveLength(0)
   })
 })

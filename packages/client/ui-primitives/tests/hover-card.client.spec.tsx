@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { HoverCard, Tooltip } from '@deepseek-ai/dsh-client-ui-primitives'
-import { POINTER_GRACE_MS } from '../src/pointer-grace.ts'
+import { HoverCard, Tooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { POINTER_GRACE_MS } from '../src/client/pointer-grace.ts'
 
 afterEach(cleanup)
 beforeEach(() => {
@@ -135,6 +135,16 @@ describe('HoverCard', () => {
     fireEvent.pointerEnter(wrapper)
     act(() => { vi.advanceTimersByTime(500) })
     expect(screen.getByText('card body')).toBeTruthy()
+  })
+
+  it('applies an owner-requested compact width and caps it to the viewport', () => {
+    render(<HoverCard anchor={<span>row</span>} content={<div>card body</div>} width={304} />)
+    const wrapper = screen.getByText('row').parentElement as HTMLElement
+    fireEvent.pointerEnter(wrapper)
+    act(() => { vi.advanceTimersByTime(500) })
+    const card = screen.getByText('card body').parentElement as HTMLElement
+    expect(card.style.width).toBe('304px')
+    expect(card.style.maxWidth).toBe('calc(100vw - 16px)')
   })
 
   it('opens after the dwell delay, anchored to its wrapper by name for the stylesheet to place', () => {

@@ -42,6 +42,15 @@ export const ExpertsIcon = ({ size = 24, className }: ModeIconProps) => (
   </svg>
 )
 
+/** Expert teams: a group of three, the team switch and the team cards. */
+export const TeamsIcon = ({ size = 24, className }: ModeIconProps) => (
+  <svg width={size} height={size} className={className} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="9" cy="9.2" r="3.1" stroke="currentColor" strokeWidth="1.7" />
+    <path d="M3.6 19.1c.5-2.8 2.7-4.6 5.4-4.6s4.9 1.8 5.4 4.6" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+    <path d="M15.6 6.4a2.7 2.7 0 1 1 0 5.4M17.2 14.8c1.9.4 3.2 1.9 3.6 4.1" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+  </svg>
+)
+
 /** Skills tab: lab flask. */
 export const SkillsIcon = ({ size = 24, className }: ModeIconProps) => (
   <svg width={size} height={size} className={className} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -74,6 +83,14 @@ export const InstalledIcon = ({ size = 24, className }: ModeIconProps) => (
   <svg width={size} height={size} className={className} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
     <path d="M12.4 4.4a1.9 1.9 0 1 1 3.8 0v.7h1.4c.7 0 1.2.6 1.2 1.2v2.8h-1a1.9 1.9 0 1 0 0 3.8h1v2.8c0 .7-.5 1.2-1.2 1.2h-2.8V16a1.9 1.9 0 1 0-3.8 0v.9H8.6c-.7 0-1.2-.5-1.2-1.2v-1.4h-.7a1.9 1.9 0 1 1 0-3.8h.7V6.3c0-.6.5-1.2 1.2-1.2h3.8v-.7Z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
     <path d="m9.8 11 1.7 1.7 3-3.2" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+)
+
+/** Installed-state plate: a rounded square with a check, legible at chip size. */
+export const CheckPlateIcon = ({ size = 24, className }: ModeIconProps) => (
+  <svg width={size} height={size} className={className} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <rect x="3.7" y="3.7" width="16.6" height="16.6" rx="4.4" stroke="currentColor" strokeWidth="1.7" />
+    <path d="m8.3 12.1 2.6 2.6 4.9-5.3" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 )
 
@@ -120,6 +137,14 @@ export const UploadIcon = ({ size = 24, className }: ModeIconProps) => (
     <path d="M7.5 8.4V6.6a1.2 1.2 0 0 1 1.2-1.2h6.6a1.2 1.2 0 0 1 1.2 1.2v1.8" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
     <rect x="4.2" y="8.4" width="15.6" height="10.8" rx="1.4" stroke="currentColor" strokeWidth="1.7" />
     <path d="M12 15.6V11m0 0-2.1 2.1M12 11l2.1 2.1" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+)
+
+/** The featured shelf's "show another batch" glyph: one clockwise arrow. */
+export const RefreshIcon = ({ size = 24, className }: ModeIconProps) => (
+  <svg width={size} height={size} className={className} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M20.6 4.4v5.4h-5.4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+    <path d="M20.2 14.6a8.4 8.4 0 1 1-2-8.2l1.6 1.6" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 )
 

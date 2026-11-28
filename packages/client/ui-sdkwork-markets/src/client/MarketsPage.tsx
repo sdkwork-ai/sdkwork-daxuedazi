@@ -2,62 +2,60 @@
  * The Markets page: the center-column surface for the `markets` mode, keyed
  * into the frame's `mode.page` slot. The page header carries the category tab
  * bar (Plugins, Experts, Skills, Connectors) on the left and the catalog
- * tools on the right: a per-category search field and, on the Plugins and
- * Skills tabs, each category's add affordance (create or install plugin;
- * find / upload / create skill via
- * the find-skills, import, and skill-creator flows). The Experts tab's
+ * tools on the right: a per-category search field, the Skills tab's installed
+ * filter and its add affordance (find / upload / create skill), and the Plugins
+ * add affordance (create or install plugin). The Skills cloud catalog draws no
+ * toolbar of its own: it obeys the filter and search this row owns and
+ * publishes the installed count the chip shows. The Experts tab's
  * my-catalog affordance opens the full-page My-experts view ({@link
  * MineExpertsPage}), which the view's back control leaves.
- * The Experts, Skills, and Connectors tabs render their SDKWork App Store
- * market page (experts, skills, MCP) through this plugin's host adapter, with a
- * crash boundary so the panel never collapses blank. Those catalogs read the
- * SDKWork app-api and need the application Access-Token the host environment
- * provides. The adapter draws the sign-in face when the host holds no
- * credential at all and hands the gesture to this application's own login
- * entry; the catalog loads once a session lands.
- * The page stays the single owner of market navigation chrome, so the
- * embedded surfaces render inside the panel without their own headers.
+ * The Experts tab renders this package's own cloud catalog over the SDKWork
+ * Agents app SDK. Skills renders a BirdCoder-owned catalog over the Skills app
+ * SDK. Connectors renders the SDKWork MCP connector plugin's own panel page
+ * ({@link McpConnectorSurface}). A crash boundary keeps any failed panel from
+ * collapsing blank. Those catalogs read the SDKWork app-api and need the
+ * application Access-Token the host environment provides. The adapter draws the
+ * sign-in face when the host holds no credential at all and hands the gesture to
+ * this application's own login entry; the catalog loads once a session lands.
+ * The page stays the single owner of market navigation chrome. The embedded
+ * Plugins catalog keeps its toolbar behavior, but the host places that toolbar
+ * in the category row; the other embedded surfaces render without their own
+ * headers.
  *
- * Those three categories lead with their **cloud catalog** — the SDKWork App
- * Store page for that category — and land on it. Each opens a sub-tab row whose
- * first chip it is, and the Experts tab opens a row too: its cloud catalog
- * leads and the **expert market** — the built-in
- * `@deepseek-ai/dsh-client-ui-sdkwork-experts` package's own roster panel —
- * follows it. The cloud catalog is the product's shelf; the community markets,
- * the expert market and this deployment's own views sit behind it, and they
- * keep their own chips so a person can still reach them.
+ * The Experts tab leads with its **cloud catalog** and lands on it. It no
+ * longer splits into a cloud catalog and an expert market: `ExpertsCatalogPage`
+ * draws the divisions, experts, teams and collections, and the built-in
+ * `@deepseek-ai/dsh-client-ui-sdkwork-experts` package keeps the duties a
+ * catalog cannot carry — the `@` picker, the summon tools, the team engine and
+ * its settings page.
  *
- * The Experts tab's market chip embeds the built-in expert market's `main` panel
- * exactly as the Skills tab embeds the SkillHub market ({@link
- * ExpertMarketSurface}): the 331-expert roster, the expert teams, the
- * create-with-AI flows and the plugin's own management stay that package's,
- * and this page supplies only the tab, the viewport and the row suppression.
- *
- * The Connectors tab is a sub-root for the same reason: its leading chip is
- * the cloud catalog (the App Store's MCP catalog), and the second chip is the
- * MCP connector itself ({@link McpConnectorSurface}), the third-party
- * `dsh-mcp-connector` plugin's panel page embedded in place — the connector
- * market, the installed connections and their authorization, the
- * cross-connection tool workbench, and the connection diagnostics. The
- * connector chip draws no page chrome around the panel: the panel carries its
- * own search, filters and actions, and the two facts it needs from this side
- * (the Workspace scope, and the conversation an example Prompt opens) travel
- * through {@link McpConnectorBridge}.
+ * The Connectors tab is one surface, not a sub-root: it frames the SDKWork MCP
+ * connector plugin's panel page ({@link McpConnectorSurface}) — the connector
+ * market (served from the `sdkwork-mcp` application's catalog), the installed
+ * connections and their authorization, the cross-connection tool workbench, and
+ * the connection diagnostics. There is no separate cloud-catalog chip: the
+ * connector's own market *is* the cloud catalog, and a second, empty App Store
+ * page beside it was dead chrome. The panel carries its own search, filters and
+ * actions, and the two facts it needs from this side (the Workspace scope, and
+ * the conversation an example Prompt opens) travel through {@link
+ * McpConnectorBridge}.
  *
  * The Plugins tab is this application's own plugin surface — it replaces
  * upstream's Plugins page. The SDKWork Plugins catalog leads the tab, and the
  * application's official and installed views remain available alongside it.
  *
- * The Skills tab is a sub-root too, and its leading chip is the cloud catalog;
- * the SkillHub market follows it. That market is the independent
- * `@montersy123/dsh-skill-market` plugin's own `main` panel; the chip's
- * surface renders it in place ({@link SkillMarketSurface}), so the market is
- * this tab's content rather than a second page to navigate to. When the
- * plugin is absent the surface names the deployment's choice instead of
- * leaving the tab blank. A skill installed there lands in the harness skill
- * root and is published to `ctx.skills`, so it needs no second integration
- * step: the Skills settings page lists it and the model can invoke it in the
- * running session.
+ * The Skills tab is one surface: its cloud catalog over the Skills app SDK,
+ * which renders a featured shelf and a recommendation grid with categories,
+ * sorting, cloud-library installation state, and details. The interface it
+ * obeys lives in the header row — the search field, the installed filter and
+ * the find / upload / create add menu — because those are the page's tools for
+ * this category rather than a toolbar of the catalog's own. The catalog
+ * publishes the installed count the header chip shows, so the two can never
+ * disagree. A skill added here lands in the cloud library; the independent
+ * SkillHub market owns local installation and execution, and a skill installed
+ * there lands in the harness skill root and is published to `ctx.skills`, so
+ * the Skills settings page lists it and the model can invoke it in the running
+ * session.
  *
  * The page also declares — and therefore owns the render face of — the seven
  * seats the upstream Plugins page declares, so every configuration a plugin
@@ -74,32 +72,36 @@
  * down, so the panels below draw a registrant's view without a slot call of
  * their own and the seat set lives in exactly one place.
  */
-import { useEffect, useState, useSyncExternalStore } from 'react'
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import clsx from 'clsx'
 import { Fragment, type ComponentType } from 'react'
-import type { HostObservable, PropsLocale, PropsRenderSlots, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots'
+import type { HostObservable, InjectFace, PropsLocale, PropsRenderSlots, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots'
 import type {} from '@deepseek-ai/dsh-client-ui-layout/client'
 import type { ModeIconProps } from '@deepseek-ai/dsh-client-ui-sdkwork-app-modes/client'
 import {
-  ConnectorsIcon, ExpertsIcon, InstalledIcon, OfficialIcon, MineIcon, MarketsIcon, PluginsIcon, SearchIcon, SkillsIcon,
+  CheckPlateIcon, ConnectorsIcon, ExpertsIcon, InstalledIcon, OfficialIcon, MineIcon, PluginsIcon, PlusIcon,
+  RefreshIcon, SearchIcon, SkillsIcon,
 } from './icons.tsx'
 import type { MarketsKey } from './locales.ts'
 import type { ConfigLedger } from './configItems.ts'
 import type { MarketsConfigForms } from './settingsForms.ts'
 import type { PluginStore } from './pluginStore.ts'
 import { MarketsAdd } from './MarketsAdd.tsx'
-import { PluginSourceDialog, type PluginSourceSubmission } from './PluginSourceDialog.tsx'
 import { SkillsAdd } from './SkillsAdd.tsx'
-import { SkillMarketSurface } from './SkillMarketSurface.tsx'
-import type { SkillMarketPanel } from './skillMarketPanel.ts'
-import { ExpertMarketSurface } from './ExpertMarketSurface.tsx'
-import type { ExpertMarketPanel } from './expertMarketPanel.ts'
+import { PluginSourceDialog, type PluginSourceSubmission } from './PluginSourceDialog.tsx'
 import { McpConnectorSurface } from './McpConnectorSurface.tsx'
+import type { McpConnectorHostState, McpConnectorView } from './mcpConnectorPanel.ts'
 import type { McpConnectorPanel } from './mcpConnectorPanel.ts'
 import type { McpConnectorBridge } from './connectorBridge.ts'
 import { ImportSkillDialog } from './ImportSkillDialog.tsx'
-import { skillSearchPrompt } from './skillPrompts.ts'
-import { MarketsApp, SdkworkPluginsMarketplace, type MarketsAppProps } from './marketsHost.ts'
+import {
+  ExpertsCatalogSurface, SkillsCatalogSurface, SdkworkPluginsMarketplace,
+  type MarketsHostRenderSnapshot,
+} from './marketsHost.ts'
+import type { SkillsCatalogActions } from './SkillsCatalogPage.tsx'
+import type {
+  ExpertRecord, ExpertsCatalogActions, ExpertTeamRecord,
+} from './ExpertsCatalogPage.tsx'
 import { findInstallation } from './pluginInstallation.ts'
 import { SurfaceBoundary } from './SurfaceBoundary.tsx'
 import { MineExpertsPage } from './MineExpertsPage.tsx'
@@ -128,33 +130,10 @@ export type MarketsTab = 'plugins' | 'experts' | 'skills' | 'connectors'
 export type PluginsSubTab = 'market' | 'official' | 'installed'
 
 /**
- * The Experts tab's sub-views. Experts is a sub-root like Skills: the cloud
- * catalog (the SDKWork App Store's expert catalog) is the product's shelf and
- * leads, and the expert market — the built-in expert package's own roster
- * panel — follows it. Both answer "which expert do I use", from different
- * sources, so a person needs to be able to reach each.
- */
-export type ExpertsSubTab = 'cloud' | 'market'
-
-/**
- * The Skills tab's sub-views. Skills is a sub-root for the same reason Plugins
- * is: several catalogs answer the question "what can I install", and the
- * SkillHub community market is a different one from the cloud catalog. The
- * cloud catalog leads and is the landing view, so the tab opens on the
- * product's shelf; the SkillHub market keeps its chip beside it.
- */
-export type SkillsSubTab = 'cloud' | 'market'
-
-/**
- * The Connectors tab's sub-views. Connectors is a sub-root like Plugins and
- * Skills: its cloud catalog (the App Store's MCP catalog) leads and is the
- * landing view, and the MCP connector plugin's own panel follows it.
- */
-export type ConnectorsSubTab = 'cloud' | 'connector'
-
-/**
  * The tabs that render an embedded App Store market page. Plugins is hosted by
- * the SDKWork Plugins catalog instead.
+ * the SDKWork Plugins catalog, Experts renders this package's own cloud catalog,
+ * Skills renders its own catalog over the Skills app SDK, and Connectors frames
+ * the connector plugin's own panel page — so no tab embeds an App Store page.
  */
 type CloudMarketsTab = Exclude<MarketsTab, 'plugins'>
 
@@ -167,59 +146,12 @@ type MineMarketsTab = Exclude<MarketsTab, 'connectors' | 'plugins'>
  */
 const PLUGIN_VIEW_IDS: readonly PluginsSubTab[] = ['market', 'official', 'installed']
 
-/** The Skills tab's sub-tabs, in chip order: the cloud catalog, then the SkillHub market. */
-const SKILL_VIEW_IDS: readonly SkillsSubTab[] = ['cloud', 'market']
-
-/** The Connectors tab's sub-tabs, in chip order: the cloud catalog, then the connector panel. */
-const CONNECTOR_VIEW_IDS: readonly ConnectorsSubTab[] = ['cloud', 'connector']
-
 /**
- * The Experts tab's sub-tabs, in chip order: the cloud catalog leads and is the
- * landing view, and the expert market keeps the second chip.
+ * The chips a group break precedes. Only the boundary between the market view
+ * and the two local views is a group break; the break is whitespace, since the
+ * page draws no dividers.
  */
-const EXPERT_VIEW_IDS: readonly ExpertsSubTab[] = ['cloud', 'market']
-
-/** Each Experts sub-tab's chip label, in {@link EXPERT_VIEW_IDS} order. */
-const EXPERT_SUB_TAB_KEYS = {
-  cloud: 'subtab.expertCloud',
-  market: 'subtab.expertMarket',
-} as const satisfies Record<ExpertsSubTab, MarketsKey>
-
-/** Each Experts sub-tab's leading glyph, in {@link EXPERT_VIEW_IDS} order. */
-const EXPERT_SUB_TAB_ICONS: Record<ExpertsSubTab, ComponentType<ModeIconProps>> = {
-  cloud: MarketsIcon,
-  market: ExpertsIcon,
-}
-
-/** Each Skills sub-tab's chip label, in {@link SKILL_VIEW_IDS} order. */
-const SKILL_SUB_TAB_KEYS = {
-  cloud: 'subtab.skillCloud',
-  market: 'subtab.skillMarket',
-} as const satisfies Record<SkillsSubTab, MarketsKey>
-
-/** Each Skills sub-tab's leading glyph, in {@link SKILL_VIEW_IDS} order. */
-const SKILL_SUB_TAB_ICONS: Record<SkillsSubTab, ComponentType<ModeIconProps>> = {
-  cloud: MarketsIcon,
-  market: SkillsIcon,
-}
-
-/** Each Connectors sub-tab's chip label, in {@link CONNECTOR_VIEW_IDS} order. */
-const CONNECTOR_SUB_TAB_KEYS = {
-  cloud: 'subtab.cloud',
-  connector: 'subtab.connector',
-} as const satisfies Record<ConnectorsSubTab, MarketsKey>
-
-/** Each Connectors sub-tab's leading glyph, in {@link CONNECTOR_VIEW_IDS} order. */
-const CONNECTOR_SUB_TAB_ICONS: Record<ConnectorsSubTab, ComponentType<ModeIconProps>> = {
-  cloud: MarketsIcon,
-  connector: ConnectorsIcon,
-}
-
-/**
- * The chips a divider precedes. Only the boundary between the market view and
- * the two local views is a group break.
- */
-const PLUGIN_SUB_TAB_DIVIDERS: ReadonlySet<PluginsSubTab> = new Set<PluginsSubTab>(['official'])
+const PLUGIN_SUB_TAB_BREAKS: ReadonlySet<PluginsSubTab> = new Set<PluginsSubTab>(['official'])
 
 /** The market categories, in tab-bar order (the panel marker's id space). */
 const TAB_IDS: readonly MarketsTab[] = ['plugins', 'experts', 'skills', 'connectors']
@@ -264,6 +196,16 @@ const MINE_KEYS = {
   skills: 'mine.skills',
 } as const satisfies Record<MineMarketsTab, MarketsKey>
 
+/** The connector panel's views, in the order the header lists them. */
+const CONNECTOR_VIEW_IDS: readonly McpConnectorView[] = ['market', 'installed', 'tools']
+
+/** Each connector view's chip label; the two list views also show their count. */
+const CONNECTOR_VIEW_KEYS = {
+  market: 'connectors.view.market',
+  installed: 'connectors.view.installed',
+  tools: 'connectors.view.tools',
+} as const satisfies Record<McpConnectorView, MarketsKey>
+
 /** The Plugins sub-tab's per-scope chip label, in {@link PLUGIN_VIEW_IDS} order. */
 const PLUGIN_SUB_TAB_KEYS = {
   market: 'subtab.market',
@@ -277,17 +219,6 @@ const PLUGIN_SUB_TAB_ICONS: Record<PluginsSubTab, ComponentType<ModeIconProps>> 
   official: OfficialIcon,
   installed: InstalledIcon,
 }
-
-/**
- * The SDKWork App Store market page each storefront category's cloud catalog
- * renders. Connectors' cloud catalog is the App Store's MCP catalog, the one
- * page of that surface this product had not yet given a home.
- */
-const TAB_MARKET_PAGES = {
-  experts: 'experts',
-  skills: 'skills',
-  connectors: 'mcp',
-} as const satisfies Record<CloudMarketsTab, MarketsAppProps['page']>
 
 /**
  * The seven seats this page hosts. Written as one union so the props face and
@@ -351,32 +282,25 @@ export interface MarketsPageInjected {
   /** Clear the request once the roster has opened it. */
   onBundleRequestHandled: () => void
   /**
-   * The independent skill-market plugin's panel
-   * (`@montersy123/dsh-skill-market`, the SkillHub market), or undefined while
-   * it is not registered in this composition. The Skills tab's market chip
-   * renders that panel in place; while it is absent (the row is off, or the
-   * client half has not loaded yet) the chip's surface says the market is
-   * unavailable rather than drawing a panel that cannot work.
+   * The cloud expert catalog reads owned by the SDKWork host adapter. The
+   * Experts tab has one view — the catalog — and the tab renders it from this
+   * seat, so the page never falls back to a bundled roster of its own.
    */
-  skillMarketPanel: HostObservable<SkillMarketPanel | undefined>
+  expertsCatalog: ExpertsCatalogActions
   /**
-   * The built-in expert market's roster panel
-   * (`@deepseek-ai/dsh-client-ui-sdkwork-experts`), or undefined while its row
-   * is off, its plugin entry is switched to settings-only, or its browser half
-   * has not loaded. The Experts tab's market chip renders that panel in place,
-   * exactly as the Skills tab renders the SkillHub market; while it is absent
-   * the chip says the market is unavailable rather than drawing a panel that
-   * cannot work.
+   * Start a conversation with one catalog expert. The plugin half enables the
+   * expert first, so the mention resolves in the new conversation.
    */
-  expertMarketPanel: HostObservable<ExpertMarketPanel | undefined>
+  onUseExpert: (expert: ExpertRecord) => void
+  /** Assemble one catalog team in a fresh conversation. */
+  onUseTeam: (team: ExpertTeamRecord) => void
   /**
-   * The MCP connector's panel
-   * (`dsh-mcp-connector`, the third-party plugin linked in as the
-   * `plugins/dsh-mcp-connector` submodule), or undefined while its row is off
-   * or its browser half has not loaded. The Connectors tab's connector chip
-   * embeds the page that plugin serves; while the panel is absent that chip
-   * states the connector is unavailable instead of framing a route nobody
-   * serves.
+   * The SDKWork MCP connector's panel (the first-party
+   * `@sdkwork/dsh-mcp-connector` plugin under `plugins/`), or
+   * undefined while its row is off or its browser half has not loaded. The
+   * Connectors tab embeds the page that plugin serves; while the panel is
+   * absent the tab states the connector is unavailable instead of framing a
+   * route nobody serves.
    */
   mcpConnectorPanel: HostObservable<McpConnectorPanel | undefined>
   /**
@@ -385,6 +309,64 @@ export interface MarketsPageInjected {
    * example Prompt opens.
    */
   connectorBridge: McpConnectorBridge
+  /** Framework-bound SDKWork environment, identity, locale, and authentication. */
+  hooks: { hostSnapshot: HostObservable<MarketsHostRenderSnapshot> }
+  /** Skills API callbacks owned by the SDKWork host adapter. */
+  skillsCatalog: SkillsCatalogActions
+  /** Open the application's shared sign-in surface. */
+  requestSignIn: () => void
+  /** Report a transient cloud-library installation success. */
+  onSkillAdded: (name: string) => void
+  /** Report a transient cloud-library installation failure. */
+  onSkillAddFailed: () => void
+}
+
+/**
+ * The panel's explicit height.
+ *
+ * A mode frame is supposed to hand this page a definite height, and the panel's
+ * `flex: 1` then takes whatever the category row leaves. A frame that sizes the
+ * page by its content breaks that: the page grows past the window, the column
+ * around it clips the overflow, and the panel — as tall as its content — never
+ * scrolls. CSS cannot recover the missing height, so the panel measures the room
+ * the window actually leaves below its own top edge and pins that. The measured
+ * number equals the layout result in a well-behaved frame, and bounds the panel
+ * in one that is not.
+ *
+ * @param panelRef - the scroll viewport this page mounts.
+ * @returns the panel height in pixels, or undefined until the first measurement.
+ */
+function usePanelHeight(panelRef: { current: HTMLDivElement | null }): number | undefined {
+  const [height, setHeight] = useState<number | undefined>()
+  useEffect(() => {
+    let frame = 0
+    const measure = (): void => {
+      const panel = panelRef.current
+      if (panel === null) return
+      const top = panel.getBoundingClientRect().top
+      // Never taller than the window, and never taller than the room the mode
+      // frame leaves below the page when that frame is smaller than the window.
+      const pageBounds = panel.closest('[data-mode-page]')?.getBoundingClientRect()
+      const bottom = Math.min(window.innerHeight, pageBounds === undefined ? window.innerHeight : pageBounds.bottom)
+      setHeight(Math.max(160, Math.round(bottom - top - 2)))
+    }
+    // Measure after paint so the category row's own height is in place.
+    frame = window.requestAnimationFrame(measure)
+    window.addEventListener('resize', measure)
+    const observer = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(measure)
+    const page = panelRef.current?.closest('[data-mode-page]') ?? null
+    if (observer !== undefined && page !== null) observer.observe(page)
+    // The category row changes height when its chips wrap or the strip expands;
+    // the panel's top moves with it, so the pinned height must follow.
+    const header = page?.firstElementChild ?? null
+    if (observer !== undefined && header !== null) observer.observe(header)
+    return () => {
+      window.cancelAnimationFrame(frame)
+      window.removeEventListener('resize', measure)
+      observer?.disconnect()
+    }
+  }, [panelRef])
+  return height
 }
 
 /**
@@ -398,7 +380,7 @@ export interface MarketsPageInjected {
  */
 export type MarketsPageProps =
   PropsRuntime<'mode.page'>
-  & MarketsPageInjected
+  & InjectFace<MarketsPageInjected>
   & PropsLocale<'markets'>
   & PropsRenderSlots<MarketsSeats>
 
@@ -407,16 +389,17 @@ export type MarketsPageProps =
  *
  * The Skills tab mirrors the Plugins tab's add affordance: its own trigger
  * (find via find-skills / upload via the import dialog / create via
- * skill-creator) rides the same prompt-dispatch channel, and the search
- * field hands its query to the find-skills flow on Enter.
+ * skill-creator) rides the same prompt-dispatch channel. The cloud catalog's
+ * header search filters Skills app SDK results.
  *
  * @param props - composed slot props (contract share + injected mode + locale seat).
  * @returns the page element tree.
  */
 export function MarketsPage({
   mode, t, dispatchPrompt, store, ledger, configForms, onConfigure,
-  bundleRequest, onBundleRequestHandled, skillMarketPanel,
-  expertMarketPanel, mcpConnectorPanel, connectorBridge, renderSlot,
+  bundleRequest, onBundleRequestHandled,
+  expertsCatalog, onUseExpert, onUseTeam, mcpConnectorPanel, connectorBridge, renderSlot,
+  useHostSnapshot, skillsCatalog, requestSignIn, onSkillAdded, onSkillAddFailed,
 }: MarketsPageProps) {
   // The page builds the registrants' render face once and hands it down: each
   // panel draws a configuration entry's own `summary` or `page` view, a
@@ -433,33 +416,67 @@ export function MarketsPage({
     detailSection: subject => renderSlot('plugins.detail.section', { subject }),
     activation: (owner, name) => renderSlot('plugins.bundle.activation', owner, { entryKey: name }),
   }
+  const hostSnapshot = useHostSnapshot(current => current)
   const [tab, setTab] = useState<MarketsTab>('plugins')
   // The SDKWork Plugins catalog is the default landing view.
   const [pluginSubTab, setPluginSubTab] = useState<PluginsSubTab>('market')
-  // The Experts tab's cloud catalog chip leads; the expert market follows.
-  const [expertSubTab, setExpertSubTab] = useState<ExpertsSubTab>('cloud')
-  // The Skills tab's cloud catalog chip leads; the SkillHub market follows.
-  const [skillSubTab, setSkillSubTab] = useState<SkillsSubTab>('cloud')
-  // The Connectors tab's cloud catalog leads; the MCP connector panel follows.
-  const [connectorSubTab, setConnectorSubTab] = useState<ConnectorsSubTab>('cloud')
   const [query, setQuery] = useState('')
   // Which source-aware form is open: creating a plugin from a source, or
   // installing one from it. Both share one dialog so the three source forms
   // are described once.
   const [sourceMode, setSourceMode] = useState<'create' | 'install' | undefined>(undefined)
   const [skillDialogOpen, setSkillDialogOpen] = useState(false)
+  // The Skills catalog's installed filter and its count. Both live here because
+  // the header row — not the catalog panel — draws the chip: the catalog is
+  // controlled by the filter and publishes the count it derives from the data
+  // it loaded, so the chip and the panel can never disagree.
+  const [skillsInstalledOnly, setSkillsInstalledOnly] = useState(false)
+  const [skillsInstalledCount, setSkillsInstalledCount] = useState(0)
   // The Experts tab's my-catalog affordance swaps the whole market chrome for
   // the My-experts page; its back control restores the market exactly as it
   // stood (the market's own tab/query state lives above this flag).
   const [mineExpertsOpen, setMineExpertsOpen] = useState(false)
+  // The connector panel's toolbar lives here, like the Skills tab's: the header
+  // owns the view switch, the search field and the add action, and the framed
+  // page reports its counts back so the chips and the panel can never disagree.
+  const [connectorView, setConnectorView] = useState<McpConnectorView>('market')
+  const [connectorQuery, setConnectorQuery] = useState('')
+  const [connectorCounts, setConnectorCounts] = useState({ market: 0, installed: 0 })
+  // One-shot "add connection" commands reach the frame through a counter, so a
+  // second click is a new event rather than the same value.
+  const [connectorAddSeq, setConnectorAddSeq] = useState(0)
+  // The header's refresh control asks the page to reload the shelf from the
+  // cloud catalog; a counter makes each click a new request.
+  const [connectorRefreshSeq, setConnectorRefreshSeq] = useState(0)
+  const onConnectorState = useCallback((state: McpConnectorHostState) => {
+    setConnectorCounts(previous => (
+      previous.market === state.counts.market && previous.installed === state.counts.installed
+        ? previous
+        : state.counts
+    ))
+    // The page's own view state follows the page when the page switches views
+    // itself (a card action, the tool workbench's back control), so the header
+    // chips stay the single description of what is on screen.
+    setConnectorView(state.view)
+  }, [])
+  // The scroll viewport this page mounts. Each branch mounts one, and only one
+  // is on screen at a time, so one ref and one measurement cover them all.
+  const panelRef = useRef<HTMLDivElement>(null)
+  const panelHeight = usePanelHeight(panelRef)
+  const panelStyle = panelHeight === undefined ? undefined : { height: `${panelHeight}px` }
 
   const selectTab = (id: MarketsTab) => {
     setTab(id)
     setQuery('')
     setPluginSubTab('market')
-    setExpertSubTab('cloud')
-    setSkillSubTab('cloud')
-    setConnectorSubTab('cloud')
+    // A search field and a filter belong to the tab that showed them; entering
+    // a category starts from its unfiltered catalog. The connector panel is
+    // remounted with the tab, so its own view and search reset with it.
+    setSkillsInstalledOnly(false)
+    setSkillsInstalledCount(0)
+    setConnectorView('market')
+    setConnectorQuery('')
+    setConnectorCounts({ market: 0, installed: 0 })
   }
   const categoryTabs = (
     <MarketplaceTabs
@@ -481,16 +498,6 @@ export function MarketsPage({
     setPluginSubTab(current => current === 'market' ? 'official' : current)
   }, [requestedBundle])
 
-  // The SkillHub market is the independent skill-market plugin's own panel.
-  // Read live, because the plugin may activate after this page or be disabled
-  // by a profile overlay: the tab swaps between the panel and its notice
-  // without a reload, and never draws a panel that is not there.
-  const skillMarket = useSyncExternalStore(skillMarketPanel.subscribe, skillMarketPanel.getSnapshot)
-  // The expert market's panel, read the same way and for the same reason: the
-  // plugin may activate after this page, and a profile overlay that disables
-  // its row (or a person switching its own entry off) swaps the Experts tab
-  // back to the unavailable notice, live, without a reload.
-  const expertMarket = useSyncExternalStore(expertMarketPanel.subscribe, expertMarketPanel.getSnapshot)
   // The MCP connector's panel, read the same way and for the same reason: the
   // Connectors tab swaps between the embedded connector page and the notice a
   // deployment without that row shows, live, without a reload.
@@ -518,21 +525,12 @@ export function MarketsPage({
 
   const marketSubTab = tab === 'plugins' && pluginSubTab === 'market'
   const showLocalPanel = tab === 'plugins' && (pluginSubTab === 'official' || pluginSubTab === 'installed')
-  const skillMarketSubTab = tab === 'skills' && skillSubTab === 'market'
-  const expertMarketSubTab = tab === 'experts' && expertSubTab === 'market'
-  // The connector panel and the SkillHub market draw their own page, which
-  // carries its own search, so the header draws no second, dead field beside
-  // them — the same arrangement for both, and the same reason. The expert
-  // market is the third such panel: its roster carries its own search.
-  const connectorPanelSubTab = tab === 'connectors' && connectorSubTab === 'connector'
-  // The header search belongs to every cloud catalog; the embedded panels own
-  // their search, so the field collapses for them.
-  const embeddedPanelSubTab = marketSubTab || skillMarketSubTab || connectorPanelSubTab || expertMarketSubTab
+  // The Connectors tab is one surface: the connector plugin's own panel page.
+  // That page carries its own search and filters, so the header draws no
+  // second, dead field beside it.
+  const connectorPanelSubTab = tab === 'connectors'
+  const embeddedPanelSubTab = connectorPanelSubTab
   const searchKey = tab === 'plugins' ? PLUGIN_SUB_TAB_SEARCH_KEYS[pluginSubTab] : SEARCH_KEYS[tab]
-  // The storefront categories' embedded catalog page, or undefined on the
-  // Plugins tab, which renders its own two local views and the community
-  // market instead of an App Store page.
-  const cloudPage: MarketsAppProps['page'] | undefined = tab === 'plugins' ? undefined : TAB_MARKET_PAGES[tab]
   const installBusy = storeState.install !== undefined && (
     storeState.install.phase === 'checking'
     || storeState.install.phase === 'installing'
@@ -541,17 +539,58 @@ export function MarketsPage({
   )
   const managementAvailable = storeState.read.status === 'ready' && storeState.read.snapshot.managementAvailable
 
+  // One search field for the whole page: it filters the embedded catalog on
+  // every category, and the Plugins catalog takes its query from here too.
+  const pageSearch = (
+    <div className={css.search}>
+      <SearchIcon size={14} className={css.searchIcon} />
+      <input
+        className={css.searchInput}
+        type="search"
+        value={query}
+        placeholder={t(searchKey)}
+        aria-label={t(searchKey)}
+        onChange={(e) => { setQuery(e.target.value) }}
+      />
+    </div>
+  )
+
   if (marketSubTab) {
     return (
-      <div className={css.page} data-mode={mode} data-mode-page={mode} data-markets-surface="sdkwork">
-        <div className={css.header}>{categoryTabs}</div>
+      <div className={css.page} data-mode={mode} data-mode-page={mode} data-markets-surface="sdkwork" data-plugin-market="">
+        {/* The Plugins catalog is hosted by this page, so the row carries the
+            same tools as every other category: the catalog's search and its
+            Manage / Add pair live here, not inside the embedded page. The
+            catalog itself renders only its category strip and cards. */}
+        <div className={css.pluginMarketHeader}>
+          {categoryTabs}
+          <div className={css.tools}>
+            {pageSearch}
+            <button
+              type="button"
+              className={clsx(css.mineButton, css.mineButtonLive)}
+              data-manage-plugins=""
+              onClick={() => { setPluginSubTab('installed') }}
+            >
+              <InstalledIcon size={14} className={css.mineIcon} />
+              {t('manage.plugins')}
+            </button>
+            <MarketsAdd
+              t={t}
+              onCreatePlugin={() => { setSourceMode('create') }}
+              onInstallPlugin={() => { setSourceMode('install') }}
+            />
+          </div>
+        </div>
         <SurfaceBoundary t={t}>
-          <div className={css.marketScroll}>
+          <div className={clsx(css.marketScroll, css.pluginMarketViewport)} ref={panelRef} style={panelStyle}>
             <SdkworkPluginsMarketplace
               t={t}
               store={store}
               managementAvailable={managementAvailable}
               installBusy={installBusy}
+              searchQuery={query}
+              onSearchChange={setQuery}
               installationOf={plugin => findInstallation(
                 plugin,
                 storeState.read.status === 'ready' ? storeState.read.snapshot.bundles : [],
@@ -565,22 +604,29 @@ export function MarketsPage({
                   setPluginSubTab('market')
                 } else if (section === 'skills') {
                   setTab('skills')
-                  setSkillSubTab('cloud')
                 } else {
                   setTab('experts')
-                  setExpertSubTab('cloud')
                 }
               }}
             />
           </div>
         </SurfaceBoundary>
         {!showLocalPanel && storeState.install !== undefined && <PluginInstallDialog t={t} store={store} install={storeState.install} />}
-        {sourceMode === 'install' && (
+        {/* The row's Add menu offers both paths here too: a created plugin goes
+            to the conversation, an install runs through this surface. */}
+        {sourceMode !== undefined && (
           <PluginSourceDialog
             t={t}
-            mode="install"
+            mode={sourceMode}
+            {...sourceMode === 'create'
+              ? { onGuided: () => { setSourceMode(undefined); dispatchPrompt(t('prompt.create')) } }
+              : {}}
             onSubmit={(submission) => {
               setSourceMode(undefined)
+              if (sourceMode === 'create') {
+                dispatchPrompt(createFromSourcePrompt(t, submission))
+                return
+              }
               store.openInstall(submission.spec)
               void store.runInstall()
             }}
@@ -606,25 +652,28 @@ export function MarketsPage({
             beside the panel's own. The storefront cloud catalogs and the local
             plugin views are the surfaces the header search serves. */}
         <div className={css.tools}>
-          {!embeddedPanelSubTab && (
-            <div className={css.search}>
-              <SearchIcon size={14} className={css.searchIcon} />
-              <input
-                className={css.searchInput}
-                type="search"
-                value={query}
-                placeholder={t(searchKey)}
-                aria-label={t(searchKey)}
-                onChange={(e) => { setQuery(e.target.value) }}
-                onKeyDown={(e) => {
-                  // The skills catalog has no local surface yet: pressing Enter
-                  // hands the query to the find-skills flow instead.
-                  if (tab === 'skills' && e.key === 'Enter') {
-                    dispatchPrompt(skillSearchPrompt(t, query))
-                  }
-                }}
+          {!embeddedPanelSubTab && pageSearch}
+          {/* The Skills catalog's row carries its own tools: the installed
+              filter the catalog obeys and the add affordance, in the order the
+              category pages use (search, filter, add). */}
+          {tab === 'skills' && (
+            <>
+              <button
+                type="button"
+                className={clsx(css.installedFilter, skillsInstalledOnly && css.installedFilterActive)}
+                aria-pressed={skillsInstalledOnly}
+                data-skills-installed=""
+                onClick={() => { setSkillsInstalledOnly(value => !value) }}
+              >
+                <CheckPlateIcon size={15} className={css.toolIcon} />
+                {t('skills.catalog.installedCount', { count: String(skillsInstalledCount) })}
+              </button>
+              <SkillsAdd
+                t={t}
+                dispatchPrompt={dispatchPrompt}
+                onImportSkill={() => { setSkillDialogOpen(true) }}
               />
-            </div>
+            </>
           )}
           {tab === 'plugins' && pluginSubTab !== 'market' && (
             <MarketsAdd
@@ -633,28 +682,13 @@ export function MarketsPage({
               onInstallPlugin={() => { setSourceMode('install') }}
             />
           )}
-          {tab === 'skills' && (
-            <SkillsAdd
-              t={t}
-              dispatchPrompt={dispatchPrompt}
-              onImportSkill={() => { setSkillDialogOpen(true) }}
-              // The add menu's market row points at the market chip: the market
-              // is this tab's own content, so the row switches sub-tabs instead
-              // of leaving the page. It appears only while the panel is
-              // registered, so the menu never lists a destination this
-              // deployment cannot show.
-              {...(skillMarket === undefined ? {} : { onShowSkillMarket: () => { setSkillSubTab('market') } })}
-            />
-          )}
           {/* The Experts tab's my-catalog affordance opens the full-page
-              My-experts view, which is the cloud catalog's own roster. The
-              expert market chip draws the plugin's panel, which owns its
-              management (including its own create flows), so the affordance
-              stays off that chip rather than opening a second, unrelated
-              roster beside it. Connectors has none: the connector panel
-              carries its own installed view, so a second entry would be dead
-              chrome. */}
-          {tab === 'experts' && expertSubTab === 'cloud' && (
+              My-experts view: the catalog above is the cloud shelf every
+              reader starts from, and this is where a person manages the
+              experts they created. Connectors has no such entry: the connector
+              panel carries its own installed view, so a second one would be
+              dead chrome. */}
+          {tab === 'experts' && (
             <button
               type="button"
               className={clsx(css.mineButton, css.mineButtonLive)}
@@ -664,6 +698,69 @@ export function MarketsPage({
               <MineIcon size={14} className={css.mineIcon} />
               {t(MINE_KEYS[tab])}
             </button>
+          )}
+          {/* The Connectors tab's row carries the connector page's own toolbar:
+              the three views with their counts, the search field the page obeys,
+              and the add action that opens the page's add dialog. This is the
+              Skills tab's arrangement — one header row, no second toolbar inside
+              the panel — so the category keeps a single line of chrome. */}
+          {tab === 'connectors' && connector !== undefined && (
+            <>
+              <div
+                className={css.connectorViews}
+                role="tablist"
+                aria-label={t('connectors.views.label')}
+                data-connector-views=""
+              >
+                {CONNECTOR_VIEW_IDS.map(id => (
+                  <button
+                    key={id}
+                    type="button"
+                    role="tab"
+                    aria-selected={connectorView === id}
+                    className={clsx(css.connectorViewChip, connectorView === id && css.connectorViewChipActive)}
+                    data-connector-view={id}
+                    onClick={() => { setConnectorView(id) }}
+                  >
+                    {t(CONNECTOR_VIEW_KEYS[id])}
+                    {id !== 'tools' && (
+                      <span className={css.connectorViewCount}>{connectorCounts[id]}</span>
+                    )}
+                  </button>
+                ))}
+              </div>
+              <label className={css.search}>
+                <SearchIcon size={14} className={css.searchIcon} />
+                <input
+                  className={css.searchInput}
+                  type="search"
+                  value={connectorQuery}
+                  aria-label={t('search.connectors')}
+                  placeholder={t('search.connectors')}
+                  data-connector-search=""
+                  onChange={(event) => { setConnectorQuery(event.currentTarget.value) }}
+                />
+              </label>
+              <button
+                type="button"
+                className={clsx(css.mineButton, css.mineButtonLive)}
+                data-markets-add="connectors"
+                onClick={() => { setConnectorAddSeq(sequence => sequence + 1) }}
+              >
+                <PlusIcon size={14} className={css.mineIcon} />
+                {t('connectors.add')}
+              </button>
+              <button
+                type="button"
+                className={css.connectorRefresh}
+                data-connector-refresh=""
+                title={t('connectors.refresh')}
+                aria-label={t('connectors.refresh')}
+                onClick={() => { setConnectorRefreshSeq(sequence => sequence + 1) }}
+              >
+                <RefreshIcon size={15} />
+              </button>
+            </>
           )}
         </div>
       </div>
@@ -680,7 +777,7 @@ export function MarketsPage({
             const Icon = PLUGIN_SUB_TAB_ICONS[id]
             return (
               <Fragment key={id}>
-                {PLUGIN_SUB_TAB_DIVIDERS.has(id) && <div className={css.subTabDivider} aria-hidden="true" />}
+                {PLUGIN_SUB_TAB_BREAKS.has(id) && <span className={css.subTabBreak} aria-hidden="true" />}
                 <button
                   type="button"
                   role="tab"
@@ -697,141 +794,79 @@ export function MarketsPage({
           })}
         </div>
       )}
-      {/* The Experts tab is a sub-root too: the cloud catalog leads (the
-          landing view) and the expert market keeps its seat beside it. That
-          market is another package's panel, so the header search collapses
-          there and the panel carries its own. */}
-      {tab === 'experts' && (
-        <div
-          className={css.subTabs}
-          role="tablist"
-          aria-label={t('subtabs.experts.label')}
-          data-experts-subtabs
-        >
-          {EXPERT_VIEW_IDS.map((id) => {
-            const Icon = EXPERT_SUB_TAB_ICONS[id]
-            return (
-              <button
-                key={id}
-                type="button"
-                role="tab"
-                className={clsx(css.subTab, expertSubTab === id && css.subTabActive)}
-                aria-selected={expertSubTab === id}
-                data-expert-subtab={id}
-                onClick={() => { setExpertSubTab(id) }}
-              >
-                <Icon size={12} className={css.subTabIcon} />
-                {t(EXPERT_SUB_TAB_KEYS[id])}
-              </button>
-            )
-          })}
-        </div>
-      )}
-      {/* The Skills tab is a sub-root for the same reason: the cloud catalog
-          leads (the landing view) and the SkillHub market keeps its seat
-          beside it. The row collapses out of the DOM for the other main
-          categories, so it adds chrome only where it means something. */}
-      {tab === 'skills' && (
-        <div
-          className={css.subTabs}
-          role="tablist"
-          aria-label={t('subtabs.skills.label')}
-          data-skills-subtabs
-        >
-          {SKILL_VIEW_IDS.map((id) => {
-            const Icon = SKILL_SUB_TAB_ICONS[id]
-            return (
-              <button
-                key={id}
-                type="button"
-                role="tab"
-                className={clsx(css.subTab, skillSubTab === id && css.subTabActive)}
-                aria-selected={skillSubTab === id}
-                data-skill-subtab={id}
-                onClick={() => { setSkillSubTab(id) }}
-              >
-                <Icon size={12} className={css.subTabIcon} />
-                {t(SKILL_SUB_TAB_KEYS[id])}
-              </button>
-            )
-          })}
-        </div>
-      )}
-      {/* The Connectors tab is a sub-root too: the cloud catalog (the App
-          Store's MCP catalog) leads as the landing view, and the MCP
-          connector's own panel keeps the second chip. */}
-      {tab === 'connectors' && (
-        <div
-          className={css.subTabs}
-          role="tablist"
-          aria-label={t('subtabs.connectors.label')}
-          data-connectors-subtabs
-        >
-          {CONNECTOR_VIEW_IDS.map((id) => {
-            const Icon = CONNECTOR_SUB_TAB_ICONS[id]
-            return (
-              <button
-                key={id}
-                type="button"
-                role="tab"
-                className={clsx(css.subTab, connectorSubTab === id && css.subTabActive)}
-                aria-selected={connectorSubTab === id}
-                data-connector-subtab={id}
-                onClick={() => { setConnectorSubTab(id) }}
-              >
-                <Icon size={12} className={css.subTabIcon} />
-                {t(CONNECTOR_SUB_TAB_KEYS[id])}
-              </button>
-            )
-          })}
-        </div>
-      )}
       <div
         className={css.panelArea}
         role="tabpanel"
         data-markets-tab={tab}
         data-plugins-subtab={tab === 'plugins' ? pluginSubTab : undefined}
-        data-experts-subtab={tab === 'experts' ? expertSubTab : undefined}
-        data-skills-subtab={tab === 'skills' ? skillSubTab : undefined}
-        data-connectors-subtab={tab === 'connectors' ? connectorSubTab : undefined}
       >
         <MarketsSurfaceBoundary t={t}>
           {connectorPanelSubTab
             ? (
-              <McpConnectorSurface t={t} panel={connector} bridge={connectorBridge} />
+              <McpConnectorSurface
+                t={t}
+                panel={connector}
+                bridge={connectorBridge}
+                colorScheme={hostSnapshot.colorScheme}
+                view={connectorView}
+                query={connectorQuery}
+                locale={hostSnapshot.locale.startsWith('zh') ? 'zh-CN' : 'en'}
+                addSeq={connectorAddSeq}
+                refreshSeq={connectorRefreshSeq}
+                onState={onConnectorState}
+              />
             )
-            : skillMarketSubTab
+            : showLocalPanel
               ? (
-                <SkillMarketSurface t={t} panel={skillMarket} />
+                <OfficialPluginsPanel
+                  scope={pluginSubTab === 'installed' ? 'installed' : 'official'}
+                  t={t}
+                  query={query}
+                  store={store}
+                  onConfigure={onConfigure}
+                  ledger={ledger}
+                  configForms={configForms}
+                  slots={slots}
+                  openRequest={requestedBundle}
+                  onOpenRequestHandled={onBundleRequestHandled}
+                />
               )
-              : expertMarketSubTab
+              : tab === 'experts'
                 ? (
-                  <ExpertMarketSurface t={t} panel={expertMarket} />
-                )
-                : showLocalPanel
-                  ? (
-                    <OfficialPluginsPanel
-                      scope={pluginSubTab === 'installed' ? 'installed' : 'official'}
+                  <div className={css.marketScroll} ref={panelRef} style={panelStyle}>
+                    {/* The header's search field is the one search: its query
+                            drives the catalog's controlled filter. */}
+                    <ExpertsCatalogSurface
+                      snapshot={hostSnapshot}
+                      actions={expertsCatalog}
+                      requestSignIn={requestSignIn}
+                      onUseExpert={onUseExpert}
+                      onUseTeam={onUseTeam}
                       t={t}
-                      query={query}
-                      store={store}
-                      onConfigure={onConfigure}
-                      ledger={ledger}
-                      configForms={configForms}
-                      slots={slots}
-                      openRequest={requestedBundle}
-                      onOpenRequestHandled={onBundleRequestHandled}
+                      searchQuery={query}
+                      onClearSearch={() => { setQuery('') }}
                     />
+                  </div>
+                )
+                : tab === 'skills'
+                  ? (
+                    <div className={css.marketScroll} ref={panelRef} style={panelStyle}>
+                      <SkillsCatalogSurface
+                        snapshot={hostSnapshot}
+                        actions={skillsCatalog}
+                        requestSignIn={requestSignIn}
+                        onAdded={onSkillAdded}
+                        onAddFailed={onSkillAddFailed}
+                        t={t}
+                        searchQuery={query}
+                        onClearSearch={() => { setQuery('') }}
+                        installedOnly={skillsInstalledOnly}
+                        onInstalledOnlyChange={setSkillsInstalledOnly}
+                        onInstalledCountChange={setSkillsInstalledCount}
+                      />
+                    </div>
                   )
-                  : cloudPage === undefined
-                    ? null
-                    : (
-                      <div className={css.marketScroll}>
-                        {/* The header's search field is the one search: its query
-                              drives the embedded catalog's controlled filter. */}
-                        <MarketsApp page={cloudPage} t={t} searchQuery={query} />
-                      </div>
-                    )}
+                  : null}
         </MarketsSurfaceBoundary>
       </div>
       {/* The install dialog follows whichever plugin view started the run.

@@ -7,10 +7,10 @@
  * rows with it; Experts is that catalog), the Plugins tab lands on the community
  * SDKWork Plugins catalog, the Plugins tab carries
  * the add affordance (create-plugin dispatch / source install), the Skills
- * tab carries its own (find-skills dispatch / import-skill dialog /
- * skill-creator dispatch), the other tabs keep the inert my-catalog
- * affordance, and switching tabs swaps the active panel marker, the
- * category's empty notice, and the tools' copy.
+ * tab carries its own row of tools (search, installed filter, and the
+ * find-skills / import-skill / skill-creator add menu), the other tabs keep
+ * the inert my-catalog affordance, and switching tabs swaps the active panel
+ * marker, the category's empty notice, and the tools' copy.
  */
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest'
 import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react'
@@ -24,6 +24,9 @@ import type {
   PluginSpecInspection,
 } from '@deepseek-ai/dsh-api-remotes/client'
 import { MarketsPage, type MarketsPageProps } from '../src/client/MarketsPage.tsx'
+import type { MarketsHostRenderSnapshot } from '../src/client/marketsHost.ts'
+import type { SkillsCatalogActions } from '../src/client/SkillsCatalogPage.tsx'
+import type { ExpertsCatalogActions } from '../src/client/ExpertsCatalogPage.tsx'
 import type { ConfigLedger, OfficialItem } from '../src/client/configItems.ts'
 import type { MarketsConfigForms } from '../src/client/settingsForms.ts'
 import { emptyInstallSession, type PluginStore, type PluginReadState, type PluginStoreState } from '../src/client/pluginStore.ts'
@@ -32,33 +35,78 @@ const useSessionStatus: GlobalStandardProps['useSessionStatus'] = selector => se
 
 // The embedded SDKWork market page is mocked: its panel copy is rendered
 // verbatim so assertions read the page contract without the App Store stack.
-vi.mock('../src/client/marketsHost.ts', () => ({
-  MarketsApp: ({ page, t, searchQuery }: {
-    page: string
-    t: (key: string) => string
-    searchQuery?: string
-  }) => (
-    <div
-      data-testid={`markets-app-${page}`}
-      {...(searchQuery === undefined ? {} : { 'data-search-query': searchQuery })}
-    >
-      Market surface {page} {t(`panel.${page}.empty`)}
-    </div>
-  ),
-  SdkworkPluginsMarketplace: (props: {
-    onManage: () => void
-    onAdd: () => void
-    onSectionChange: (section: 'plugins' | 'skills' | 'partners') => void
-  }) => (
-    <div data-sdkwork-marketplace="">
-      <button type="button" onClick={props.onManage}>market.manage</button>
-      <button type="button" onClick={props.onAdd}>market.add</button>
-      <button type="button" onClick={() => { props.onSectionChange('plugins') }}>market.plugins</button>
-      <button type="button" onClick={() => { props.onSectionChange('skills') }}>market.skills</button>
-      <button type="button" onClick={() => { props.onSectionChange('partners') }}>market.partners</button>
-    </div>
-  ),
-}))
+vi.mock('../src/client/marketsHost.ts', async () => {
+  return {
+    MarketsApp: ({ page, t, searchQuery }: {
+      page: string
+      t: (key: string) => string
+      searchQuery?: string
+    }) => (
+      <div
+        data-testid={`markets-app-${page}`}
+        {...(searchQuery === undefined ? {} : { 'data-search-query': searchQuery })}
+      >
+        Market surface {page} {t(`panel.${page}.empty`)}
+      </div>
+    ),
+    // The catalog double stands in for the real panel: it obeys the page's
+    // installed filter, publishes the count the header chip reads, and reports
+    // its own filtering so the page contract can be asserted without the SDK.
+    SkillsCatalogSurface: ({ searchQuery, t, installedOnly, onInstalledCountChange }: {
+      searchQuery?: string
+      t: (key: string) => string
+      installedOnly: boolean
+      onInstalledCountChange: (count: number) => void
+    }) => (
+      <div
+        data-testid="markets-app-skills"
+        data-installed-only={installedOnly ? 'true' : 'false'}
+        {...(searchQuery === undefined ? {} : { 'data-search-query': searchQuery })}
+      >
+        Market surface skills {t('panel.skills.empty')}
+        <button type="button" onClick={() => { onInstalledCountChange(3) }}>catalog.report.installed</button>
+      </div>
+    ),
+    // The cloud expert catalog double stands in for the real page: it renders
+    // the search text the header owns and offers the two use actions, so the
+    // page contract can be asserted without the Agents App SDK.
+    ExpertsCatalogSurface: ({ searchQuery, onUseExpert, onUseTeam, t }: {
+      searchQuery?: string
+      onUseExpert: (expert: { slug: string; name: string }) => void
+      onUseTeam: (team: { teamId: string; name: string }) => void
+      t: (key: string) => string
+    }) => (
+      <div
+        data-testid="markets-app-experts"
+        {...(searchQuery === undefined ? {} : { 'data-search-query': searchQuery })}
+      >
+        Market surface experts {t('panel.experts.empty')}
+        <button
+          type="button"
+          onClick={() => { onUseExpert({ slug: 'engineering-code-reviewer', name: '代码审查专家' }) }}
+        >
+          catalog.use.expert
+        </button>
+        <button type="button" onClick={() => { onUseTeam({ teamId: 'team-product', name: '产品评审团' }) }}>
+          catalog.use.team
+        </button>
+      </div>
+    ),
+    SdkworkPluginsMarketplace: (props: {
+      searchQuery: string
+      onSearchChange: (value: string) => void
+      onManage: () => void
+      onAdd: () => void
+      onSectionChange: (section: 'plugins' | 'skills' | 'partners') => void
+    }) => (
+      <div data-sdkwork-marketplace="" data-catalog-query={props.searchQuery}>
+        <button type="button" onClick={() => { props.onSectionChange('plugins') }}>market.plugins</button>
+        <button type="button" onClick={() => { props.onSectionChange('skills') }}>market.skills</button>
+        <button type="button" onClick={() => { props.onSectionChange('partners') }}>market.partners</button>
+      </div>
+    ),
+  }
+})
 
 // The embedded SDKWork create-expert flow is mocked for the same reason: the
 // my-experts body renders without the Agents PC stack.
@@ -75,32 +123,20 @@ const dispatchPrompt = vi.fn()
 
 /** The installed tab's configure double: records the configured rows. */
 const onConfigure = vi.fn()
+/** The catalog's use actions: the page hands each card's click through. */
+const onUseExpert = vi.fn()
+const onUseTeam = vi.fn()
 /**
- * The SkillHub market's panel double: the page must draw this component in
- * place, exactly as it draws the one the plugin registers on the `main` ledger.
+ * The cloud expert catalog's reads. The surface is doubled above, so these
+ * never run; they exist so the page's injected face stays type-checked against
+ * the real action shape.
  */
-function MarketPanelDouble() {
-  return <div data-skill-market-panel="">skillhub market panel</div>
+const expertsCatalogDouble: ExpertsCatalogActions = {
+  listDivisions: async () => ({ items: [] }),
+  listExperts: async () => ({ items: [] }),
+  listTeams: async () => ({ items: [] }),
+  listCollections: async () => ({ items: [] }),
 }
-/** The source snapshot: one object, as the real source keeps it until the panel changes. */
-const marketPanelSnapshot = { component: MarketPanelDouble, injected: {} }
-/**
- * The expert market's panel double: the roster panel the built-in
- * `@deepseek-ai/dsh-client-ui-sdkwork-experts` package registers, drawn in
- * place by the Experts tab's market chip.
- *
- * It reads its title from the registration's injected translator, exactly as
- * the real panel reads its copy and its remote client from that face: the
- * embedded draw must pass it, or the market renders without the data it was
- * written for (the first integration crashed that way).
- */
-function ExpertMarketPanelDouble({ t }: { t?: (key: string) => string }) {
-  return <div data-expert-market-panel="">{t?.('settings.title')}</div>
-}
-/** The injected face the expert market's registration carries. */
-const expertPanelInjected = { t: (key: string) => `agency:${key}` }
-/** The expert panel snapshot: one object, as the real source keeps it. */
-const expertPanelSnapshot = { component: ExpertMarketPanelDouble, injected: expertPanelInjected }
 /**
  * The MCP connector's panel snapshot: the page the plugin serves, resolved the
  * way the page resolves it (the Connectors tab frames it; it draws no catalog
@@ -121,6 +157,9 @@ const onBundleRequestHandled = vi.fn()
 // The doubles are module-level; clear the per-test tally.
 beforeEach(() => {
   dispatchPrompt.mockClear()
+  requestSignIn.mockClear()
+  onSkillAdded.mockClear()
+  onSkillAddFailed.mockClear()
   onConfigure.mockClear()
   onBundleRequestHandled.mockClear()
   clearStoreDoubles()
@@ -438,6 +477,28 @@ function ledgerDouble(items: readonly OfficialItem[], registered: {
   return { getSnapshot: () => snapshot, subscribe: () => () => {} }
 }
 
+/** Host and Skills doubles: page tests do not execute the catalog requests. */
+const hostSnapshot: MarketsHostRenderSnapshot = {
+  environmentRevision: 1,
+  identityKey: 'test-user',
+  apiBaseUrl: 'https://fixture.example',
+  accessToken: '',
+  locale: 'en',
+  colorScheme: 'light',
+  session: null,
+  authenticated: true,
+}
+const skillsCatalog: SkillsCatalogActions = {
+  listMarketplace: vi.fn<SkillsCatalogActions['listMarketplace']>(),
+  listCategories: vi.fn<SkillsCatalogActions['listCategories']>(),
+  listInstallations: vi.fn<SkillsCatalogActions['listInstallations']>(),
+  listArtifacts: vi.fn<SkillsCatalogActions['listArtifacts']>(),
+  createInstallation: vi.fn<SkillsCatalogActions['createInstallation']>(),
+}
+const requestSignIn = vi.fn()
+const onSkillAdded = vi.fn()
+const onSkillAddFailed = vi.fn()
+
 function page(options: {
   managementAvailable?: boolean
   bundles?: readonly BundleInfo[]
@@ -455,21 +516,6 @@ function page(options: {
   read?: PluginReadState
   /** Leave the new SDKWork market page open instead of entering plugin management. */
   startOnMarketplace?: boolean
-  /**
-   * Whether the independent skill-market plugin registered its panel. True by
-   * default: the shipped composition mounts that row, so the Skills tab draws
-   * the market's panel in place; a case that says false exercises the notice a
-   * deployment with the row turned off shows.
-   */
-  skillMarket?: boolean
-  /**
-   * Whether the expert-market plugin registered its panel. True by default for
-   * the same reason: the shipped composition mounts that row and pins the
-   * plugin's entry on, so the Experts tab's market chip draws the roster in
-   * place; a case that says false exercises the notice a deployment without
-   * the row (or with the entry switched to settings-only) shows.
-   */
-  expertMarket?: boolean
   /**
    * Whether the MCP connector plugin registered its panel. True by default for
    * the same reason: the Connectors tab frames the page that plugin serves, and
@@ -491,6 +537,11 @@ function page(options: {
       mode="markets"
       t={options.translate ?? t}
       dispatchPrompt={dispatchPrompt}
+      useHostSnapshot={bindSnapshotSelector(createSnapshotStore(hostSnapshot))}
+      skillsCatalog={skillsCatalog}
+      requestSignIn={requestSignIn}
+      onSkillAdded={onSkillAdded}
+      onSkillAddFailed={onSkillAddFailed}
       store={store}
       ledger={ledgerDouble(items, options.registered)}
       configForms={configFormsDouble(options.served ?? servedNamespaces)}
@@ -499,20 +550,11 @@ function page(options: {
       // bundle through the service publishes here, exactly as the plugin does.
       bundleRequest={navigation.hooks.bundleRequest}
       onBundleRequestHandled={onBundleRequestHandled}
-      // The skill market's panel source: the shipped composition mounts the
-      // plugin, so the default hands the page its component; a case that says
-      // false exercises the surface a deployment with the row turned off shows.
-      skillMarketPanel={{
-        getSnapshot: () => (options.skillMarket ?? true ? marketPanelSnapshot : undefined),
-        subscribe: () => () => {},
-      }}
-      // The expert market's panel source: present by default for the same
-      // reason, so the Experts tab's market chip embeds the roster; a case that
-      // says false exercises the unavailable notice.
-      expertMarketPanel={{
-        getSnapshot: () => (options.expertMarket ?? true ? expertPanelSnapshot : undefined),
-        subscribe: () => () => {},
-      }}
+      // The cloud expert catalog's reads and its two use actions: the surface
+      // is doubled above, so these only have to satisfy the page's contract.
+      expertsCatalog={expertsCatalogDouble}
+      onUseExpert={onUseExpert}
+      onUseTeam={onUseTeam}
       // The connector's panel source: present by default (the shipped
       // composition mounts the row), so the Connectors tab frames the page the
       // plugin serves; a case that says false exercises the unavailable notice.
@@ -548,7 +590,7 @@ function page(options: {
     />,
   )
   if (!options.startOnMarketplace) {
-    fireEvent.click(view.getByRole('button', { name: 'market.manage' }))
+    fireEvent.click(view.getByRole('button', { name: 'manage.plugins' }))
     clickPluginSubTab(view, 'official')
   }
   return view
@@ -572,23 +614,7 @@ function clickPluginSubTab(view: ReturnType<typeof page>, id: 'market' | 'offici
   fireEvent.click(chip)
 }
 
-/** Click one Skills sub-tab chip by its data-skill-subtab id. */
-function clickSkillSubTab(view: ReturnType<typeof page>, id: 'cloud' | 'market'): void {
-  const chip = view.container.querySelector(`[data-skill-subtab="${id}"]`) as HTMLElement
-  fireEvent.click(chip)
-}
-
 /** Click one Experts sub-tab chip by its data-expert-subtab id. */
-function clickExpertSubTab(view: ReturnType<typeof page>, id: 'cloud' | 'market'): void {
-  const chip = view.container.querySelector(`[data-expert-subtab="${id}"]`) as HTMLElement
-  fireEvent.click(chip)
-}
-
-/** Click one Connectors sub-tab chip by its data-connector-subtab id. */
-function clickConnectorSubTab(view: ReturnType<typeof page>, id: 'cloud' | 'connector'): void {
-  const chip = view.container.querySelector(`[data-connector-subtab="${id}"]`) as HTMLElement
-  fireEvent.click(chip)
-}
 
 /** Wait for the official tab's bundle groups, whose cards render immediately. */
 async function awaitBundleGroups(view: ReturnType<typeof page>): Promise<void> {
@@ -631,12 +657,18 @@ describe('MarketsPage', () => {
     })
     expect(view.container.querySelector('[data-mode-page="markets"]')).not.toBeNull()
     expect(view.container.querySelector('[data-sdkwork-marketplace]')).not.toBeNull()
+    expect(view.container.querySelector('[data-plugin-market]')).not.toBeNull()
     expect(view.container.querySelector('[data-markets-tab]')).toBeNull()
     const tabList = view.getByRole('tablist', { name: 'tabs.label' })
     const tabs = Array.from(tabList.querySelectorAll<HTMLElement>('[role="tab"]'))
     expect(tabs.map(tab => tab.textContent)).toEqual(['插件', '专家', '技能', '连接器'])
     expect(tabs.map(tab => tab.getAttribute('aria-selected'))).toEqual(['true', 'false', 'false', 'false'])
-    expect(view.queryByRole('searchbox')).toBeNull()
+    expect(view.getByRole('searchbox', { name: 'search.market' })).not.toBeNull()
+    // The catalog draws no toolbar of its own: the row above owns the search
+    // and the Manage / Add pair, exactly as it does for the other categories.
+    expect(view.container.querySelector('[data-market-toolbar]')).toBeNull()
+    expect(view.getByRole('button', { name: 'manage.plugins' })).not.toBeNull()
+    expect(view.getByRole('button', { name: 'add.aria' })).not.toBeNull()
 
     fireEvent.keyDown(tabs[0], { key: 'ArrowRight' })
     expect(tabs[1].getAttribute('aria-selected')).toBe('true')
@@ -648,19 +680,29 @@ describe('MarketsPage', () => {
     fireEvent.click(view.getByRole('button', { name: 'market.skills' }))
     expect(view.getByTestId('markets-app-skills')).toBeTruthy()
     fireEvent.click(view.getByRole('tab', { name: 'tab.plugins' }))
-    fireEvent.click(view.getByRole('button', { name: 'market.manage' }))
+    fireEvent.click(view.getByRole('button', { name: 'manage.plugins' }))
     expect(view.container.querySelector('[data-official-scope="installed"]')).not.toBeNull()
   })
 
-  it('opens the existing plugin source installer from marketplace Add', () => {
+  it('opens the plugin source installer from the page Add menu', () => {
     const view = page({ startOnMarketplace: true })
-    fireEvent.click(view.getByRole('button', { name: 'market.add' }))
+    fireEvent.click(view.getByRole('button', { name: 'add.aria' }))
+    fireEvent.click(view.getByRole('menuitem', { name: 'add.install.title' }))
     expect(view.getByRole('dialog', { name: 'source.title.install' })).not.toBeNull()
   })
 
-  it('renders plugin management from marketplace Manage', () => {
+  it('drives the catalog query from the page search field', () => {
     const view = page({ startOnMarketplace: true })
-    fireEvent.click(view.getByRole('button', { name: 'market.manage' }))
+    const field = view.getByRole('searchbox', { name: 'search.market' })
+    fireEvent.change(field, { target: { value: 'git' } })
+    expect(field).toHaveProperty('value', 'git')
+    expect(view.container.querySelector('[data-sdkwork-marketplace]')?.getAttribute('data-catalog-query'))
+      .toBe('git')
+  })
+
+  it('renders plugin management from the page Manage control', () => {
+    const view = page({ startOnMarketplace: true })
+    fireEvent.click(view.getByRole('button', { name: 'manage.plugins' }))
     expect(view.container.querySelector('[data-official-scope="installed"]')).not.toBeNull()
     expect(view.container.querySelector('[data-plugins-subtabs]')).not.toBeNull()
   })
@@ -669,37 +711,31 @@ describe('MarketsPage', () => {
     const view = page()
     clickTab(view, 'tab.skills')
     // The Skills tab lands on its cloud catalog: the page's own search is the
-    // embedded page's controlled filter, and the add menu stays beside it.
+    // embedded page's controlled filter, and the installed filter plus the add
+    // affordance ride beside it in the same header row.
     expect(view.container.querySelector('[data-markets-tab="skills"]')!.textContent)
       .toContain('panel.skills.empty')
     expect(view.getByTestId('markets-app-skills')).toBeTruthy()
     expect(view.getByRole('searchbox', { name: 'search.skills' }).getAttribute('placeholder'))
       .toBe('search.skills')
-    // The Skills tab carries its own add affordance (market/find/upload/create).
+    expect(view.container.querySelector('[data-skills-installed]')).not.toBeNull()
     expect(view.container.querySelector('[data-markets-add="skills"]')).not.toBeNull()
     expect(view.queryByRole('button', { name: 'mine.skills' })).toBeNull()
 
-    // The market chip draws the SkillHub panel in place, which owns its search.
-    clickSkillSubTab(view, 'market')
-    expect(view.container.querySelector('[data-markets-tab="skills"]')!.textContent)
-      .toContain('skillhub market panel')
-    expect(view.container.querySelector('[data-skill-market-embedded]')).not.toBeNull()
-    expect(view.queryByRole('searchbox', { name: 'search.skills' })).toBeNull()
-
     clickTab(view, 'tab.connectors')
-    // The Connectors tab lands on its cloud catalog (the App Store's MCP page),
-    // which the page's own search drives.
-    expect(view.getByTestId('markets-app-mcp')).toBeTruthy()
-    expect(view.getByRole('searchbox', { name: 'search.connectors' })).not.toBeNull()
-    expect(view.container.querySelector('[data-mcp-connector-embedded]')).toBeNull()
-    expect(view.queryByRole('button', { name: 'mine.connectors' })).toBeNull()
-    // The connector chip is the MCP connector itself: the page its plugin
-    // serves, framed in place. The panel owns its search and its installed
-    // view, so the page draws neither of its own beside it.
-    clickConnectorSubTab(view, 'connector')
+    // The Connectors tab is one surface: the connector panel itself, framed in
+    // place. Its toolbar lives in this header row (the Skills arrangement): the
+    // three views with their counts, the search field and the add action.
     expect(view.container.querySelector('[data-mcp-connector-embedded]')).not.toBeNull()
     expect(view.container.querySelector('[data-mcp-connector-frame]')).not.toBeNull()
-    expect(view.queryByRole('searchbox')).toBeNull()
+    expect(view.getByRole('searchbox', { name: 'search.connectors' }).getAttribute('placeholder'))
+      .toBe('search.connectors')
+    expect(view.container.querySelector('[data-markets-add="connectors"]')).not.toBeNull()
+    expect(view.container.querySelectorAll('[data-connector-view]')).toHaveLength(3)
+    expect(view.queryByRole('button', { name: 'mine.connectors' })).toBeNull()
+    // The skills filter and add belong to the skills row, not to every category.
+    expect(view.container.querySelector('[data-skills-installed]')).toBeNull()
+    expect(view.container.querySelector('[data-markets-add="skills"]')).toBeNull()
 
     // Back to Experts restores the experts panel and tools.
     clickTab(view, 'tab.experts')
@@ -713,155 +749,124 @@ describe('MarketsPage', () => {
     expect(view.container.querySelector('[data-markets-tab]')).toBeNull()
   })
 
-  it('renders the Skills sub-tabs with the cloud catalog leading and the market one click behind', () => {
+  it('drives the skills installed filter and its count from the header chip', () => {
     const view = page()
     clickTab(view, 'tab.skills')
-    const strip = view.getByRole('tablist', { name: 'subtabs.skills.label' })
-    const chips = Array.from(strip.querySelectorAll('[role="tab"]'))
-    expect(chips.map(chip => chip.getAttribute('data-skill-subtab'))).toEqual(['cloud', 'market'])
-    expect(chips.map(chip => chip.textContent)).toEqual(['subtab.skillCloud', 'subtab.skillMarket'])
-    // The cloud catalog is the landing view; the market chip is one click away.
-    expect(chips[0].getAttribute('aria-selected')).toBe('true')
-    expect(chips[1].getAttribute('aria-selected')).toBe('false')
-    expect(view.getByTestId('markets-app-skills')).toBeTruthy()
-    expect(view.container.querySelector('[data-skill-market-embedded]')).toBeNull()
+    const chip = view.container.querySelector('[data-skills-installed]') as HTMLElement
+    // The chip renders the catalog's published count; the catalog reports it
+    // when its data settles, and the page only displays the fact.
+    expect(chip.textContent).toContain(spelled('skills.catalog.installedCount', '0'))
+    fireEvent.click(view.getByRole('button', { name: 'catalog.report.installed' }))
+    expect(chip.textContent).toContain(spelled('skills.catalog.installedCount', '3'))
 
-    // The market's content is the tab's content: the registered panel is drawn
-    // in place and there is no hand-over control to a second page.
-    clickSkillSubTab(view, 'market')
-    expect(view.container.querySelector('[data-skill-market-embedded]')).not.toBeNull()
-    expect(view.container.querySelector('[data-skill-market-panel]')).not.toBeNull()
+    const surface = view.getByTestId('markets-app-skills')
+    expect(surface.getAttribute('data-installed-only')).toBe('false')
+    expect(chip.getAttribute('aria-pressed')).toBe('false')
+    fireEvent.click(chip)
+    expect(chip.getAttribute('aria-pressed')).toBe('true')
+    expect(view.getByTestId('markets-app-skills').getAttribute('data-installed-only')).toBe('true')
 
-    // Leaving Skills and coming back always lands on the cloud catalog.
-    clickSkillSubTab(view, 'market')
+    // Leaving the category retires the filter with the row that showed it.
     clickTab(view, 'tab.experts')
     clickTab(view, 'tab.skills')
-    expect(view.container.querySelector('[data-skill-subtab][aria-selected="true"]')!.getAttribute('data-skill-subtab'))
-      .toBe('cloud')
-    expect(view.getByTestId('markets-app-skills')).toBeTruthy()
+    const restored = view.container.querySelector('[data-skills-installed]') as HTMLElement
+    expect(restored.getAttribute('aria-pressed')).toBe('false')
+    expect(view.getByTestId('markets-app-skills').getAttribute('data-installed-only')).toBe('false')
   })
 
-  it('names a deployment that disabled the skill-market row instead of leaving the tab blank', () => {
-    const view = page({ skillMarket: false })
-    clickTab(view, 'tab.skills')
-    // The cloud catalog leads, so the disabled row never leaves the tab blank.
-    expect(view.getByTestId('markets-app-skills')).toBeTruthy()
-    clickSkillSubTab(view, 'market')
-    // No panel is registered, so the tab states that rather than drawing an
-    // empty frame or a control that cannot work.
-    expect(view.container.querySelector('[data-skill-market-embedded]')).toBeNull()
-    expect(view.container.querySelector('[data-skill-market-unavailable]')).not.toBeNull()
-    expect(view.getByText('skills.market.unavailable.title')).not.toBeNull()
-    expect(view.getByText('skills.market.unavailable.detail')).not.toBeNull()
-  })
-
-  it('renders the Experts sub-tabs with the cloud catalog leading and the expert market one click behind', () => {
+  it('lands the Experts tab on one cloud catalog with no sub-tab split', () => {
     const view = page()
     clickTab(view, 'tab.experts')
-    const strip = view.getByRole('tablist', { name: 'subtabs.experts.label' })
-    const chips = Array.from(strip.querySelectorAll('[role="tab"]'))
-    expect(chips.map(chip => chip.getAttribute('data-expert-subtab'))).toEqual(['cloud', 'market'])
-    expect(chips.map(chip => chip.textContent)).toEqual(['subtab.expertCloud', 'subtab.expertMarket'])
-    // The cloud catalog is the landing view, and the my-experts affordance
-    // belongs to it: the market chip owns its own management.
-    expect(chips[0].getAttribute('aria-selected')).toBe('true')
-    expect(chips[1].getAttribute('aria-selected')).toBe('false')
+    // One view: the cloud catalog. The chip rail that used to split the tab
+    // into an App Store catalog and the plugin's roster is gone, and the land
+    // is the catalog itself.
+    expect(view.queryByRole('tablist', { name: 'subtabs.experts.label' })).toBeNull()
+    expect(view.container.querySelector('[data-experts-subtabs]')).toBeNull()
+    expect(view.container.querySelector('[data-expert-subtab]')).toBeNull()
     expect(view.getByTestId('markets-app-experts')).toBeTruthy()
-    expect(view.container.querySelector('[data-expert-market-embedded]')).toBeNull()
+    // The page header owns the catalog's search, and the my-experts affordance
+    // opens the management view beside it.
+    expect(view.getByRole('searchbox', { name: 'search.experts' })).not.toBeNull()
     expect(view.getByRole('button', { name: 'mine.experts' })).not.toBeNull()
 
-    // The market chip draws the plugin's own roster panel in place, and the
-    // header drops its search because the panel carries its own.
-    clickExpertSubTab(view, 'market')
-    expect(view.container.querySelector('[data-expert-market-embedded]')).not.toBeNull()
-    expect(view.container.querySelector('[data-expert-market-panel]')!.textContent)
-      .toBe('agency:settings.title')
-    expect(view.queryByRole('searchbox', { name: 'search.experts' })).toBeNull()
-    expect(view.queryByRole('button', { name: 'mine.experts' })).toBeNull()
-    expect(view.container.querySelector('[data-markets-tab="experts"]')!.getAttribute('data-experts-subtab'))
-      .toBe('market')
+    // The catalog's own use actions reach the page's handlers.
+    fireEvent.click(view.getByRole('button', { name: 'catalog.use.expert' }))
+    expect(onUseExpert).toHaveBeenCalledWith({ slug: 'engineering-code-reviewer', name: '代码审查专家' })
+    fireEvent.click(view.getByRole('button', { name: 'catalog.use.team' }))
+    expect(onUseTeam).toHaveBeenCalledWith({ teamId: 'team-product', name: '产品评审团' })
 
-    // Leaving Experts and coming back always lands on the cloud catalog.
+    // Leaving the tab and coming back keeps the single catalog: there is no
+    // sub-tab state left to restore.
     clickTab(view, 'tab.plugins')
     fireEvent.click(view.getByRole('button', { name: 'market.partners' }))
-    expect(view.container.querySelector('[data-expert-subtab][aria-selected="true"]')!.getAttribute('data-expert-subtab'))
-      .toBe('cloud')
     expect(view.getByTestId('markets-app-experts')).toBeTruthy()
   })
 
-  it('names a deployment without the expert-market panel instead of leaving the tab blank', () => {
-    const view = page({ expertMarket: false })
-    clickTab(view, 'tab.experts')
-    // The cloud catalog leads, so a deployment without the row never leaves the
-    // tab blank.
-    expect(view.getByTestId('markets-app-experts')).toBeTruthy()
-    clickExpertSubTab(view, 'market')
-    expect(view.container.querySelector('[data-expert-market-embedded]')).toBeNull()
-    expect(view.container.querySelector('[data-expert-market-unavailable]')).not.toBeNull()
-    expect(view.getByText('experts.market.unavailable.title')).not.toBeNull()
-    expect(view.getByText('experts.market.unavailable.detail')).not.toBeNull()
-  })
-
-  it('frames the MCP connector\'s own page on its connectors chip', () => {
+  it('frames the MCP connector\'s own page as the whole Connectors tab', () => {
     const view = page()
     clickTab(view, 'tab.connectors')
-    // The category lands on its cloud catalog, which is a store view: the
-    // connector's frame is one chip behind.
-    expect(view.getByTestId('markets-app-mcp')).toBeTruthy()
-    // The page's search field is the MCP catalog's controlled filter.
-    const search = view.getByRole('searchbox', { name: 'search.connectors' })
-    fireEvent.change(search, { target: { value: 'qcc' } })
-    expect(view.getByTestId('markets-app-mcp').getAttribute('data-search-query')).toBe('qcc')
-    clickConnectorSubTab(view, 'connector')
+    // The Connectors tab is the connector itself: its panel page, framed in
+    // place, with no cloud catalog in front of it.
     const frame = view.container.querySelector('[data-mcp-connector-frame]')
     expect(frame?.getAttribute('src')).toBe('/mcp-connector/ui/')
     // The frame carries the product name as its accessible name.
     expect(frame?.getAttribute('title')).toBe('connectors.surface.title')
-    // The connector chip is the connector itself, not a cloud catalog: nothing
-    // of the storefront's MCP page rides along and no page-level search
-    // competes with the panel's own, which is the same rule the SkillHub
-    // market chip follows.
+    // No second storefront page rides along; the header's tools are the
+    // connector's own (view switch, search, add), not a cloud catalog's.
     expect(view.queryByTestId('markets-app-mcp')).toBeNull()
-    expect(view.queryByRole('searchbox')).toBeNull()
+    expect(view.container.querySelectorAll('[data-connector-view]')).toHaveLength(3)
+    expect(view.container.querySelector('[data-connector-search]')).not.toBeNull()
+  })
+
+  it('drives the connector view chips, search and add from the header', () => {
+    const view = page()
+    clickTab(view, 'tab.connectors')
+    const market = view.container.querySelector('[data-connector-view="market"]') as HTMLElement
+    const installed = view.container.querySelector('[data-connector-view="installed"]') as HTMLElement
+    // The market view leads; the two list views print the counts the page
+    // reports, so the chips and the panel can never disagree.
+    expect(market.getAttribute('aria-selected')).toBe('true')
+    expect(market.textContent).toContain('0')
+    fireEvent.click(installed)
+    expect(installed.getAttribute('aria-selected')).toBe('true')
+    expect(market.getAttribute('aria-selected')).toBe('false')
+
+    const search = view.getByRole('searchbox', { name: 'search.connectors' })
+    fireEvent.change(search, { target: { value: 'qcc' } })
+    expect((search as HTMLInputElement).value).toBe('qcc')
+
+    // The add action is the connector page's own add dialog trigger; the page
+    // only raises the command.
+    expect(view.container.querySelector('[data-markets-add="connectors"]')).not.toBeNull()
   })
 
   it('names a deployment that disabled the connector row instead of framing a missing route', () => {
     const view = page({ connector: false })
     clickTab(view, 'tab.connectors')
-    // The cloud catalog still leads, so the category is never blank.
-    expect(view.getByTestId('markets-app-mcp')).toBeTruthy()
-    clickConnectorSubTab(view, 'connector')
     // No panel is registered, so the tab states that rather than pointing a
-    // frame at a route nobody serves.
+    // frame at a route nobody serves — and the header offers no connector tools
+    // that could not reach anything.
     expect(view.container.querySelector('[data-mcp-connector-frame]')).toBeNull()
     expect(view.container.querySelector('[data-mcp-connector-unavailable]')).not.toBeNull()
     expect(view.getByText('connectors.unavailable.title')).not.toBeNull()
     expect(view.getByText('connectors.unavailable.detail')).not.toBeNull()
+    expect(view.container.querySelector('[data-connector-views]')).toBeNull()
+    expect(view.queryByRole('searchbox')).toBeNull()
+    expect(view.container.querySelector('[data-markets-add="connectors"]')).toBeNull()
   })
 
-  it('lists the skill market in the skills add menu only while the panel is registered', () => {
+  it('opens the skills add menu from the page header', () => {
     const view = page()
     clickTab(view, 'tab.skills')
-    // From the cloud chip the menu's market row is the way back to the market
-    // chip, without leaving the page.
-    clickSkillSubTab(view, 'cloud')
+    // The header's add trigger is the one add affordance of the Skills row: its
+    // menu carries the three install paths, all owned by this page.
     fireEvent.click(view.getByRole('button', { name: 'skills.add.aria' }))
     const titles = Array.from(view.getByRole('menu', { name: 'skills.add.aria' }).querySelectorAll('[role="menuitem"]'))
       .map(item => item.getAttribute('aria-label'))
-    expect(titles).toEqual([
-      'skills.market.add.title', 'skills.find.title', 'skills.upload.title', 'skills.create.title',
-    ])
-    fireEvent.click(view.getByRole('menuitem', { name: 'skills.market.add.title' }))
+    expect(titles).toEqual(['skills.find.title', 'skills.upload.title', 'skills.create.title'])
+    fireEvent.click(view.getByRole('menuitem', { name: 'skills.upload.title' }))
     expect(view.queryByRole('menu')).toBeNull()
-    expect(view.container.querySelector('[data-skill-subtab][aria-selected="true"]')!.getAttribute('data-skill-subtab'))
-      .toBe('market')
-    expect(view.container.querySelector('[data-skill-market-embedded]')).not.toBeNull()
-    cleanup()
-
-    const disabled = page({ skillMarket: false })
-    clickTab(disabled, 'tab.skills')
-    fireEvent.click(disabled.getByRole('button', { name: 'skills.add.aria' }))
-    expect(disabled.queryByRole('menuitem', { name: 'skills.market.add.title' })).toBeNull()
+    expect(view.getByRole('dialog', { name: 'dialog.skill.title' })).not.toBeNull()
   })
 
   it('opens the my-experts page from the experts tab and returns through back', () => {
@@ -1045,16 +1050,21 @@ describe('MarketsPage', () => {
     expect(view.container.querySelector('[data-plugins-subtabs]')).not.toBeNull()
     clickTab(view, 'tab.experts')
     expect(view.container.querySelector('[data-plugins-subtabs]')).toBeNull()
-    // Experts is a sub-root too: the cloud catalog leads it and the expert
-    // market keeps the second chip.
-    expect(view.container.querySelector('[data-experts-subtabs]')).not.toBeNull()
+    // Experts is a single surface like Skills: the cloud catalog is the whole
+    // tab, so it mounts no chip row of its own.
+    expect(view.container.querySelector('[data-experts-subtabs]')).toBeNull()
     expect(view.getByTestId('markets-app-experts')).toBeTruthy()
     clickTab(view, 'tab.skills')
     expect(view.container.querySelector('[data-experts-subtabs]')).toBeNull()
-    expect(view.container.querySelector('[data-skills-subtabs]')).not.toBeNull()
+    // Skills is a single surface: its catalog is the whole tab, so it mounts no
+    // chip row of its own and the tools ride the main header row.
+    expect(view.container.querySelector('[data-skills-subtabs]')).toBeNull()
     expect(view.container.querySelector('[data-plugins-subtabs]')).toBeNull()
+    expect(view.getByRole('searchbox', { name: 'search.skills' })).not.toBeNull()
     clickTab(view, 'tab.connectors')
-    expect(view.container.querySelector('[data-connectors-subtabs]')).not.toBeNull()
+    // Connectors is a single surface too: the connector panel is the whole tab,
+    // so it mounts no chip row of its own.
+    expect(view.container.querySelector('[data-connectors-subtabs]')).toBeNull()
     expect(view.container.querySelector('[data-skills-subtabs]')).toBeNull()
     clickTab(view, 'tab.plugins')
     // Re-entering Plugins restores the market page without the local roster chrome.
@@ -1079,7 +1089,6 @@ describe('MarketsPage', () => {
     fireEvent.change(search, { target: { value: 'code-review' } })
     expect(search.value).toBe('code-review')
     clickTab(view, 'tab.skills')
-    clickSkillSubTab(view, 'cloud')
     expect((view.getByRole('searchbox', { name: 'search.skills' }) as HTMLInputElement).value).toBe('')
   })
 
@@ -1215,27 +1224,25 @@ describe('MarketsPage', () => {
     expect(dispatchPrompt).not.toHaveBeenCalled()
   })
 
-  it('dispatches the find-skills prompt with the query on Enter in the skills search', () => {
+  it('filters the cloud skills catalog on Enter without dispatching a conversation prompt', () => {
     const view = page()
     clickTab(view, 'tab.skills')
-    // The search field belongs to the cloud catalog's tools; the market chip
-    // draws the SkillHub market in place, and that market owns its own search.
-    clickSkillSubTab(view, 'cloud')
+    // The header's search field is the cloud catalog's controlled filter.
     const search = view.getByRole('searchbox', { name: 'search.skills' })
     fireEvent.change(search, { target: { value: 'pdf' } })
     fireEvent.keyDown(search, { key: 'Enter' })
-    expect(dispatchPrompt).toHaveBeenCalledTimes(1)
-    expect(dispatchPrompt).toHaveBeenCalledWith('prompt.skills.find')
-    // Non-Enter keys never dispatch.
+    expect(view.getByTestId('markets-app-skills').getAttribute('data-search-query')).toBe('pdf')
+    expect(dispatchPrompt).not.toHaveBeenCalled()
+    // Other keys never dispatch either.
     fireEvent.keyDown(search, { key: 'a' })
-    expect(dispatchPrompt).toHaveBeenCalledTimes(1)
+    expect(dispatchPrompt).not.toHaveBeenCalled()
   })
 
   it('splits the official tab into the official and installed bundle groups', async () => {
     const view = page({ startOnMarketplace: true })
     // The SDKWork marketplace is a separate view from the local plugin roster.
     expect(view.container.querySelector('[data-bundle-group]')).toBeNull()
-    fireEvent.click(view.getByRole('button', { name: 'market.manage' }))
+    fireEvent.click(view.getByRole('button', { name: 'manage.plugins' }))
     clickPluginSubTab(view, 'official')
     await waitFor(() => {
       expect(view.container.querySelector('[data-bundle-group]')).not.toBeNull()
