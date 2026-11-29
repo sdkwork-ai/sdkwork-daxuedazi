@@ -113,4 +113,12 @@
 
 复核结果：语法错误 0、顶层重复声明 0、unmerged 0、冲突标记 0；严格 JSON 中 3 项异常（`.oxlintrc.json` 与两个 snapshot）与 84 个 tsconfig 的 JSONC 注释均为 base/upstream 既有格式，非本次回归。保真审计（基底 `b36e8836` → `upstream/main`）：上游新增 1787、修改 4209、重命名 268 个文件在 HEAD 中缺失 0；3 个上游删除项（`installed-update-distribution.ts` 及两个测试）由 fork 有意保留（上游仍引用该模块）。品牌/OEM 表面、`BirdLogo`/`BirdWordmark`/`LoginPanel`/`createBootBrand()`、学伴AI 图标标语与三处鸟标栅格全部在位。版本族 `alpha.2` 残留 0 / `alpha.3` 517，两个子模块指针与上游一致。
 
+#### 同步收敛复核（2026-11-29 17:10）
+
+* **上游无新增**：`sdkwork-ai/sdkwork-birdcoder2` `main` 仍停在 `0d9c9fd298`（2026-11-29 01:34，`Merge remote-tracking branch 'origin/main'`），`deepseek-ai/deepseek-harness` `master` 仍停在 `841f76d3c5`；两者均为 HEAD 祖先（`git rev-list --count HEAD..upstream/main = 0`），故本轮不再制造空 merge commit，上游 commit message 与注释已随既有 merge 逐字在历史中。
+* **不误删校验**：`git diff --diff-filter=D upstream/main HEAD` 为 0 —— 上游 `main` 的每个文件在 HEAD 中都有对应落点；全仓冲突标记扫描 0 命中。
+* **fork 侧新增提交归纳**：`47775aac50` 前移 `sdkwork-deepseekbot` submodule pin 并对齐 workspace 清单（`apps/bundle/web-app`、`tool-sdkwork-deploy` / `tool-sdkwork-knowledge` 的 executor 依赖、`tsconfig.base.json` 路径与重生成的 lockfile、`sdkwork-sources.manifest.json`）；`50234bacbd` 恢复 lockfile 根 importer 与依赖放置门禁；`142e0743c4` 修复回归审计发现的并集覆盖缺陷（见上节）。
+* **并集残留清理**：`scripts/verify-cordis-config.ts` 两个堆叠的 `node:fs` / `node:path` 导入块合并为一组（取并集 `existsSync, globSync, readFileSync` 与 `dirname, isAbsolute, join, relative, resolve`）；`scripts/verify-npm-install-layout.ts` 的重复 `const index` 去掉未被使用的首个声明，保留 `release` 派生值参与最终解析。
+* **品牌契约复核**：`BirdLogo` / `BirdWordmark` / `LoginPanel`（欢迎窗、账号弹窗、IAM 浮层三处）/ `createBootBrand()` 全部在位，`Brand.tsx` 官方名称槽仍渲染 `BirdWordmark`；`FishLogo` 仅存在于 `ui-primitives` 内部与测试，未进入任何 fork 表面；75 个 `sdkwork` 自有包（`packages/host/sdkwork-*`、`packages/client/ui-sdkwork-*`）完整保留，图标、标语与登录面均取当前仓库版本。
+
 本文件只保留当前版本一节；往期条目随各自版本的提交留在 git 历史里（`git log -p CHANGELOG.md`）。Release notes 就是本节内容。
