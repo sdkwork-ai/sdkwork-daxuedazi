@@ -18,7 +18,17 @@ import type {} from '@deepseek-ai/dsh-client-ui-layout/client'
 // Type-only: pulls ctx.slots (SlotRegistry) into this program.
 import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
 // Type-only: pulls the `workspace` ContextMenuTargetMap row this plugin reads.
-import type {} from '@deepseek-ai/dsh-client-ui-workspace/client'
+import type {} from '@deepseek-ai/dsh-client-ui-workspace'
+import type { WorkspaceId } from '@deepseek-ai/dsh-api-workspace-controller/client'
+
+// The workspace header menu target is declared by ui-workspace's contract. Restate
+// the same shape here so this package stays valid when it is compiled without
+// that contract in the same program (identical merged members are legal).
+declare module '@deepseek-ai/dsh-client-ui-context-menu/client' {
+  interface ContextMenuTargetMap {
+    workspace: { readonly workspaceId: WorkspaceId; readonly path: string; readonly displayTitle: string }
+  }
+}
 // Type-only: pulls ctx.env (gateway base URL and public bootstrap token).
 import type {} from '@deepseek-ai/dsh-client-ui-sdkwork-env/client'
 // Type-only: pulls ctx.iam (current session credentials and account identity).
@@ -74,7 +84,7 @@ declare module '@deepseek-ai/cordis' {
   }
 }
 
-declare module '@deepseek-ai/dsh-client-ui-slots' {
+declare module '@deepseek-ai/dsh-client-ui-slots/client' {
   interface LocaleNamespaceMap {
     /** SDKWork access-token initializer copy. */
     sdkworkAccessToken: SdkworkAccessTokenKey

@@ -214,7 +214,6 @@ export const SERVICE_WALK_EXEMPTIONS: Record<string, string> = {
   about: 'client-side About settings section and dialog; packages/client/ui-sdkwork-about/README.md owns the API',
   accessTokenInitializer: 'client-side access-token settings contribution; packages/client/ui-sdkwork-access-token/README.md owns the API',
   dshImClient: 'client-side IM host adapter mounted from an external embed bundle; packages/client/ui-sdkwork-im-connector/README.md owns the API',
-  im: 'client-side IM host adapter and mode page; packages/client/ui-sdkwork-im/README.md owns the API',
   settingsMenu: 'client-side settings-menu contribution contract; packages/client/ui-sdkwork-settings-menu/README.md owns the API',
   sdkworkSidebar: 'client-side sidebar contribution contract; packages/client/ui-sdkwork-sidebar/README.md owns the API',
   desktopFrameReceiver: 'internal Desktop receiver for the experimental frame-forwarding plugin — packages/experimental/frame-forwarding/README.md owns its availability and lifecycle',
@@ -328,6 +327,8 @@ export const EVENT_SCOPE_PAGE: Record<string, string> = {
   'session-telemetry': 'session-telemetry.md',
   'feedback': 'feedback.md',
   'tools': 'tools.md',
+  'sdkwork-deploy': 'tools.md',
+  'sdkwork-knowledge': 'tools.md',
   'user-questions': 'user-questions.md',
   'web': 'web.md',
   'webserver': 'web-server.md',
@@ -1418,6 +1419,11 @@ export const TYPE_LINK_EXEMPTIONS: Readonly<Record<string, string>> = {
   AgentTerminalRequest: 'Agent terminal allocation fields are owned by packages/api/terminal-controller/README.md',
   TerminalScreenRequest: 'Browser terminal screen reads are owned by packages/api/terminal-controller/README.md',
   TerminalScreenPage: 'Browser terminal screen reads are owned by packages/api/terminal-controller/README.md',
+  ModelExposurePolicy: 'deployment-authored model exposure policy is owned by packages/llm/llm/src/types.ts',
+  SdkworkDeployRequestEvent: 'SDKWork deploy tool request contract is owned by packages/interaction/tool-sdkwork-deploy/README.md',
+  SdkworkDeployResult: 'SDKWork deploy tool result contract is owned by packages/interaction/tool-sdkwork-deploy/README.md',
+  SdkworkKnowledgeRequestEvent: 'SDKWork knowledge tool request contract is owned by packages/interaction/tool-sdkwork-knowledge/README.md',
+  SdkworkKnowledgeResult: 'SDKWork knowledge tool result contract is owned by packages/interaction/tool-sdkwork-knowledge/README.md',
 }
 
 /** Repository data policy consumed by the Cordis catalog projector. */

@@ -195,7 +195,7 @@ export const OEM_OWNED_FILES = [
   'apps/desktop/resources/tray-windows.ico',
   'apps/desktop/renderer/assets/welcome-bird.png',
   'packages/host/sdkwork-oem/src/config.ts',
-  'packages/client/ui-primitives/src/oem-brand.ts',
+  'packages/client/ui-primitives/src/client/oem-brand.ts',
   'packages/client/ui-sdkwork-app-modes/src/client/index.ts',
   'packages/client/ui-sdkwork-skills/src/client/index.ts',
   'packages/client/ui-sdkwork-sidebar/src/client/layout.ts',
@@ -673,7 +673,7 @@ function checkShell(root: string, brand: DesktopBrand | undefined, failures: str
  */
 function checkIamCallback(root: string, brand: DesktopBrand | undefined, failures: string[]): void {
   if (brand === undefined) return
-  for (const path of ['packages/host/sdkwork-oem/src/config.ts', 'packages/client/ui-primitives/src/oem-brand.ts']) {
+  for (const path of ['packages/host/sdkwork-oem/src/config.ts', 'packages/client/ui-primitives/src/client/oem-brand.ts']) {
     const match = /DEFAULT_IAM_REDIRECT_URI\s*=\s*'([^']+)'/u.exec(read(root, path))
     if (match === null) {
       failures.push(`oem identity: ${path} no longer declares DEFAULT_IAM_REDIRECT_URI`)
@@ -850,7 +850,7 @@ const MARKETPLACE_ENTRIES: readonly {
  */
 function checkProductChrome(root: string, failures: string[]): void {
   const config = read(root, 'packages/host/sdkwork-oem/src/config.ts')
-  const primitives = read(root, 'packages/client/ui-primitives/src/oem-brand.ts')
+  const primitives = read(root, 'packages/client/ui-primitives/src/client/oem-brand.ts')
   const agents = read(root, 'AGENTS.md')
   const brands = read(root, 'brands/README.md')
   const layout = read(root, 'packages/client/ui-sdkwork-sidebar/src/client/layout.ts')
@@ -866,7 +866,7 @@ function checkProductChrome(root: string, failures: string[]): void {
     }
     if (!primitives.includes(`export function ${surface.reader}`)
       || !primitives.includes(`readOemChromeFlag(source, '${surface.field}')`)) {
-      failures.push(`oem identity: packages/client/ui-primitives/src/oem-brand.ts no longer exports ${JSON.stringify(surface.reader)} `
+      failures.push(`oem identity: packages/client/ui-primitives/src/client/oem-brand.ts no longer exports ${JSON.stringify(surface.reader)} `
         + `reading ${JSON.stringify(surface.field)}; every client gate reads the page-projection flag through this module`)
     }
     const text = read(root, surface.file)
@@ -896,7 +896,7 @@ function checkProductChrome(root: string, failures: string[]): void {
     }
     if (!primitives.includes(`export function ${entry.reader}`)
       || !primitives.includes(`readOemChromeFlag(source, '${entry.field}')`)) {
-      failures.push(`oem identity: packages/client/ui-primitives/src/oem-brand.ts no longer exports ${JSON.stringify(entry.reader)} `
+      failures.push(`oem identity: packages/client/ui-primitives/src/client/oem-brand.ts no longer exports ${JSON.stringify(entry.reader)} `
         + `reading ${JSON.stringify(entry.field)}; the sidebar's shipped-hidden default reads the page projection through it`)
     }
     if (!layout.includes(`id: '${entry.id}', shipsVisible: ${entry.reader}`)) {

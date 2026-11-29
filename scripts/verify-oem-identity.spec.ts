@@ -156,7 +156,7 @@ it('fails when the OEM IAM callback leaves the shipped brand scheme', () => {
 
 it('fails when the OEM IAM client stops naming the shipped brand', () => {
   const root = fixture()
-  edit(root, 'packages/client/ui-primitives/src/oem-brand.ts',
+  edit(root, 'packages/client/ui-primitives/src/client/oem-brand.ts',
     text => text.replace("DEFAULT_IAM_CLIENT_ID = 'daxuedazi'", "DEFAULT_IAM_CLIENT_ID = 'birdcoder'"))
   expect(verifyOemIdentity(root).failures.some(failure => failure.includes('OAuth client'))).toBe(true)
 })

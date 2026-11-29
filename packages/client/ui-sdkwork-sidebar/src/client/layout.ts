@@ -15,7 +15,7 @@
 import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
 import {
   OEM_BOOT_GLOBAL, readOemAppStore, readOemDemandHall, readOemTemplateLibrary,
-} from '@deepseek-ai/dsh-client-ui-primitives'
+} from '@deepseek-ai/dsh-client-ui-primitives/client'
 
 /** localStorage key the preference persists under. */
 export const SIDEBAR_LAYOUT_STORAGE_KEY = 'dsh.sidebarLayout'

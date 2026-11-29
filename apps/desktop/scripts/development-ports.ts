@@ -57,3 +57,14 @@ export function lanePortInUseError(lane: DevelopmentLane, port: number): Error {
     + 'published when it started',
   )
 }
+
+/**
+ * Fail the launch when another process already owns the lane's Web port.
+ * @param options - lane and port the launch is about to bind.
+ * @param options.lane - lane whose Web port must be free.
+ * @param options.port - the candidate TCP port.
+ * @throws The {@link lanePortInUseError} describing the taken port.
+ */
+export async function assertDevelopmentLanePortFree(options: { lane: DevelopmentLane; port: number }): Promise<void> {
+  if (await probeLoopbackPort(options.port)) throw lanePortInUseError(options.lane, options.port)
+}

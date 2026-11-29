@@ -15,21 +15,24 @@
  * shared `contextMenu.button` factory, so compositions without the plugin
  * keep the stock behavior.
  */
-import { useEffect, useId, useRef } from 'react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import type { RefObject } from 'react'
 
-// FORK DIVERGENCE: `useState` is fork-side only (the rowMenus seam keeps theimport clsx from 'clsx'
+// FORK DIVERGENCE: `useState` is fork-side only (the rowMenus seam keeps the
+// menu open state in the row). An upstream merge that adopts upstream's import
+// line silently drops it and crashes every workspace row at render.
+import clsx from 'clsx'
 import type { PropsRenderSlots } from '@deepseek-ai/dsh-client-ui-slots/client'
 import {
   HoverCard, IconArchiveOutlineRegular,
   IconFolderCloseRegular, IconFolderOpenRegular,
   IconNewChatOutlineRegular, IconPinFillRegular,
-  IconTriangleRightFillRegular, IconUnarchiveOutlineRegular, relativeTime, StateDot, Tooltip, useHoverMarquee, useRowDragPreview,
+  IconTriangleRightFillRegular, IconUnarchiveOutlineRegular, relativeTime, StateDot, Tooltip, useRowDragPreview,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { ShortcutCatalogEntry } from '@deepseek-ai/dsh-client-shortcuts/client'
 import type { StateDotState } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { abbreviateHomePath } from '@deepseek-ai/dsh-util-workspace-path'
 import type { WorkspaceId } from '@deepseek-ai/dsh-api-workspace-controller/client'
-import type { ShortcutCatalogEntry } from '@deepseek-ai/dsh-client-shortcuts/client'
 import type { SessionDragType, WorkspaceBrowserProps } from '../contract/slots.ts'
 import type { GroupNode, SearchResultNode, SessionNode } from '../tree.ts'
 import css from './Rows.module.css'
@@ -374,12 +377,12 @@ function WorkspaceProjectRow({ workspaceId, ...props }: ProjectRowItemProps & { 
 }
 
 function ProjectRow({
-  group, containsCurrentDescendant = false, onToggle, drag: offeredDrag, home, newShortcut, t, actions,
+  group, containsCurrentDescendant = false, onToggle, drag: offeredDrag, home, newShortcut, t, access,
   renderFactorySlot, useContextMenuOpener, useContextMenu,
-}: Omit<ProjectRowItemProps, 'onCreate'> & { actions: ProjectRowActions }) {
+}: Omit<ProjectRowItemProps, 'onCreate'> & { access: ProjectRowAccess }) {
   const { getTriggerProps } = useContextMenu()
-  const drag = actions.reorder ? offeredDrag : undefined
-  const create = actions.create
+  const drag = access.reorder ? offeredDrag : undefined
+  const create = access.create
   const row = group
   const workspaceId = row.workspaceId
   // The ungrouped bucket has no workspace title: its label is dictionary copy.
@@ -393,7 +396,7 @@ function ProjectRow({
   const workspaceMenuTarget = row.workspaceId !== undefined && row.cwd !== undefined
     ? { workspaceId: row.workspaceId, path: row.cwd } : undefined
 
-  const [, setContextPoint] = useState<{ x: number; y: number } | null>(null)  const ownRow = (
+  const ownRow = (
     <div
       className={clsx(css.projectRow, menuOpen && css.menuOpen)}
       data-row-key={`workspace:${group.key}`}
@@ -703,8 +706,8 @@ export function SearchResultItem({
  * @returns the session row.
  */
 export function SessionNodeItem({
-  node, currentId, now, onOpen, onRenameRequest, renderSlot, renderFactorySlot, useContextMenuOpener,
-  useContextMenu, onReveal, drag, home, useSessionAccess, t,
+  node, currentId, now, onOpen, onRenameRequest, onFork, onArchive, onPin, onUnpin, renderSlot,
+  renderFactorySlot, useContextMenuOpener, useContextMenu, onReveal, drag, home, useSessionAccess, t, menu,
 }: {
   useContextMenu: WorkspaceBrowserProps['useContextMenu']
   renderFactorySlot: WorkspaceBrowserProps['renderFactorySlot']
@@ -764,10 +767,14 @@ export function SessionNodeItem({
   // The row's gesture and its button share one opener id, so the conversation
   // title's menu for the same Session leaves this row unchanged.
   const menuOpener = useId()
-  const menuOpen = useContextMenuOpener(opener => opener === menuOpener)
+  // Upstream captures the row target for the shared context menu; a plugin
+  // renderer (the rowMenus hole) replaces that surface and reports its own
+  // open state, so the row stands down for either menu.
+  const [pluginMenuOpen, setPluginMenuOpen] = useState(false)
+  const menuOpen = useContextMenuOpener(opener => opener === menuOpener) || pluginMenuOpen
   const dragPreview = useRowDragPreview(css.dragPreview as string, DRAG_PREVIEW_PROPERTIES)
 
-  const [, setContextPoint] = useState<{ x: number; y: number } | null>(null)  const rowRef = useRef<HTMLDivElement>(null)
+  const rowRef = useRef<HTMLDivElement>(null)
   const titleRef = useRef<HTMLSpanElement>(null)
   // On macOS the click that activates the window is not delivered, but the
   // next click arrives with detail 2 and fires dblclick, so rename requires a
@@ -792,6 +799,7 @@ export function SessionNodeItem({
   // into the menu, and a title that snapped back to its start would lose the
   // context the menu was opened to act on.
   const leaveRow = (): void => { if (!menuOpen) marquee.leave() }
+  const [, setContextPoint] = useState<{ x: number; y: number } | null>(null)
   // The plugin renderer drives its own context-menu surface through this
   // command channel; the row only forwards the pointer position.
   const contextMenuChannel = useMemo(() => ({ open: (x: number, y: number) => { setContextPoint({ x, y }) } }), [])
@@ -808,13 +816,6 @@ export function SessionNodeItem({
   // owns the surface. Absent one, `getTriggerProps`'s own `onContextMenu` (spread
   // on the row below) opens the shared context menu at the pointer, which is
   // where upstream declares the shipped `session.menu.item` entries.
-  const onRowContextMenu = !row.blank && menu !== undefined
-    ? (e: React.MouseEvent): void => {
-      e.preventDefault()
-      e.stopPropagation()
-      contextMenuChannel.open(e.clientX, e.clientY)
-    }
-    : undefined
   // Figma session cell: pad 8, status slot 16, then a 4px title gap.
   const ownRow = (
     <div
@@ -837,8 +838,8 @@ export function SessionNodeItem({
         event.preventDefault()
         onOpen(node.id)
       } }, menuOpener)}
-      onPointerEnter={marquee.onPointerEnter}
-      onPointerLeave={marquee.onPointerLeave}
+      onPointerEnter={(event) => { marquee.enter(event.nativeEvent) }}
+      onPointerLeave={() => { leaveRow() }}
       draggable={draggable}
       onDragStart={!draggable
         ? undefined

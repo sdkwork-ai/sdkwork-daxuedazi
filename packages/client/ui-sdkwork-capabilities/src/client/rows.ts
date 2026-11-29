@@ -20,7 +20,7 @@ import type { KnowledgeBaseCatalog, KnowledgeExcerpt } from '@deepseek-ai/dsh-cl
 import {
   IconAgentPresetOutlineRegular, IconCordisPluginOutlineRegular,
   IconDatabaseOutlineRegular, IconSkillOutlineRegular,
-} from '@deepseek-ai/dsh-client-ui-primitives'
+} from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import { knowledgeInsertion, mcpInsertion, skillInsertion } from './insertion.ts'
 import { expertOptions, knowledgeOptions, mcpOptions, skillOptions } from './options.ts'

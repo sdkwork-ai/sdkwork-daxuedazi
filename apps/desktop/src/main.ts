@@ -58,6 +58,7 @@ import { desktopUpdateReadyConfirmation, formatDesktopMessage, resolveBrandDispl
 import type { BrandDisplayNames, DesktopMessages } from './locale.ts'
 import { claimDesktopSingleInstance } from './single-instance.ts'
 import { DesktopUpdateCoordinator } from './update-coordinator.ts'
+import { createUpdateConfigSource } from './updates/config/index.ts'
 import { prepareDesktopUpdateWindow } from './update-window.ts'
 import { DesktopCommandManager } from './command-management.ts'
 import { serveWebDocument, forwardWebRequest, removeLegacyHostCookies } from './web-document.ts'
@@ -1001,6 +1002,22 @@ async function main(): Promise<void> {
   }
 
   const manifest: unknown = JSON.parse(await readFile(join(app.getAppPath(), 'package.json'), 'utf8'))
+  // FORK DIVERGENCE: the fork publishes a Deployments distribution block in the
+  // packaged manifest, so a check resolves its feed from the remote document
+  // instead of the packaged `app-update.yml` alone.
+  const distribution = readDesktopDistribution(manifest)
+  const updateConfigSource = distribution.configUrl === undefined || distribution.productKey === ''
+    ? undefined
+    : createUpdateConfigSource({
+      configUrl: distribution.configUrl,
+      productKey: distribution.productKey,
+      platform: process.platform === 'win32' ? 'windows' : process.platform === 'darwin' ? 'macos' : 'linux',
+      architecture: process.arch === 'arm64' ? 'arm64' : 'x64',
+      allowedHosts: distribution.allowedHosts,
+      cachePath: join(app.getPath('userData'), 'desktop', 'update-config.json'),
+      installIdPath: join(app.getPath('userData'), 'desktop', 'install-id'),
+      currentVersion: app.getVersion(),
+    })
   const channelSettings = new DesktopUpdateSettings(app.getPath('userData'))
   const initialChannel = await channelSettings.load()
   let configVersion: DesktopUpdateConfigVersion = initialChannel.kind === 'ready' ? initialChannel.configVersion : '0'
@@ -1073,6 +1090,7 @@ async function main(): Promise<void> {
     (success, reason) => { void track('desktop_upgrade_download_result', { is_success: success, ...reason === undefined ? {} : { error_reason: reason } }) },
     updateChannel,
     undefined,
+    updateConfigSource,
     () => ({ configVersion, unlocked: channelState?.unlocked ?? false, bundledDshVersion: readBundledDshVersion() }),
   )
 

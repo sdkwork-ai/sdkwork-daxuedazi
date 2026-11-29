@@ -43,11 +43,11 @@ import {
   IconLightOutlineRegular, IconPanelLeftOutlineRegular, IconPersonalizationOutlineRegular,
   IconRefreshOutlineRegular, IconSettingsOutlineRegular, IconSkillOutlineRegular,
   IconUserOutlineRegular,
-} from '@deepseek-ai/dsh-client-ui-primitives'
+} from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { IconCoinOutline16, IconCrownOutline16, IconLogoutOutline14, IconPowerOutline14 } from './sdkwork-icons.tsx'
-import { IconCheckOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives'
-import { SubmenuMenu } from '@deepseek-ai/dsh-client-ui-primitives'
-import type { MenuEntry } from '@deepseek-ai/dsh-client-ui-primitives'
+import { IconCheckOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { SubmenuMenu } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import type { MenuEntry } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { SettingsMenuRootComponentProps, SettingsSectionRow } from './shell-contract.ts'
 import css from './SettingsMenuRoot.module.css'
 

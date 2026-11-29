@@ -9,7 +9,7 @@
 import type { Context as ClientContext } from '@deepseek-ai/cordis'
 import {
   DEFAULT_BRAND_NAME, readOemAppNames, readOemBrandName, readOemEnvironment,
-} from '@deepseek-ai/dsh-client-ui-primitives'
+} from '@deepseek-ai/dsh-client-ui-primitives/client'
 // Type-only: pulls ctx.locale (the LocaleRuntime) into this program.
 import type {} from '@deepseek-ai/dsh-client-locale/client'
 

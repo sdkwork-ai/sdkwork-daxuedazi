@@ -1,5 +1,5 @@
 /** Welcome page with a required explicit start. */
-import type { Ref } from 'react'
+import type { RefObject } from 'react'
 import { Button } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { DesktopOnboardingProps } from './onboarding-contract.ts'
 import { OnboardingIllustration } from './OnboardingIllustration.tsx'
@@ -11,9 +11,8 @@ import css from './DesktopOnboarding.module.css'
 
 /** @param props - localized content, focus target and navigation. @returns the welcome step. */
 export function OnboardingWelcomeStep({ t, locale, colorScheme, heading, busy, onStart }: Pick<DesktopOnboardingProps, 't' | 'locale' | 'colorScheme'> & {
-  heading: Ref<HTMLHeadingElement>
-
-  heading: RefObject<HTMLHeadingElement | null>  busy: boolean
+  heading: RefObject<HTMLHeadingElement | null>
+  busy: boolean
   onStart: () => void
 }) {
   return <div className={`${css.content} ${css.welcome}`}>

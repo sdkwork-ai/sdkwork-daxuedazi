@@ -6,8 +6,7 @@
  * configured, and a dot beside its wording when it is missing. A row whose
  * editor is open becomes the editing surface itself, under its own name, and
  * offers no second Edit. A whole-section provider without a
-
- * card at a time. Rows retain the BirdCoder-first order supplied by the store * configured key renders as its open setup card instead of a row, but only in
+ * configured key renders as its open setup card instead of a row, but only in
  * the first-run posture — no provider on the page can serve requests yet — and
  * only until the user closes that card. The add flow is one card behind one
  * button: a mode switch chooses between adopting a dormant directory provider

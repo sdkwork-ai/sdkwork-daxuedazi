@@ -258,6 +258,7 @@ type SessionTreeProps = Pick<
   'useSessionStatus' | 'startSession' | 'open' | 'renderFactorySlot' | 'useContextMenuOpener' | 'useContextMenu'
   | 'insertWorkspaceBefore' | 't' | 'usePanelInfo'
   | 'useSessionAccess' | 'useWorkspaceAccess' | 'requestWorkspaceAction'
+  | 'forkSession' | 'pinSession' | 'unpinSession'
 > & PropsRenderSlots<
   | 'sidebar.workspaces.session.row.action'
   | 'sidebar.session.row.trailing'
@@ -715,6 +716,7 @@ function FlatList({
   list, sessionIds, rowState, onLeaveArchivedOnly, useSessionStatus, useSessionAccess, open, onSessionRenameRequest,
   usePanelInfo, setSessionOrder, workspaceReady, animationResetKey,
   revealSessionId, onSessionRevealed, renderSlot, renderFactorySlot, useContextMenuOpener, useContextMenu, home, t,
+  forkSession, pinSession, unpinSession, onSessionArchive, rowMenus,
 }: Pick<
   SessionTreeProps,
   | 'useSessionStatus'
@@ -961,7 +963,6 @@ export function WorkspaceBrowser({
   useWorkspaces,
   useStore,
   useRowMenus,
-  renderSlot,
   actions,
   startSession,
   open,

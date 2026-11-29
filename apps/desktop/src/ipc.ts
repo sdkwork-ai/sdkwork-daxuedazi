@@ -114,6 +114,23 @@ export interface DshDesktopProductApi {
    */
   deviceInfo(): Promise<string>
   /**
+   * The product sign-in page: the welcome window a signed-out workspace shows
+   * when a surface needs an account. The workspace starts the IAM browser login
+   * itself after `'login'`, so the page never holds tokens.
+   */
+  readonly auth: {
+    /**
+     * Open the welcome sign-in page over the workspace.
+     * @returns the gesture the page ended with.
+     */
+    openSignIn(): Promise<DesktopSignInOutcome>
+    /**
+     * Tell the shell the IAM surface signed the account out.
+     * @returns once the main process has recorded the signed-out state.
+     */
+    signedOut(): Promise<void>
+  }
+  /**
    * Textures the Desktop Host presents in this window; see {@link SharedTextureClientExport}. Desktop-internal: frame
    * forwarding consumes it for the document's whole life, so plugins use frame forwarding instead.
    */

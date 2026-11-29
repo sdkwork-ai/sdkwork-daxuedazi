@@ -1,5 +1,5 @@
 /** Credit introduction retains the action ordering selected on first entry. */
-import type { Ref } from 'react'
+import type { RefObject } from 'react'
 import { Button } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { DesktopOnboardingProps } from './onboarding-contract.ts'
 import { OnboardingIllustration } from './OnboardingIllustration.tsx'
@@ -12,9 +12,8 @@ import css from './DesktopOnboarding.module.css'
 /** @param props - credit facts, localized content and recharge/navigation actions. @returns the credit step. */
 export function OnboardingCreditStep({ t, locale, colorScheme, heading, busy, funded, canRecharge, onContinue, onRecharge, onLater }:
   Pick<DesktopOnboardingProps, 't' | 'locale' | 'colorScheme'> & {
-    heading: Ref<HTMLHeadingElement>
-
-    heading: RefObject<HTMLHeadingElement | null>    busy: boolean
+    heading: RefObject<HTMLHeadingElement | null>
+    busy: boolean
     funded: boolean
     canRecharge: boolean
     onContinue: () => void
