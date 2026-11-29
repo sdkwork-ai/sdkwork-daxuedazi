@@ -1,11 +1,11 @@
 {
   "$comment": "Upstream sync anchor. Written by scripts/sync-upstream.sh anchor; commit it with the merge so the next incremental sync starts here. The two lists below are curated decisions, not generated output: read them before adjudicating any conflict (a path entry ending in / covers its whole subtree).",
-  "upstream": "https://github.com/deepseek-ai/deepseek-harness.git",
-  "branch": "master",
-  "lastSyncedSha": "fcc0ad462172522aaf5c93a7b2e01f6b9f0b0159",
-  "lastSyncedTag": "dsh-v0.2.2-rc.1",
-  "lastMergeCommit": "ed49f8b44575e9dc36b052d5929ac160aaada0f9",
-  "recordedAt": "2026-11-04T14:02:37Z",
+  "upstream": "https://github.com/sdkwork-ai/sdkwork-birdcoder2.git",
+  "branch": "main",
+  "lastSyncedSha": "0d9c9fd2986799f10930fd2e5fee20d5192e854b",
+  "lastSyncedTag": "birdcoder-v0.2.3-alpha.2",
+  "lastMergeCommit": "b9cb5366ef9b892780cc1018b4ee67bf3eccc4f5",
+  "recordedAt": "2026-11-29T12:00:00Z",
   "keptByFork": [
     {
       "path": "packages/host/apiproxy/",
@@ -132,6 +132,46 @@
     {
       "path": ".github/workflows/ci-windows.yml",
       "reason": "Same upstream CI split; fork-removed for the single ci.yml."
+    },
+    {
+      "path": "apps/desktop/scripts/installed-update-builder.ts",
+      "reason": "Upstream removed the whole installed-update qualification suite (42cac852662), and a later Upstream merge resurrected these files while their sibling modules stayed deleted, leaving dangling imports. The fork re-applies the removal so apps/desktop type-checks and the OEM gate no longer names a script that cannot build."
+    },
+    {
+      "path": "apps/desktop/scripts/installed-update-cos.ts",
+      "reason": "Upstream removed the whole installed-update qualification suite (42cac852662), and a later Upstream merge resurrected these files while their sibling modules stayed deleted, leaving dangling imports. The fork re-applies the removal so apps/desktop type-checks and the OEM gate no longer names a script that cannot build."
+    },
+    {
+      "path": "apps/desktop/scripts/installed-update-distribution.ts",
+      "reason": "Upstream removed the whole installed-update qualification suite (42cac852662), and a later Upstream merge resurrected these files while their sibling modules stayed deleted, leaving dangling imports. The fork re-applies the removal so apps/desktop type-checks and the OEM gate no longer names a script that cannot build."
+    },
+    {
+      "path": "apps/desktop/scripts/installed-update-packaging.ts",
+      "reason": "Upstream removed the whole installed-update qualification suite (42cac852662), and a later Upstream merge resurrected these files while their sibling modules stayed deleted, leaving dangling imports. The fork re-applies the removal so apps/desktop type-checks and the OEM gate no longer names a script that cannot build."
+    },
+    {
+      "path": "apps/desktop/scripts/package-installed-update.ts",
+      "reason": "Upstream removed the whole installed-update qualification suite (42cac852662), and a later Upstream merge resurrected these files while their sibling modules stayed deleted, leaving dangling imports. The fork re-applies the removal so apps/desktop type-checks and the OEM gate no longer names a script that cannot build."
+    },
+    {
+      "path": "apps/desktop/tests/installed-update-builder.spec.ts",
+      "reason": "Upstream removed the whole installed-update qualification suite (42cac852662), and a later Upstream merge resurrected these files while their sibling modules stayed deleted, leaving dangling imports. The fork re-applies the removal so apps/desktop type-checks and the OEM gate no longer names a script that cannot build."
+    },
+    {
+      "path": "apps/desktop/tests/installed-update-distribution.spec.ts",
+      "reason": "Upstream removed the whole installed-update qualification suite (42cac852662), and a later Upstream merge resurrected these files while their sibling modules stayed deleted, leaving dangling imports. The fork re-applies the removal so apps/desktop type-checks and the OEM gate no longer names a script that cannot build."
+    },
+    {
+      "path": "apps/desktop/tests/installed-update-package-content.spec.ts",
+      "reason": "Upstream removed the whole installed-update qualification suite (42cac852662), and a later Upstream merge resurrected these files while their sibling modules stayed deleted, leaving dangling imports. The fork re-applies the removal so apps/desktop type-checks and the OEM gate no longer names a script that cannot build."
+    },
+    {
+      "path": "apps/desktop/tests/installed-update-publication.spec.ts",
+      "reason": "Upstream removed the whole installed-update qualification suite (42cac852662), and a later Upstream merge resurrected these files while their sibling modules stayed deleted, leaving dangling imports. The fork re-applies the removal so apps/desktop type-checks and the OEM gate no longer names a script that cannot build."
+    },
+    {
+      "path": "apps/desktop/tests/installed-update/",
+      "reason": "Upstream removed the whole installed-update qualification suite (42cac852662), and a later Upstream merge resurrected these files while their sibling modules stayed deleted, leaving dangling imports. The fork re-applies the removal so apps/desktop type-checks and the OEM gate no longer names a script that cannot build."
     }
   ],
   "modifiedByFork": [

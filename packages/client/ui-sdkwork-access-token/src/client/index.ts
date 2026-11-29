@@ -19,16 +19,7 @@ import type {} from '@deepseek-ai/dsh-client-ui-layout/client'
 import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
 // Type-only: pulls the `workspace` ContextMenuTargetMap row this plugin reads.
 import type {} from '@deepseek-ai/dsh-client-ui-workspace'
-import type { WorkspaceId } from '@deepseek-ai/dsh-api-workspace-controller/client'
-
-// The workspace header menu target is declared by ui-workspace's contract. Restate
-// the same shape here so this package stays valid when it is compiled without
-// that contract in the same program (identical merged members are legal).
-declare module '@deepseek-ai/dsh-client-ui-context-menu/client' {
-  interface ContextMenuTargetMap {
-    workspace: { readonly workspaceId: WorkspaceId; readonly path: string; readonly displayTitle: string }
-  }
-}
+import type { MenuContribution } from '@deepseek-ai/dsh-client-ui-context-menu/client'
 // Type-only: pulls ctx.env (gateway base URL and public bootstrap token).
 import type {} from '@deepseek-ai/dsh-client-ui-sdkwork-env/client'
 // Type-only: pulls ctx.iam (current session credentials and account identity).
@@ -243,17 +234,23 @@ export function apply(ctx: ClientContext): void {
   // the menu service is already up or arrives later, and a composition without
   // it simply never contributes.
   ctx.inject(['contextMenus'], (menus) => {
-    menus.effect(() => menus.contextMenus.register({
+    // The `workspace` target is declared by ui-workspace's slot contract. This
+    // package's emit program only sees that declaration through the built
+    // facade, so the contribution is asserted at this one boundary; the runtime
+    // shape is the same one the workspace row menu dispatches.
+    const contribution = {
       id: 'sdkwork.initializeAccessToken',
       target: 'workspace',
       order: WORKSPACE_CONTEXT_MENU_ORDER,
-      resolve: ({ path, displayTitle }) => isSdkworkProjectDirectory(path)
-        ? [{
-          id: 'sdkwork.initializeAccessToken',
-          label: ctx.locale.bind(NS)('menu.initializeAccessToken'),
-          run: () => { service.open({ directory: path, displayTitle }) },
-        }]
-        : [],
-    }), 'ui-sdkwork-access-token: workspace context menu')
+      resolve: ({ path, displayTitle }: { readonly path: string; readonly displayTitle: string }) =>
+        isSdkworkProjectDirectory(path)
+          ? [{
+            id: 'sdkwork.initializeAccessToken',
+            label: ctx.locale.bind(NS)('menu.initializeAccessToken'),
+            run: () => { service.open({ directory: path, displayTitle }) },
+          }]
+          : [],
+    } as unknown as MenuContribution<'session'>
+    menus.effect(() => menus.contextMenus.register(contribution))
   })
 }

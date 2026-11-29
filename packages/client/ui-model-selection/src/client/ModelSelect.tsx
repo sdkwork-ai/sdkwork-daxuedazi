@@ -137,7 +137,7 @@ export type ModelPickerProps = ModelPickerInputs & ModelPickerSeats & {
  * @param props - picker inputs, dictionary seat and optional child renderers.
  * @returns the trigger and, while open, the two-level menu.
  */
-export function ModelSelect(
+export function ModelPicker(
   { locked, available, directory, load, select, resolveText, t, useMobile, useDocumentPortal }:
   ModelSelectInjected & Pick<PropsRuntime<'conversation.input.model'>, 'locked' | 'useMobile' | 'useDocumentPortal'> & PropsLocale<'model'>
     & Omit<PropsRenderSlots<'conversation.input.model.label' | 'conversation.input.model.options' | 'conversation.input.model.pane'>, 'SessionProvider'>,

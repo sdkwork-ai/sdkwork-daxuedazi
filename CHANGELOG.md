@@ -83,7 +83,7 @@
 
 * 代码并集：`apps/desktop/src/main.ts` 采用上游 `DesktopHostProcess` 新对象参数签名，同时保留品牌 Web 端口 `DSH_DESKTOP_HOST_WEB_PORT`；`AccountMenu.tsx` 跟随上游 `/client` 导入路径并保留本仓库图标面；`WorkspaceBrowser.tsx` 并入上游 `useContextMenuOpener` 与本仓库 `requestWorkspaceAction` / `onSessionArchive`；`HeroShell.module.css` 保留本仓库的静态鸟标 hover 规则。
 * `apps/desktop/scripts/dev.ts`：上游版本在线通道分支本身残缺（未导入 `parseArgs`、`online` 未定义、`prepareDevelopmentApp` 调用与新接口不符），故以本仓库可运行实现为底，并入上游新增的 `workspaceNativePackages()` 原生构建与 lane 实例登记 / launcher lock；品牌派生端口、页面快照校验与双通道环境烘焙保持本仓库行为。
-* 上游主动迁移一律跟随：`plugins/dsh-mcp-connector` gitlink 随上游移除，功能由一方 `plugins/sdkwork-mcp-connector` 承载；专家市场探针与旧文档段落随上游退役；消息中心测试改用上游重命名 `message-center.host.spec.ts`。上游误删但仍被引用的 `installed-update-distribution.ts` 及两个测试则保留本仓库带品牌前缀的实现，避免构建断链。
+* 上游主动迁移一律跟随：`plugins/dsh-mcp-connector` gitlink 随上游移除，功能由一方 `plugins/sdkwork-mcp-connector` 承载；专家市场探针与旧文档段落随上游退役；消息中心测试改用上游重命名 `message-center.host.spec.ts`。上游 `42cac852662` 删除的 installed-update 人工验收套件由后续上游 merge 复活了 15 个文件（其兄弟模块仍处于删除状态，导入悬空），本轮按上游删除意图重新清理，详见末节。
 * 配置与文档：`.gitignore` 并集本仓库 ACL / dsh-market 忽略项与上游 artifacts 项；`desktop-host` 依赖同时保留本仓库 `dsh-host-authentication-desktop` 与上游 `dsh-shared-texture`；`web-app` 清单与 `pnpm-lock.yaml` 采纳上游（上游已把 fork 依赖重排到正确块）；i18n 哈希按已解决文档重新生成，未叠加历史记录。
 * 全部 59 个删除项均为上游同批删除，无本仓库文件被误删；unmerged 与真实冲突标记均为 0。
 
@@ -111,7 +111,7 @@
 * `scripts/gen-client-catalog.ts`：重复 `MAX_ENTRY_LINES`（135 / 137）取较大值 137，覆盖上游 Office 行与 fork 组合 toolview 卡片。
 * `scripts/verify-npm-install-layout.ts`：重复 `MAX_RESOLUTION_WORK_UNITS`（2_450_000 / 1_420_265）取派生值与测试断言一致的 2_450_000。
 
-复核结果：语法错误 0、顶层重复声明 0、unmerged 0、冲突标记 0；严格 JSON 中 3 项异常（`.oxlintrc.json` 与两个 snapshot）与 84 个 tsconfig 的 JSONC 注释均为 base/upstream 既有格式，非本次回归。保真审计（基底 `b36e8836` → `upstream/main`）：上游新增 1787、修改 4209、重命名 268 个文件在 HEAD 中缺失 0；3 个上游删除项（`installed-update-distribution.ts` 及两个测试）由 fork 有意保留（上游仍引用该模块）。品牌/OEM 表面、`BirdLogo`/`BirdWordmark`/`LoginPanel`/`createBootBrand()`、学伴AI 图标标语与三处鸟标栅格全部在位。版本族 `alpha.2` 残留 0 / `alpha.3` 517，两个子模块指针与上游一致。
+复核结果：语法错误 0、顶层重复声明 0、unmerged 0、冲突标记 0；严格 JSON 异常只有 84 个 tsconfig 的 JSONC 注释与 1 个带 BOM 的 crates 规格文件，均为 base/upstream 既有格式；`.oxlintrc.json` 的缺键问题在末节单独修复。保真审计（基底 `b36e8836` → `upstream/main`）：上游新增 1787、修改 4209、重命名 268 个文件在 HEAD 中缺失 0；3 个上游删除项（`installed-update-distribution.ts` 及两个测试）先按「上游仍引用」保留，后在上游把引用一并删除后按删除意图清理（见末节）。品牌/OEM 表面、`BirdLogo`/`BirdWordmark`/`LoginPanel`/`createBootBrand()`、学伴AI 图标标语与三处鸟标栅格全部在位。版本族 `alpha.2` 残留 0 / `alpha.3` 517，两个子模块指针与上游一致。
 
 #### 同步收敛复核（2026-11-29 17:10）
 
@@ -120,5 +120,17 @@
 * **fork 侧新增提交归纳**：`47775aac50` 前移 `sdkwork-deepseekbot` submodule pin 并对齐 workspace 清单（`apps/bundle/web-app`、`tool-sdkwork-deploy` / `tool-sdkwork-knowledge` 的 executor 依赖、`tsconfig.base.json` 路径与重生成的 lockfile、`sdkwork-sources.manifest.json`）；`50234bacbd` 恢复 lockfile 根 importer 与依赖放置门禁；`142e0743c4` 修复回归审计发现的并集覆盖缺陷（见上节）。
 * **并集残留清理**：`scripts/verify-cordis-config.ts` 两个堆叠的 `node:fs` / `node:path` 导入块合并为一组（取并集 `existsSync, globSync, readFileSync` 与 `dirname, isAbsolute, join, relative, resolve`）；`scripts/verify-npm-install-layout.ts` 的重复 `const index` 去掉未被使用的首个声明，保留 `release` 派生值参与最终解析。
 * **品牌契约复核**：`BirdLogo` / `BirdWordmark` / `LoginPanel`（欢迎窗、账号弹窗、IAM 浮层三处）/ `createBootBrand()` 全部在位，`Brand.tsx` 官方名称槽仍渲染 `BirdWordmark`；`FishLogo` 仅存在于 `ui-primitives` 内部与测试，未进入任何 fork 表面；75 个 `sdkwork` 自有包（`packages/host/sdkwork-*`、`packages/client/ui-sdkwork-*`）完整保留，图标、标语与登录面均取当前仓库版本。
+
+#### 同步补完与合并后修复（2026-11-29 20:20）
+
+本轮把上游合并遗留的「并集覆盖」一次性收敛，并把同步记录写入 `.sdkwork/upstream-sync-anchor.json`：
+
+* **上游状态复核**：`git fetch upstream --prune` 后 `upstream/main` 仍为 `0d9c9fd298`，`git merge-base --is-ancestor upstream/main HEAD` 为真、`git rev-list --count HEAD..upstream/main = 0` —— 上游**没有新增提交**，故不再制造空 merge commit；上游 commit message、注释与 CHANGELOG 当前版本内容已随既有 merge（`b9cb5366ef`）逐字在历史中。anchor 已按真实远端（`sdkwork-ai/sdkwork-birdcoder2` `main`）、已合并 SHA 与该 merge commit 更新。
+* **`/client` 拼写补完**（`d6effbe05c`）：上游把 `ui-slots` / `ui-primitives` / `ui-dockkit` 改为 immediately dynamic 包、root 类型即 `./client` 声明；本仓库的包根解析到 Host 入口，所以仓库内引用全部改为 `<package>/client`（值、类型与 `declare module` 增强）。`verify-client-packages` 现在 147 个包全绿（1779 处 `/client` 引用、207 处增强），并清掉并集留下的重复 import 声明、未使用参数与 3 处遗留 non-null 断言；`ui-sdkwork-experts` 多余的 `./assets/*` 导出随上游「包资产只从 Client 源码相对引用」规则移除；两个 npm 名与目录名不一致的 fork 包补了手写 tsconfig 别名，`gen-tsconfig-paths --check` 通过。
+* **并集覆盖修复**（`f72e65f47b`）：`apps/desktop-host` 恢复 Linux sharp guard、Office 引擎解析与 SDKWork 启动环境的正确顺序、桌面 cordis patch 与 lane 端口；`apps/desktop` 恢复 Deployments update-config 来源与 IAM 登录 IPC；Client 侧并入上游 turn-error 修复座位（`ui-chat`）、Workspace 行/侧栏修复与 apiproxy 的 `SessionOrigin` 投影；同步上游子系统文档（llm-streaming、tools）与 client/cordis/tool 三套 catalog。
+* **`.oxlintrc.json` 修复**：该文件在合并中被丢掉了 `"rules": {`、`"plugins": [`、`member-delimiter-style` 的 `delimiter` 与两条规则值，导致 oxlint（以及 staged lint hook）完全无法解析配置；已按合并前最后一个合法版本恢复缺失结构，保留上游新增的 `scripts/fixtures/client-package-consumer/**` 忽略项。
+* **OEM 身份门禁修复**：`oem-brand` 随上游移入 `ui-primitives/src/client/` 后，`verify-oem-identity` 仍读旧路径而误报 6 个表面缺失；已同步门禁、其 spec 与 `brands/README(.zh).md`、`AGENTS.md` 的路径引用 —— `verify-oem-identity` 现在报告 **78 个表面完好**。
+* **installed-update 套件清理**：上游 `42cac852662` 删除了整条人工验收套件（含 `installed-update-qualification.ts` 等模块），后续上游 merge 又复活了其中 15 个文件（5 个脚本、4 个 spec、6 个 README），留下悬空导入并让 `apps/desktop` 的 typecheck 报 30 个错误。本轮按上游删除意图重新删除这 15 个文件，从 `verify-oem-identity` 的 `BRAND_DERIVED` 与 `brands/README(.zh).md` 移除该脚本的产物名派生条目，并在 anchor 的 `deletedByFork` 记录理由；`tests/README.md` 的「人工安装升级测试」在删除后仍自洽（其锚点与日志开关均保留）。
+* **合并后复核**：全仓 10590 个 TS/TSX 文件 TypeScript 解析错误 0；上游单边改动保真审计（基底 `4b399c39a6` → `0d9c9fd298`，12064 个上游变更文件）除上游把 `apps/desktop/cli/dsh` 重命名为 `birdcoder`（本仓库对应 `daxuedazi`）两处品牌重命名外，**0 处上游内容被吞**；`verify-oem-identity` 78 表面、`verify-cordis-config` 472 个配置、`gen-cordis-catalog` / `gen-client-catalog` / `gen-cordis-api` / `gen-tool-catalog` / `gen-tsconfig-paths` 全部通过。品牌图标、标语、登录面与 `BirdLogo` / `BirdWordmark` / `LoginPanel` / `createBootBrand()` 全部取当前仓库版本。
 
 本文件只保留当前版本一节；往期条目随各自版本的提交留在 git 历史里（`git log -p CHANGELOG.md`）。Release notes 就是本节内容。

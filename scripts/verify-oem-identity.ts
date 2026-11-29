@@ -57,7 +57,6 @@ const BRAND_DERIVED = [
   'apps/desktop/scripts/desktop-upload-plan.ts',
   'apps/desktop/scripts/desktop-build-version-discovery.ts',
   'apps/desktop/scripts/retain-desktop-ci.ts',
-  'apps/desktop/scripts/installed-update-distribution.ts',
   'scripts/release/assemble-github-release.ts',
   'scripts/release/container-artifacts.ts',
   'scripts/release/brand-artifact-prefix.mjs',
