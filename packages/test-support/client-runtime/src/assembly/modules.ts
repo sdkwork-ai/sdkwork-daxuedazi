@@ -57,7 +57,7 @@ const PLATFORM_REQUIREMENTS: Readonly<Record<string, object | undefined>> = {
   'react-dom': reactDom,
   'react-dom/client': reactDomClient,
   '@deepseek-ai/cordis': cordis,
-  '@deepseek-ai/dsh-client-ui-primitives/client': primitives,
+  '@deepseek-ai/dsh-client-ui-primitives': primitives,
   '@deepseek-ai/dsh-client-store': clientStore,
   '@deepseek-ai/dsh-api-gateway/client': apiGatewayClient,
   '@tanstack/react-query': reactQuery,
