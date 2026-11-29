@@ -189,11 +189,32 @@ describe('build environment', () => {
     expect(existsSync(join(headers, 'include', 'node_api.h'))).toBe(true)
     expect(existsSync(join(headers, 'def', 'node_api.def'))).toBe(true)
   })
-  it.runIf(process.platform === 'win32' && existsSync(vswhere))('sets up the MSVC developer environment for the Windows target', () => {
+  it.runIf(process.platform === 'win32' && existsSync(vswhere))('sets up an MSVC environment for the Windows target', () => {
     const environment = nativeBuildEnvironment('x64', { ...process.env, VSCMD_ARG_TGT_ARCH: undefined })
-    expect(environment.VSCMD_ARG_TGT_ARCH).toBe('x64')
+    // A VS Installer-managed installation goes through vcvarsall and sets VSCMD_ARG_TGT_ARCH; a standalone Build
+    // Tools installation has a vswhere.exe that cannot discover the C++ component and reuses the exported
+    // environment. Both paths must end with the target's headers and libraries.
     expect(environment.INCLUDE).toBeTruthy()
+    expect(environment.LIB?.split(';').some(entry => /\\lib\\x64(?:\\|$)/iu.test(entry))).toBe(true)
   }, 120_000)
+  it.runIf(process.platform === 'win32' && process.env.VCTOOLSINSTALLDIR !== undefined && !existsSync(vswhere))(
+    'keeps an already exported standalone Build Tools environment without vswhere',
+    () => {
+      const environment = nativeBuildEnvironment('x64', { ...process.env, VSCMD_ARG_TGT_ARCH: undefined })
+      expect(environment.VCTOOLSINSTALLDIR).toBe(process.env.VCTOOLSINSTALLDIR)
+      expect(environment.INCLUDE).toBeTruthy()
+      expect(environment.LIB?.split(';').some(entry => /\\lib\\x64(?:\\|$)/iu.test(entry))).toBe(true)
+    },
+  )
+  it.runIf(process.platform === 'win32')('does not reuse an x64 toolchain for an arm64 target without vswhere', () => {
+    const exported = {
+      VCTOOLSINSTALLDIR: 'C:\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\',
+      INCLUDE: 'C:\\BuildTools\\include',
+      LIB: 'C:\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\lib\\x64',
+      'ProgramFiles(x86)': join(tmpdir(), 'no-vswhere'),
+    }
+    expect(() => nativeBuildEnvironment('arm64', exported)).toThrow(/needs Visual Studio C\+\+ build tools/u)
+  })
 })
 
 describe('verification', () => {

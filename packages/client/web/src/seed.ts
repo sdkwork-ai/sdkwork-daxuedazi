@@ -53,10 +53,17 @@ export function getStaticModules(): readonly DshClientModuleManifest[] {
     // FORK DIVERGENCE: the web shell aliases these packages to their TypeScript
     // sources (apps/web/vite-source-aliases.ts), so no staticLinked manifest
     // exists in the browser graph; seed the evaluated namespaces instead.
-    '@deepseek-ai/dsh-client-ui-slots/client': platform('@deepseek-ai/dsh-client-ui-slots/client', UiSlots),
-    '@deepseek-ai/dsh-client-ui-primitives/client': platform('@deepseek-ai/dsh-client-ui-primitives/client', UiPrimitives),
+    //
+    // The seed key is the bare package name because that name is both the
+    // module-table row and the Loader row the boot manifest creates for the
+    // plugin: a bare key makes that row resolve to this namespace, and a
+    // bundle's `require('<package>/client')` reaches the same row through
+    // `stripClientSuffix`. Seeding a `/client` key would leave the bare row
+    // unseeded and load a second, private copy of the package.
+    '@deepseek-ai/dsh-client-ui-slots': platform('@deepseek-ai/dsh-client-ui-slots', UiSlots),
+    '@deepseek-ai/dsh-client-ui-primitives': platform('@deepseek-ai/dsh-client-ui-primitives', UiPrimitives),
     '@deepseek-ai/dsh-client-ui-renderer/client': platform('@deepseek-ai/dsh-client-ui-renderer/client', UiRenderer),
-    '@deepseek-ai/dsh-client-ui-dockkit/client': compiledModule('@deepseek-ai/dsh-client-ui-dockkit/client', UiDockkit),
+    '@deepseek-ai/dsh-client-ui-dockkit': platform('@deepseek-ai/dsh-client-ui-dockkit', UiDockkit),
     '@deepseek-ai/dsh-client-ui-sdkwork-iam/sdkwork-global-token-manager':
       platform('@deepseek-ai/dsh-client-ui-sdkwork-iam/sdkwork-global-token-manager', SdkworkGlobalTokenManager),
     '@deepseek-ai/dsh-client-ui-sdkwork-settings-menu/sdkwork-icons':

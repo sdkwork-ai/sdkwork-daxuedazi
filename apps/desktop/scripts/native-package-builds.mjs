@@ -140,6 +140,27 @@ export function nativeBuildEnvironment(arch, environment = process.env) {
 }
 
 /**
+ * Whether the caller already exported an MSVC developer environment for the target architecture. Standalone Build
+ * Tools installs (and CI images) export `VCTOOLSINSTALLDIR`/`INCLUDE`/`LIB` instead of owning a vswhere.exe; the
+ * developer prompt's `VSCMD_ARG_TGT_ARCH` is the authority when present, otherwise the target lib directory and the
+ * host-specific `cl.exe` must both match. This never bypasses vcvarsall for a *different* target architecture.
+ * @param {string} arch - Target architecture.
+ * @param {NodeJS.ProcessEnv} environment - Packaging environment.
+ * @returns {boolean} True when the current environment already builds for `arch` with MSVC.
+ */
+function configuredMsvcToolchain(arch, environment) {
+  const vcTools = environment.VCTOOLSINSTALLDIR ?? environment.VCINSTALLDIR
+  if (vcTools === undefined || environment.INCLUDE === undefined || environment.LIB === undefined) return false
+  const targetArch = environment.VSCMD_ARG_TGT_ARCH
+  if (targetArch !== undefined) return targetArch === arch
+  if (!environment.LIB.split(';').some(entry => new RegExp(`\\\\lib\\\\${arch}(?:\\\\|$)`, 'iu').test(entry))) return false
+  const bin = join(vcTools, 'bin')
+  if (!existsSync(bin)) return false
+  return readdirSync(bin, { withFileTypes: true }).some(entry =>
+    entry.isDirectory() && entry.name.startsWith('Host') && existsSync(join(bin, entry.name, arch, 'cl.exe')))
+}
+
+/**
  * @param {string} arch - Target architecture.
  * @param {NodeJS.ProcessEnv} environment - Packaging environment.
  * @returns {NodeJS.ProcessEnv} The packaging environment, or on Windows the target's MSVC developer environment.
@@ -152,7 +173,13 @@ function toolchainEnvironment(arch, environment) {
   const located = programFiles === undefined ? undefined : spawnSync(join(programFiles, 'Microsoft Visual Studio', 'Installer', 'vswhere.exe'),
     ['-latest', '-products', '*', '-requires', component, '-property', 'installationPath'], { encoding: 'utf8', env: environment, windowsHide: true })
   const installation = located?.status === 0 ? located.stdout.trim() : ''
-  if (installation === '') throw new Error(`desktop native build: win32-${arch} needs Visual Studio C++ build tools (${component})`)
+  if (installation === '') {
+    // Standalone Build Tools installs have no vswhere.exe (only VS Installer-managed installs do), and CI images
+    // often export the toolchain directly. Accept that environment when it already targets `arch`; never use it
+    // to silently build a different architecture.
+    if (configuredMsvcToolchain(arch, environment)) return environment
+    throw new Error(`desktop native build: win32-${arch} needs Visual Studio C++ build tools (${component})`)
+  }
   const vcvarsall = join(installation, 'VC', 'Auxiliary', 'Build', 'vcvarsall.bat')
   const target = vcvarsallTarget(process.arch, arch)
   const result = spawnSync('cmd.exe', ['/d', '/s', '/c', `"call "${vcvarsall}" ${target} && echo ${ENVIRONMENT_MARKER} && set"`], {
