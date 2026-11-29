@@ -6,7 +6,7 @@
  * browsing stays anonymous, and the embedded surface opens its own sign-in
  * flow for account-bound actions.
  */
-import type { PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots'
+import type { PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type {} from '@deepseek-ai/dsh-client-ui-layout/client'
 import { DeployTemplatePanel, type DeployTemplatePort } from './DeployTemplatePanel.tsx'
 import { TemplateLibraryApp } from './templateLibraryHost.ts'

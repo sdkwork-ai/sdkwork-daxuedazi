@@ -52,7 +52,7 @@ export type {
 } from './templateLibraryHost.ts'
 export { createTemplateLibraryHostRuntime, toTemplateLibrarySession } from './templateLibraryHost.ts'
 
-declare module '@deepseek-ai/dsh-client-ui-slots' {
+declare module '@deepseek-ai/dsh-client-ui-slots/client' {
   interface LocaleNamespaceMap {
     /** The Template Library's copy (sidebar entry, status faces). */
     'template-library': TemplateLibraryKey

@@ -7,7 +7,7 @@
  * composition lacks the deploy plugin or its install bridge.
  */
 import { useState, type ReactNode } from 'react'
-import type { TranslateNS } from '@deepseek-ai/dsh-client-ui-slots'
+import type { TranslateNS } from '@deepseek-ai/dsh-client-ui-slots/client'
 import { DeploySearchIcon } from './icons.tsx'
 import css from './TemplateLibraryPage.module.css'
 

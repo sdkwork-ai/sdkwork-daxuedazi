@@ -115,6 +115,8 @@ export interface ClientPackageFacts {
   readonly staticLinkedPackages: ReadonlySet<string>
   readonly platformModules: readonly string[]
   readonly preloadedExternals: readonly string[]
+  /** `find` patterns of the shell web source aliases ({@link readWebSourceAliases}). */
+  readonly webSourceAliases: readonly RegExp[]
   readonly parserPreloadIds: readonly string[]
   /** Workspace packages whose root `types` export is their `./client` declarations ({@link reusesClientTypes}). */
   readonly clientTypedRoots: ReadonlySet<string>
@@ -398,8 +400,10 @@ function collectModeViolations(facts: ClientPackageFacts): string[] {
     // A dynamic row answers its package name in the module table once the immediately tier has loaded.
     const row = facts.declarations.find(entry => entry.dynamic && entry.name === specifier)
     if (row?.immediately === true) continue
+    if (facts.webSourceAliases.some(pattern => pattern.test(specifier))) continue
 
-    // drift (ui-renderer/client, ui-attachment, sdkwork token-manager / icons).    violations.push(
+    // drift (ui-renderer/client, ui-attachment, sdkwork token-manager / icons).
+    violations.push(
       PLATFORM_SOURCE + ': workspace platform module ' + JSON.stringify(specifier)
       + ' belongs to ' + owner + ', whose build does not use the staticLinked preset,'
       + ' and has no dsh.client row of the same package name with immediately: true',
@@ -713,6 +717,21 @@ function stringArray(
   return value as string[]
 }
 
+/**
+ * A seeded specifier matching one of these is compiled to its src entry by the
+ * shell itself, which is the dynamic-package counterpart of the staticLinked
+ * roster. Imported like {@link readStaticLinkedRoster} so the alias table stays
+ * the single source of truth for what the shell compiles directly.
+ * @returns the `find` RegExp of every alias entry.
+ */
+async function readWebSourceAliases(): Promise<readonly RegExp[]> {
+  const aliasesUrl = pathToFileURL(resolve(import.meta.dirname, '..', 'apps/web/vite-source-aliases.ts')).href
+  const aliases = await import(aliasesUrl) as { WEB_SOURCE_ALIASES?: readonly { find?: unknown }[] }
+  return (aliases.WEB_SOURCE_ALIASES ?? [])
+    .map(entry => entry.find)
+    .filter((find): find is RegExp => find instanceof RegExp)
+}
+
 async function readStaticLinkedRoster(root: string): Promise<Set<string>> {
   const presetUrl = pathToFileURL(resolve(import.meta.dirname, '..', STATIC_PRESET_SOURCE)).href
   const preset = await import(presetUrl) as { isStaticLinkedConfig?: unknown }
@@ -925,6 +944,7 @@ async function readFacts(root: string): Promise<ClientPackageFacts> {
     platformModules: readStringLiteralArray(root, PLATFORM_SOURCE, 'PLATFORM_MODULES'),
     preloadedExternals: readStringLiteralArray(root, PLATFORM_SOURCE, 'PRELOADED_CLIENT_EXTERNALS'),
     parserPreloadIds: readStringLiteralArray(root, PARSER_PRELOAD_SOURCE, 'PARSER_PRELOAD_IDS'),
+    webSourceAliases,
     clientTypedRoots,
     clientTypedRootReferences: readPackageReferences(root, clientTypedRoots),
     malformed,

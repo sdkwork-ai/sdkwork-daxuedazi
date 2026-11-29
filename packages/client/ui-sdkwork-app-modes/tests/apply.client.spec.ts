@@ -7,7 +7,7 @@
  * the row writes ride the settings scope; teardown cascades. */
 import { Context } from '@deepseek-ai/cordis'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { OEM_BOOT_GLOBAL } from '@deepseek-ai/dsh-client-ui-primitives'
+import { OEM_BOOT_GLOBAL } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { SlotRegistry } from '@deepseek-ai/dsh-client-runtime/client'
 import { createSnapshotStore, type SessionListState } from '@deepseek-ai/dsh-client-runtime/client'
 import { LocaleRuntime } from '@deepseek-ai/dsh-client-locale/client'

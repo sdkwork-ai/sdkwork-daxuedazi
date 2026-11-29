@@ -138,7 +138,7 @@ export type ModelPickerProps = ModelPickerInputs & ModelPickerSeats & {
  * @returns the trigger and, while open, the two-level menu.
  */
 export function ModelSelect(
-  { locked, available, directory, load, select, resolveText, t, renderSlot, useMobile, useDocumentPortal }:
+  { locked, available, directory, load, select, resolveText, t, useMobile, useDocumentPortal }:
   ModelSelectInjected & Pick<PropsRuntime<'conversation.input.model'>, 'locked' | 'useMobile' | 'useDocumentPortal'> & PropsLocale<'model'>
     & Omit<PropsRenderSlots<'conversation.input.model.label' | 'conversation.input.model.options' | 'conversation.input.model.pane'>, 'SessionProvider'>,
 ) {
@@ -873,7 +873,7 @@ export function ModelSelect(
 // assistant's chat composer consumes it through `renderFactorySlot`; the
 // factory never touches the session store, so any surface can hand it its own
 // directory snapshot.
-declare module '@deepseek-ai/dsh-client-ui-slots' {
+declare module '@deepseek-ai/dsh-client-ui-slots/client' {
   interface SlotFactoryMap {
     /**
      * The composer model picker over a caller-supplied directory snapshot:

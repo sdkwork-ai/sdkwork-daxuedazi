@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import clsx from 'clsx'
-import { Button } from '@deepseek-ai/dsh-client-ui-primitives'
+import { Button } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type {
   PageInfo,
   SdkworkSkillsAppClient,
@@ -767,11 +767,11 @@ export function SkillsCatalogPage({
               {skillSource(selectedSkill) !== undefined ? (
                 <Button
                   variant="primary"
-                  disabled={installingKeys.has(skillSource(selectedSkill)!)}
+                  disabled={installingKeys.has(skillSource(selectedSkill) ?? '')}
                   data-modal-autofocus
                   onClick={() => { void installFromSkillHub(selectedSkill) }}
                 >
-                  {installingKeys.has(skillSource(selectedSkill)!)
+                  {installingKeys.has(skillSource(selectedSkill) ?? '')
                     ? t('skills.catalog.installing')
                     : localInstallOf(selectedSkill) !== undefined
                       ? t('skills.catalog.reinstall')
@@ -808,7 +808,8 @@ export function SkillsCatalogPage({
               <div><dt>{t('skills.catalog.installCountLabel')}</dt><dd>{formatCount(selectedSkill.installCount, locale)}</dd></div>
             </dl>
             {localInstallOf(selectedSkill) !== undefined && (() => {
-              const local = localInstallOf(selectedSkill)!
+              const local = localInstallOf(selectedSkill)
+              if (local === undefined) return null
               return (
                 <div className={css.installActions} data-installed-skill={local.id}>
                   <span className={css.installState}>
@@ -863,7 +864,7 @@ export function SkillsCatalogPage({
                             <button
                               type="button"
                               className={css.versionInstall}
-                              disabled={installingKeys.has(skillSource(selectedSkill)!)}
+                              disabled={installingKeys.has(skillSource(selectedSkill) ?? '')}
                               onClick={() => { void installFromSkillHub(selectedSkill, version.version) }}
                             >
                               {t('skills.catalog.installVersion')}

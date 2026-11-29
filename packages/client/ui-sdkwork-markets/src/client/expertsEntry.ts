@@ -11,7 +11,7 @@
  * @module @deepseek-ai/dsh-client-ui-sdkwork-markets/experts-entry
  */
 
-import type { HostObservable } from '@deepseek-ai/dsh-client-ui-slots'
+import type { HostObservable } from '@deepseek-ai/dsh-client-ui-slots/client'
 
 /** Which Experts surface a composer pick asked for. */
 export type ExpertsEntryRequest = 'market' | 'mine'

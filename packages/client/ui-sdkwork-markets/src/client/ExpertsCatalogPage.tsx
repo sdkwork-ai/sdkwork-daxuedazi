@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type ReactElement } from 'react'
 import clsx from 'clsx'
-import { Button } from '@deepseek-ai/dsh-client-ui-primitives'
+import { Button } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { MarketsKey } from './locales.ts'
 import { ExpertsIcon, SearchIcon, TeamsIcon } from './icons.tsx'
 import { MarketsDialog } from './MarketsDialog.tsx'
@@ -269,7 +269,7 @@ function visibleTags(tags: readonly string[]): string[] {
  */
 function avatarTone(divisionCode: string): number {
   let hash = 0
-  for (const char of divisionCode) hash = (hash * 31 + char.codePointAt(0)!) % 6
+  for (const char of divisionCode) hash = (hash * 31 + char.codePointAt(0) ?? 0) % 6
   return hash
 }
 

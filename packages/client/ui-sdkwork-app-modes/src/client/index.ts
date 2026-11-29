@@ -27,9 +27,9 @@
  * settings scope resolves, and live on row changes.
  */
 import type { Context as ClientContext } from '@deepseek-ai/cordis'
-import type { BoundActions } from '@deepseek-ai/dsh-client-ui-slots'
+import type { BoundActions } from '@deepseek-ai/dsh-client-ui-slots/client'
 import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
-import { readOemSceneSwitcher, readOemSkillTags } from '@deepseek-ai/dsh-client-ui-primitives'
+import { readOemSceneSwitcher, readOemSkillTags } from '@deepseek-ai/dsh-client-ui-primitives/client'
 // Type-only: the mode-rail/mode.page slot declarations (the frame's own
 // slots live in ui-layout; the rail's entry seat is this package's contract).
 import type {} from '@deepseek-ai/dsh-client-ui-layout/client'
@@ -119,7 +119,7 @@ export type {
 } from './contract/slots.ts'
 export type { UiAppModesSettings } from '../app-modes-settings.ts'
 
-declare module '@deepseek-ai/dsh-client-ui-slots' {
+declare module '@deepseek-ai/dsh-client-ui-slots/client' {
   interface LocaleNamespaceMap {
     /** The app-mode surface's copy (rail shell, base entries, pages, settings row). */
     appMode: AppModeKey

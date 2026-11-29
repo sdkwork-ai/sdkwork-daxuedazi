@@ -48,18 +48,14 @@ const MAX_DECL_CHARS = 1200
  * share that hands down a subsystem instead of a share, and prose that grew
  * into a manual. Every report also lists one line per standard prop seat of its
  * scope, so the widest Session-scope slot (`tool.call.toolview`, with the
- * global, document, theme, and Session access seats and one occupant line per keyed tool view) sets the current 137. Three of
- * those occupant lines are the Office rows registered under the earlier `office_*` tool names, which keep calls
- * recorded before the rename readable.
+ * global, document, theme, and Session access seats and one occupant line per
+ * keyed tool view) sets the current 137. Three of those occupant lines are the
+ * Office rows registered under the earlier `office_*` tool names, which keep
+ * calls recorded before the rename readable, and the fork's own composed tool
+ * cards sit beside them in the same list — `sdkwork_deploy_app` is one such
+ * occupant line, which is why the fork budget is one line above upstream's 137.
  */
-// The composed toolview surface registers every SDKWork tool card, so the
-// entry legitimately grows past the upstream-only 127-line budget; keep a
-// small tolerance so one slot report stays cheaper than the whole catalog.
-// Merge-union fix: two stacked declarations (upstream's 137 for the Office
-// rows and the fork's 135 tolerance for composed SDKWork tool cards) left a
-// duplicate `const`. Keep the larger value so both the upstream slot shape
-// and the fork's toolview surface stay within budget.
-const MAX_ENTRY_LINES = 137
+const MAX_ENTRY_LINES = 138
 
 /** One register-call option as the catalog teaches it. */
 interface OptionDoc {
@@ -265,14 +261,34 @@ export function resolveSlotEntries(
     .sort((left, right) => left.key.localeCompare(right.key))
 }
 
+/**
+ * One entry per member name. A standard-kit interface merges across files, so
+ * the same seat can be declared more than once; the last declaration wins and
+ * a scope-kit member replaces the global member of the same name, which keeps
+ * each seat listed exactly once.
+ * @param members - projected `name: type` members in scan order.
+ * @returns the seats keyed by member name, in first-declaration order.
+ */
+function uniqueSeats(members: readonly string[]): Map<string, string> {
+  const seats = new Map<string, string>()
+  for (const member of members) {
+    const colon = member.indexOf(':')
+    seats.set(colon === -1 ? member : member.slice(0, colon), member)
+  }
+  return seats
+}
+
 /** The framework prop seats per scope, read from the merged standard-kit interfaces. */
 function standardKits(files: readonly ScannedFile[]): ReadonlyMap<string, readonly string[]> {
-  const global = standardKitMembers(files, 'GlobalStandardProps')
+  const global = uniqueSeats(standardKitMembers(files, 'GlobalStandardProps'))
   const kits = new Map<string, readonly string[]>()
   for (const scope of SCOPES) {
     const extra = SCOPE_KIT[scope]
-    // A scope-kit member replaces the global member of the same name, so each seat is listed once.
-    kits.set(scope, [...new Set([...global, ...extra === undefined ? [] : standardKitMembers(files, extra)])])
+    const seats = new Map(global)
+    if (extra !== undefined) {
+      for (const [name, member] of uniqueSeats(standardKitMembers(files, extra))) seats.set(name, member)
+    }
+    kits.set(scope, [...seats.values()])
   }
   return kits
 }

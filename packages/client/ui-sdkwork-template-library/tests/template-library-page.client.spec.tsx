@@ -6,7 +6,7 @@
  * markets probe lane; a jsdom double cannot re-mount through it.) */
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, render } from '@testing-library/react'
-import type { GlobalStandardProps, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots'
+import type { GlobalStandardProps, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import { TemplateLibraryPage, type TemplateLibraryPageProps } from '../src/client/TemplateLibraryPage.tsx'
 import { TemplateLibraryEmptySurface } from '../src/client/TemplateLibraryEmptySurface.tsx'
 import type { TemplateLibraryKey } from '../src/client/locales.ts'

@@ -6,7 +6,7 @@
  * normalization, and reset.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { OEM_BOOT_GLOBAL } from '@deepseek-ai/dsh-client-ui-primitives'
+import { OEM_BOOT_GLOBAL } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import {
   SIDEBAR_LAYOUT_STORAGE_KEY,
   createSidebarLayoutPreference,
