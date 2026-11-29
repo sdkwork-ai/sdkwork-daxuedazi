@@ -1,5 +1,12 @@
 packages:
   - "vendor/*"
+  # The IM vendor tree is one level deeper than `vendor/*` reaches, and its
+  # packages (`@deepseek-ai/cordis-plugin-im-core`, `-im-markdown`, the two
+  # `-im-adapter-*` plugins) are `workspace:` dependencies of
+  # `packages/experimental/im*`, while `pnpm-lock.yaml` already links them to
+  # `vendor/im/*`. Without this row pnpm refuses the install with
+  # ERR_PNPM_WORKSPACE_PKG_NOT_FOUND for four manifests.
+  - "vendor/im/*"
   - "packages/*/*"
   - "../sdkwork-appbase/packages/common/intelligence/sdkwork-featured-contracts"
   - "../sdkwork-appbase/packages/pc-react/foundation/sdkwork-featured-pc-react"
@@ -221,6 +228,12 @@ packages:
   # dependency closure — every `workspace:*` row these package.json files
   # declare must join (see scripts/analyze-sdkwork-closure.mjs).
   - "../sdkwork-agents/apps/sdkwork-agents-pc/packages/sdkwork-agents-pc-agents"
+  # The creation flow `sdkwork-agents-pc-agents` declares as `workspace:*` and
+  # types itself against (`services/agentCreationServices.d.ts` imports
+  # `@sdkwork/agents-pc-agent-authoring/creation`). It joined the sibling at
+  # `efcbea81`, so the member row and the `tsconfig.base.json` root mapping are
+  # what keep the closure resolvable on the release runner.
+  - "../sdkwork-agents/apps/sdkwork-agents-pc/packages/sdkwork-agents-pc-agent-authoring"
   - "../sdkwork-agents/apps/sdkwork-agents-pc/packages/sdkwork-agents-pc-chat"
   - "../sdkwork-models/apps/sdkwork-models-pc/packages/sdkwork-models-pc-picker"
   - "../sdkwork-memory/apps/sdkwork-memory-pc/packages/sdkwork-memory-pc-commons"
@@ -293,16 +306,20 @@ overrides:
   # files); rather than churning every upstream manifest on each sync, the
   # override converges every react declaration — upstream's `^18.2.0`, the
   # sdkwork-ui sibling's exact `19.2.4` devDeps, and the catalog below — onto
-  # ONE runtime version (npm latest 19.2.8). Type definitions converge onto
+  # ONE runtime version. The runtime version tracks the newest react the merged
+  # client manifests ask for — the upstream React 19 upgrade pins `^19.3.1` in
+  # `apps/desktop` and `apps/web`, so 19.3.1 is the convergence point and every
+  # older declaration is lifted onto it rather than the newer one dropped back.
+  # Type definitions converge onto
   # @types/react 19.2.18 / @types/react-dom 19.2.5 for the same reason: the
   # .pnpm hoist exposes a single @types/react, and mixed 18/19 types made
   # lucide-react / react-router-dom JSX elements fail TS2786 in federated
   # sdkwork sources. When upstream itself upgrades to 19, delete the react
   # rows here and keep only the version alignment.
-  'react@^18.2.0': '19.2.8'
-  'react@19.2.4': '19.2.8'
-  'react-dom@^18.2.0': '19.2.8'
-  'react-dom@19.2.4': '19.2.8'
+  'react@^18.2.0': '19.3.1'
+  'react@19.2.4': '19.3.1'
+  'react-dom@^18.2.0': '19.3.1'
+  'react-dom@19.2.4': '19.3.1'
   '@types/react@~18.3.1': '19.2.18'
   '@types/react@19.2.14': '19.2.18'
   '@types/react@^19.3.0': '19.2.18'
@@ -342,6 +359,12 @@ allowBuilds:
   # The Python runtime deploy includes the reviewed workspace postinstall that
   # restores the executable bit on node-pty's macOS spawn helper.
   '@deepseek-ai/dsh-subprocess-local@file:packages/subprocess/subprocess-local': true
+  # The registry copy reaches the graph transitively through a published
+  # plugin. This repository runs its own copy (the row above), so the
+  # published artifact's install script stays denied: pnpm would
+  # otherwise fail the install under `strictDepBuilds` for a build nobody
+  # reviewed, and running it would compile a second, unreferenced copy.
+  '@deepseek-ai/dsh-subprocess-local@0.2.0-rc.2': false
   # The Electron desktop shell (apps/desktop): electron's postinstall downloads
   # the platform binary; electron-winstaller's script is needed for NSIS
   # packaging; sharp rasterizes the app icons in generate-icons.
@@ -449,8 +472,8 @@ patchedDependencies:
 # resolve to the same single copy; versions mirror npm latest 19 line and the
 # sdkwork-deployments workspace catalog (also react 19).
 catalog:
-  react: ^19.2.8
-  react-dom: ^19.2.8
+  react: ^19.3.1
+  react-dom: ^19.3.1
   '@types/node': ^22.20.0
   '@types/react': 19.2.18
   '@types/react-dom': 19.2.5

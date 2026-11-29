@@ -144,7 +144,7 @@
     {
       "name": "sdkwork-agents",
       "url": "https://github.com/sdkwork-ai/sdkwork-agents.git",
-      "commit": "9164f7f1b39d29e7ece2fc0a22a889914b0e0c80",
+      "commit": "d51aabca0b0e6b157409b1b69dd0fc659a23f357",
       "submodules": [
         "apps"
       ]
