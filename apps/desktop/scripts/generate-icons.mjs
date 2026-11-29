@@ -15,9 +15,9 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
+import { SOURCE_ICON, WELCOME_MARKS, renderProductMark } from './product-mark.mjs'
 
 const APP_ROOT = fileURLToPath(new URL('..', import.meta.url))
-const SOURCE_ICON = join(APP_ROOT, '..', 'web', 'public', 'favicon.png')
 const OUT_DIR = join(APP_ROOT, 'build')
 const RESOURCES_DIR = join(APP_ROOT, 'resources')
 const RENDERER_ASSETS_DIR = join(APP_ROOT, 'renderer', 'assets')
@@ -31,10 +31,6 @@ const ICNS_TYPES = new Map([
 ])
 /** Linux and generic fallback raster size. */
 const PNG_SIZE = 512
-/** Welcome-window lockup icon size (40 CSS px at 2x). */
-const WELCOME_MARK_SIZE = 80
-/** Signed-out landing hero size (112 CSS px at 2x). */
-const WELCOME_HERO_SIZE = 224
 /**
  * Side length of the About-panel rasters under `resources/`.
  *
@@ -50,19 +46,6 @@ const ABOUT_MARK_SHARE = 0.82
 const ABOUT_TILE = { radius: 228, fill: '#F6F7F9' }
 /** Margin around the trimmed mark inside the About canvas. */
 const ABOUT_INSET = Math.round((ABOUT_SIZE * (1 - ABOUT_MARK_SHARE)) / 2)
-
-/**
- * Render the product mark as a square RGBA PNG at `size`.
- * @param {number} size - Square edge length in pixels.
- * @returns {Promise<Buffer>} Encoded PNG.
- */
-async function renderPng(size) {
-  return sharp(SOURCE_ICON)
-    .trim()
-    .resize(size, size, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
-    .png()
-    .toBuffer()
-}
 
 /**
  * Assemble an ICO container from PNG-compressed entries (Vista and later).
@@ -124,7 +107,7 @@ function assembleIcns(entries) {
  * @returns {Promise<Buffer>} Encoded PNG.
  */
 async function renderAboutRaster(variant) {
-  const mark = await renderPng(ABOUT_SIZE - 2 * ABOUT_INSET)
+  const mark = await renderProductMark(ABOUT_SIZE - 2 * ABOUT_INSET)
   const layers = [{ input: mark, top: ABOUT_INSET, left: ABOUT_INSET }]
   if (variant === 'windows') {
     const tile = Buffer.from(
@@ -142,7 +125,7 @@ async function renderAboutRaster(variant) {
 async function main() {
   const sizes = [...new Set([...ICO_SIZES, ...ICNS_TYPES.keys(), PNG_SIZE])].sort((left, right) => left - right)
   const rendered = new Map()
-  for (const size of sizes) rendered.set(size, await renderPng(size))
+  for (const size of sizes) rendered.set(size, await renderProductMark(size))
   const entries = sizes.map(size => ({ size, png: rendered.get(size) }))
 
   mkdirSync(OUT_DIR, { recursive: true })
@@ -163,8 +146,9 @@ async function main() {
   // bird, not separately maintained copies, so every OEM/build derives them
   // from one raster.
   mkdirSync(RENDERER_ASSETS_DIR, { recursive: true })
-  writeFileSync(join(RENDERER_ASSETS_DIR, 'welcome-bird.png'), await renderPng(WELCOME_MARK_SIZE))
-  writeFileSync(join(RENDERER_ASSETS_DIR, 'welcome-bird-2x.png'), await renderPng(WELCOME_HERO_SIZE))
+  for (const { file, size } of WELCOME_MARKS) {
+    writeFileSync(join(RENDERER_ASSETS_DIR, file), await renderProductMark(size))
+  }
 
   console.log(`generated desktop icons in ${OUT_DIR} (icon.ico, icon.icns, icon.png), About rasters in ${RESOURCES_DIR} (icon.png, icon-windows.png, icon-macos.png), and the welcome marks in ${RENDERER_ASSETS_DIR} (welcome-bird.png, welcome-bird-2x.png) from ${SOURCE_ICON}`)
 }

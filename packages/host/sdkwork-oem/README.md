@@ -15,7 +15,7 @@ An OEM deployment keeps the official DeepSeek verification flow and moves only t
 
 The application shipped by this repository presents the display brand **学伴AI**; the logo is the 学伴AI orange mascot (`apps/web/public/favicon.png`, from which the desktop, welcome, and installer marks derive), the release files are spelled from the brand manifest's `desktop.artifactPrefix` (`daxuedazi-<version>-<os>-<arch>`), and the API service origins are the aidaxuesheng.com family. The OEM profile's default `brand.name` is **学伴AI**, so an OEM build with no profile still presents 学伴AI.
 
-A deployment may set another `brand.name`; every client and Desktop display string then follows at render time. That is a display-name change only: a future OEM that adopts another brand must also replace the build-time logo rasters — app icons, installer brand images, and `apps/desktop/renderer/assets/welcome-bird.png` — in the same build. `oem.json` never swaps image assets.
+A deployment may set another `brand.name`; every client and Desktop display string then follows at render time. That is a display-name change only: a future OEM that adopts another brand must also replace the build-time logo rasters — app icons, installer brand images, and `apps/desktop/renderer/assets/welcome-bird.png` / `welcome-bird-2x.png` — in the same build. `oem.json` never swaps image assets.
 
 ## Compatibility
 

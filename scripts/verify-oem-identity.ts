@@ -195,6 +195,7 @@ export const OEM_OWNED_FILES = [
   'apps/desktop/resources/icon-macos.png',
   'apps/desktop/resources/tray-windows.ico',
   'apps/desktop/renderer/assets/welcome-bird.png',
+  'apps/desktop/renderer/assets/welcome-bird-2x.png',
   'packages/host/sdkwork-oem/src/config.ts',
   'packages/client/ui-primitives/src/client/oem-brand.ts',
   'packages/client/ui-sdkwork-app-modes/src/client/index.ts',
@@ -989,7 +990,8 @@ function checkStartupIcon(root: string, failures: string[]): void {
   }
   for (const asset of ['apps/desktop/build/icon.png', 'apps/desktop/build/icon.ico', 'apps/desktop/build/icon.icns',
     'apps/desktop/resources/icon.png', 'apps/desktop/resources/icon-windows.png', 'apps/desktop/resources/icon-macos.png',
-    'apps/desktop/resources/tray-windows.ico', 'apps/desktop/renderer/assets/welcome-bird.png']) {
+    'apps/desktop/resources/tray-windows.ico', 'apps/desktop/renderer/assets/welcome-bird.png',
+    'apps/desktop/renderer/assets/welcome-bird-2x.png']) {
     if (!existsSync(join(root, asset))) {
       failures.push(`oem identity: ${asset} is missing; the startup icon rasters are build-time product identity`)
     }

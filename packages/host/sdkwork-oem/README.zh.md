@@ -15,7 +15,7 @@ OEM 部署保留 DeepSeek 官方登录验证流程，只替换其运行的域名
 
 本仓库交付的应用显示品牌是 **学伴AI**；Logo 是学伴AI 橙色吉祥物（`apps/web/public/favicon.png`，桌面、欢迎页与安装器图标均由它派生），发布文件按品牌清单的 `desktop.artifactPrefix` 拼写（`daxuedazi-<version>-<os>-<arch>`），API 服务域名为 aidaxuesheng.com 域名族。OEM profile 的默认 `brand.name` 是 **学伴AI**，因此没有 OEM 配置的构建仍然呈现学伴AI。
 
-部署方可以把 `brand.name` 设为其他名称，客户端与 Desktop 的显示文案会在渲染时跟随。但这只改变显示名称：今后若 OEM 采用其他品牌，必须在同一次构建中同时替换构建期 Logo 位图——应用图标、安装器品牌图，以及 `apps/desktop/renderer/assets/welcome-bird.png`。`oem.json` 不会替换图片资源。
+部署方可以把 `brand.name` 设为其他名称，客户端与 Desktop 的显示文案会在渲染时跟随。但这只改变显示名称：今后若 OEM 采用其他品牌，必须在同一次构建中同时替换构建期 Logo 位图——应用图标、安装器品牌图，以及 `apps/desktop/renderer/assets/welcome-bird.png` / `welcome-bird-2x.png`。`oem.json` 不会替换图片资源。
 
 ## 兼容性
 
