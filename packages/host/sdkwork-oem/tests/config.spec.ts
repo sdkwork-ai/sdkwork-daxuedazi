@@ -47,54 +47,54 @@ describe('resolveOemConfig', () => {
       ui: { sceneSwitcher: false, skillTags: false, appStore: false, templateLibrary: false, demandHall: false },
       application: { origins: [...DEFAULT_APPLICATION_ORIGINS] },
       sdkwork: {
-        iamBaseUrl: 'https://api.birdcoder.com',
-        iamAuthorizeBaseUrl: 'https://platform.birdcoder.com',
+        iamBaseUrl: 'https://api.aidaxuesheng.com',
+        iamAuthorizeBaseUrl: 'https://platform.aidaxuesheng.com',
         iamClientId: 'daxuedazi',
         iamRedirectUri: 'daxuedazi://auth/callback',
         iamLoopbackRedirect: false,
       },
       deepseek: {
-        platformOrigin: 'https://platform.birdcoder.com',
-        inferenceOrigin: 'https://api.birdcoder.com',
+        platformOrigin: 'https://platform.aidaxuesheng.com',
+        inferenceOrigin: 'https://api.aidaxuesheng.com',
         allowLoopbackHttp: false,
         allowInsecureHttp: false,
         rewriteBrowserOrigin: false,
-        messagesBaseUrl: 'https://api.birdcoder.com/anthropic',
-        webSearchBaseUrl: 'https://api.birdcoder.com/anthropic/v1',
-        webApiBaseUrl: 'https://api.birdcoder.com/v1/tools',
+        messagesBaseUrl: 'https://api.aidaxuesheng.com/anthropic',
+        webSearchBaseUrl: 'https://api.aidaxuesheng.com/anthropic/v1',
+        webApiBaseUrl: 'https://api.aidaxuesheng.com/v1/tools',
       },
     })
-    expect(defaultOemConfig().application.origins).toEqual(['https://birdcoder.com'])
+    expect(defaultOemConfig().application.origins).toEqual(['https://aidaxuesheng.com'])
   })
 
   it('follows the development tier with -dev HTTP service domains', () => {
     const config = resolveOemConfig(undefined, 'test', 'development')
     expect(config.environment).toBe('development')
     expect(config.deepseek).toMatchObject({
-      platformOrigin: 'http://platform-dev.birdcoder.com',
-      inferenceOrigin: 'http://api-dev.birdcoder.com',
+      platformOrigin: 'http://platform-dev.aidaxuesheng.com',
+      inferenceOrigin: 'http://api-dev.aidaxuesheng.com',
       allowInsecureHttp: true,
-      messagesBaseUrl: 'http://api-dev.birdcoder.com/anthropic',
-      webSearchBaseUrl: 'http://api-dev.birdcoder.com/anthropic/v1',
-      webApiBaseUrl: 'http://api-dev.birdcoder.com/v1/tools',
+      messagesBaseUrl: 'http://api-dev.aidaxuesheng.com/anthropic',
+      webSearchBaseUrl: 'http://api-dev.aidaxuesheng.com/anthropic/v1',
+      webApiBaseUrl: 'http://api-dev.aidaxuesheng.com/v1/tools',
     })
-    expect(config.sdkwork.iamAuthorizeBaseUrl).toBe('http://platform-dev.birdcoder.com')
+    expect(config.sdkwork.iamAuthorizeBaseUrl).toBe('http://platform-dev.aidaxuesheng.com')
     // The IAM app-api origin stays the env profile's job; the production
     // constant lets `resolveIamBaseUrl` defer to `api-dev`.
-    expect(config.sdkwork.iamBaseUrl).toBe('https://api.birdcoder.com')
+    expect(config.sdkwork.iamBaseUrl).toBe('https://api.aidaxuesheng.com')
   })
 
   it('never admits plain HTTP outside the development lifecycle', () => {
     expect(resolveOemConfig({ deepseek: { allowInsecureHttp: true } }).deepseek.allowInsecureHttp).toBe(false)
     expect(resolveOemConfig({
-      sdkwork: { iamAuthorizeBaseUrl: 'https://platform-dev.birdcoder.com' },
+      sdkwork: { iamAuthorizeBaseUrl: 'https://platform-dev.aidaxuesheng.com' },
       deepseek: {
-        platformOrigin: 'https://platform-dev.birdcoder.com',
-        inferenceOrigin: 'https://api-dev.birdcoder.com',
+        platformOrigin: 'https://platform-dev.aidaxuesheng.com',
+        inferenceOrigin: 'https://api-dev.aidaxuesheng.com',
         allowInsecureHttp: false,
       },
     }, 'test', 'development').deepseek.allowInsecureHttp).toBe(false)
-    expect(() => resolveOemConfig({ deepseek: { platformOrigin: 'http://platform-dev.birdcoder.com' } }))
+    expect(() => resolveOemConfig({ deepseek: { platformOrigin: 'http://platform-dev.aidaxuesheng.com' } }))
       .toThrow(/must be an HTTPS origin/)
   })
 
@@ -135,7 +135,7 @@ describe('resolveOemConfig', () => {
       inferenceOrigin: 'https://api.acme.test',
       rewriteBrowserOrigin: true,
     })
-    expect(production.sdkwork.iamAuthorizeBaseUrl).toBe('https://platform.birdcoder.com')
+    expect(production.sdkwork.iamAuthorizeBaseUrl).toBe('https://platform.aidaxuesheng.com')
   })
 
   it('rejects an unknown environments key', () => {
@@ -145,25 +145,25 @@ describe('resolveOemConfig', () => {
 
   it('refuses production BirdCoder endpoints in a non-production launch', () => {
     expect(() => resolveOemConfig({
-      deepseek: { platformOrigin: 'https://platform.birdcoder.com' },
+      deepseek: { platformOrigin: 'https://platform.aidaxuesheng.com' },
     }, 'test', 'development')).toThrow(/cannot target a production BirdCoder endpoint/)
     expect(() => resolveOemConfig({
-      sdkwork: { iamAuthorizeBaseUrl: 'https://platform.birdcoder.com' },
+      sdkwork: { iamAuthorizeBaseUrl: 'https://platform.aidaxuesheng.com' },
     }, 'test', 'staging')).toThrow(/cannot target a production BirdCoder endpoint/)
     expect(() => resolveOemConfig({
-      sdkwork: { iamBaseUrl: 'https://api.birdcoder.com' },
+      sdkwork: { iamBaseUrl: 'https://api.aidaxuesheng.com' },
     }, 'test', 'testing')).toThrow(/cannot target a production BirdCoder endpoint/)
   })
 
   it('maps testing and staging to their own -test / -staging domains', () => {
     expect(defaultOemConfig('testing').deepseek).toMatchObject({
-      platformOrigin: 'https://platform-test.birdcoder.com',
-      inferenceOrigin: 'https://api-test.birdcoder.com',
+      platformOrigin: 'https://platform-test.aidaxuesheng.com',
+      inferenceOrigin: 'https://api-test.aidaxuesheng.com',
       allowInsecureHttp: false,
     })
     expect(defaultOemConfig('staging').deepseek).toMatchObject({
-      platformOrigin: 'https://platform-staging.birdcoder.com',
-      inferenceOrigin: 'https://api-staging.birdcoder.com',
+      platformOrigin: 'https://platform-staging.aidaxuesheng.com',
+      inferenceOrigin: 'https://api-staging.aidaxuesheng.com',
     })
   })
 
@@ -217,7 +217,7 @@ describe('resolveOemConfig', () => {
     expect(config.sdkwork.iamRedirectUri).toBe('acme://auth/callback')
     // The API tenant identity is a different key: repointing the OAuth client
     // must not move the `ui-sdkwork-env` app id the generated client reports.
-    expect(config.sdkwork.iamBaseUrl).toBe('https://api.birdcoder.com')
+    expect(config.sdkwork.iamBaseUrl).toBe('https://api.aidaxuesheng.com')
   })
 
   it('accepts the brand application id as the private-use callback scheme', () => {
@@ -301,8 +301,8 @@ describe('resolveOemConfig', () => {
     expect(daxuedazi.sdkwork.iamClientId).toBe('daxuedazi')
     expect(daxuedazi.sdkwork.iamRedirectUri).toBe('daxuedazi://auth/callback')
     // The IAM origins stay the deployment's: one platform serves every brand.
-    expect(daxuedazi.sdkwork.iamBaseUrl).toBe('https://api.birdcoder.com')
-    expect(daxuedazi.sdkwork.iamAuthorizeBaseUrl).toBe('https://platform.birdcoder.com')
+    expect(daxuedazi.sdkwork.iamBaseUrl).toBe('https://api.aidaxuesheng.com')
+    expect(daxuedazi.sdkwork.iamAuthorizeBaseUrl).toBe('https://platform.aidaxuesheng.com')
     // A profile naming the same brand is accepted unchanged.
     const declared = resolveOemConfig(
       { sdkwork: { iamClientId: 'daxuedazi', iamRedirectUri: 'daxuedazi://auth/callback' } },
@@ -574,8 +574,8 @@ describe('oemBootConfig', () => {
       brand: { name: 'Acme', companyName: DEFAULT_COMPANY_NAME, showApiKeyEntry: false },
       ui: { sceneSwitcher: false, skillTags: false, appStore: false, templateLibrary: false, demandHall: false },
       sdkwork: {
-        iamBaseUrl: 'https://api.birdcoder.com',
-        iamAuthorizeBaseUrl: 'https://platform.birdcoder.com',
+        iamBaseUrl: 'https://api.aidaxuesheng.com',
+        iamAuthorizeBaseUrl: 'https://platform.aidaxuesheng.com',
         iamClientId: 'daxuedazi',
         iamRedirectUri: 'daxuedazi://auth/callback',
         iamLoopbackRedirect: false,

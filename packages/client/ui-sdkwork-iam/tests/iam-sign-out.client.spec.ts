@@ -49,9 +49,9 @@ interface EnvOverrides {
 
 function envOf(over: EnvOverrides = {}): EnvService {
   const current = {
-    apiBaseUrl: 'https://api.birdcoder.com',
+    apiBaseUrl: 'https://api.aidaxuesheng.com',
     appId: 'sdkwork-birdcoder',
-    cloudRouterUrl: 'https://router.sdkwork.com',
+    cloudRouterUrl: 'https://router.aidaxuesheng.com',
     environment: 'production' as const,
     ...over,
   }
@@ -67,7 +67,7 @@ function envOf(over: EnvOverrides = {}): EnvService {
 }
 
 function signedInService(over: EnvOverrides = {}): IamService {
-  const service = new IamService(scopeWith('https://api.birdcoder.com'), envOf(over), layout())
+  const service = new IamService(scopeWith('https://api.aidaxuesheng.com'), envOf(over), layout())
   service.controller.applySession({
     accessToken: 'at',
     authToken: 'auth',
@@ -122,7 +122,7 @@ describe('IamService sign-out flow', () => {
   })
 
   it('is inert while signed out', () => {
-    const service = new IamService(scopeWith('https://api.birdcoder.com'), envOf(), layout())
+    const service = new IamService(scopeWith('https://api.aidaxuesheng.com'), envOf(), layout())
     const openConfirm = vi.fn()
     service.attachSignOutConfirm({ open: openConfirm, close: vi.fn() })
     service.requestSignOut()
@@ -138,7 +138,7 @@ describe('IamService sign-out flow', () => {
     service.confirmSignOut()
     expect(closeConfirm).toHaveBeenCalledTimes(1)
     expect(open).toHaveBeenCalledWith(
-      'https://platform.birdcoder.com/oauth/sign-out',
+      'https://platform.aidaxuesheng.com/oauth/sign-out',
       '_blank',
       'noopener,noreferrer',
     )
@@ -152,11 +152,11 @@ describe('IamService sign-out flow', () => {
     service.attachSignOutConfirm({ open: vi.fn(), close: vi.fn() })
     const signOut = vi.spyOn(service.controller, 'signOut').mockResolvedValue(undefined)
     expect(service.signOutUrl())
-      .toBe('https://platform.birdcoder.com/oauth/logout?client_id=birdcoder')
+      .toBe('https://platform.aidaxuesheng.com/oauth/logout?client_id=daxuedazi')
     service.confirmSignOut()
     await vi.waitFor(() => {
       expect(bridge.open).toHaveBeenCalledWith(
-        'https://platform.birdcoder.com/oauth/logout?client_id=birdcoder',
+        'https://platform.aidaxuesheng.com/oauth/logout?client_id=daxuedazi',
       )
     })
     // The desktop shell owns the system browser; the page never opens its own tab.
@@ -167,17 +167,17 @@ describe('IamService sign-out flow', () => {
   it('follows the OEM login origin and OAuth client instead of the CloudRouter portal origin', async () => {
     const bridge = stubDesktopBridge()
     Reflect.set(globalThis, OEM_BOOT_GLOBAL, {
-      sdkwork: { iamAuthorizeBaseUrl: 'https://platform-test.birdcoder.com', iamClientId: 'acme' },
+      sdkwork: { iamAuthorizeBaseUrl: 'https://platform-test.aidaxuesheng.com', iamClientId: 'acme' },
     })
     const service = signedInService()
     service.attachSignOutConfirm({ open: vi.fn(), close: vi.fn() })
     const signOut = vi.spyOn(service.controller, 'signOut').mockResolvedValue(undefined)
     expect(service.signOutUrl())
-      .toBe('https://platform-test.birdcoder.com/oauth/logout?client_id=acme')
+      .toBe('https://platform-test.aidaxuesheng.com/oauth/logout?client_id=acme')
     service.confirmSignOut()
     await vi.waitFor(() => {
       expect(bridge.open).toHaveBeenCalledWith(
-        'https://platform-test.birdcoder.com/oauth/logout?client_id=acme',
+        'https://platform-test.aidaxuesheng.com/oauth/logout?client_id=acme',
       )
     })
     await vi.waitFor(() => { expect(signOut).toHaveBeenCalledTimes(1) })
@@ -185,7 +185,7 @@ describe('IamService sign-out flow', () => {
 
   it('keeps the login origin when the deployment names no CloudRouter portal', () => {
     expect(signedInService({ cloudRouterUrl: '' }).signOutUrl())
-      .toBe('https://platform.birdcoder.com/oauth/sign-out')
+      .toBe('https://platform.aidaxuesheng.com/oauth/sign-out')
   })
 
   it('dismisses without ending the session', () => {
@@ -245,14 +245,14 @@ describe('IamService profile snapshot', () => {
       tenantId: '100001',
       appId: 'sdkwork-birdcoder',
       environment: 'production',
-      managementCenterUrl: 'https://router.sdkwork.com',
+      managementCenterUrl: 'https://router.aidaxuesheng.com',
       signOutAvailable: true,
-      signOutUrl: 'https://platform.birdcoder.com/oauth/sign-out',
+      signOutUrl: 'https://platform.aidaxuesheng.com/oauth/sign-out',
     })
   })
 
   it('reports the enterprise organization the session was issued for', () => {
-    const service = new IamService(scopeWith('https://api.birdcoder.com'), envOf(), layout())
+    const service = new IamService(scopeWith('https://api.aidaxuesheng.com'), envOf(), layout())
     service.controller.applySession({
       accessToken: 'at',
       authToken: 'auth',
@@ -281,7 +281,7 @@ describe('IamService profile snapshot', () => {
   it('omits the management center without a CloudRouter origin and keeps the session-end URL', () => {
     expect(signedInService({ cloudRouterUrl: '' }).profileSnapshot()).toMatchObject({
       managementCenterUrl: undefined,
-      signOutUrl: 'https://platform.birdcoder.com/oauth/sign-out',
+      signOutUrl: 'https://platform.aidaxuesheng.com/oauth/sign-out',
     })
   })
 })

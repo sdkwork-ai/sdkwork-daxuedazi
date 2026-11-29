@@ -17,21 +17,21 @@ describe('OAuth session-end URLs', () => {
   })
 
   it('scopes the logout by the OAuth client that signed in', () => {
-    expect(buildOauthLogoutUrl('https://platform.birdcoder.com', 'birdcoder'))
-      .toBe('https://platform.birdcoder.com/oauth/logout?client_id=birdcoder')
+    expect(buildOauthLogoutUrl('https://platform.aidaxuesheng.com', 'birdcoder'))
+      .toBe('https://platform.aidaxuesheng.com/oauth/logout?client_id=birdcoder')
   })
 
   it('normalizes a padded origin and an encoded client id', () => {
-    expect(buildOauthLogoutUrl(' https://platform.birdcoder.com/ ', 'birdcoder'))
-      .toBe('https://platform.birdcoder.com/oauth/logout?client_id=birdcoder')
-    expect(buildOauthLogoutUrl('http://platform-dev.birdcoder.com', 'acme app'))
-      .toBe('http://platform-dev.birdcoder.com/oauth/logout?client_id=acme%20app')
+    expect(buildOauthLogoutUrl(' https://platform.aidaxuesheng.com/ ', 'birdcoder'))
+      .toBe('https://platform.aidaxuesheng.com/oauth/logout?client_id=birdcoder')
+    expect(buildOauthLogoutUrl('http://platform-dev.aidaxuesheng.com', 'acme app'))
+      .toBe('http://platform-dev.aidaxuesheng.com/oauth/logout?client_id=acme%20app')
   })
 
   it('builds the page-local sign-out URL without a client binding', () => {
-    expect(buildOauthSignOutUrl('https://platform.birdcoder.com'))
-      .toBe('https://platform.birdcoder.com/oauth/sign-out')
-    expect(buildOauthSignOutUrl('http://platform-dev.birdcoder.com/'))
-      .toBe('http://platform-dev.birdcoder.com/oauth/sign-out')
+    expect(buildOauthSignOutUrl('https://platform.aidaxuesheng.com'))
+      .toBe('https://platform.aidaxuesheng.com/oauth/sign-out')
+    expect(buildOauthSignOutUrl('http://platform-dev.aidaxuesheng.com/'))
+      .toBe('http://platform-dev.aidaxuesheng.com/oauth/sign-out')
   })
 })

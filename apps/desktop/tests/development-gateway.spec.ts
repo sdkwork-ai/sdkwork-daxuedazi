@@ -35,7 +35,7 @@ describe('resolveDevelopmentGateway', () => {
   it('lets the domain mode carry the gateway port', () => {
     expect(resolveDevelopmentGateway('domain', 3900)).toEqual({
       mode: 'domain',
-      url: 'http://api-dev.birdcoder.com:3900',
+      url: 'http://api-dev.aidaxuesheng.com:3900',
     })
   })
 
@@ -51,16 +51,16 @@ describe('resolveDevelopmentGateway', () => {
   })
 
   it('accepts an explicit origin and normalizes it', () => {
-    expect(resolveDevelopmentGateway('https://api-test.birdcoder.com/', undefined)).toEqual({
+    expect(resolveDevelopmentGateway('https://api-test.aidaxuesheng.com/', undefined)).toEqual({
       mode: 'url',
-      url: 'https://api-test.birdcoder.com',
+      url: 'https://api-test.aidaxuesheng.com',
     })
   })
 
   it('lets an explicit origin carry the port override', () => {
-    expect(resolveDevelopmentGateway('https://api-test.birdcoder.com', 8443)).toEqual({
+    expect(resolveDevelopmentGateway('https://api-test.aidaxuesheng.com', 8443)).toEqual({
       mode: 'url',
-      url: 'https://api-test.birdcoder.com:8443',
+      url: 'https://api-test.aidaxuesheng.com:8443',
     })
   })
 

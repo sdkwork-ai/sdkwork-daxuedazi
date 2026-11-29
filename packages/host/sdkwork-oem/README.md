@@ -9,11 +9,11 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-An OEM deployment keeps the official DeepSeek verification flow and moves only the origins it runs against. This package resolves one JSON profile at boot, provides it as `ctx.oem`, and publishes the display brand and product chrome (`__DSH_OEM__`) through the Web index injection. The account row reads `platformOrigin` and `inferenceOrigin` from it; the account route and the web-search rows read their endpoint bases. Without a profile every row resolves the shipped BirdCoder endpoints and brand; a composition that does not mount this profile keeps its own official defaults.
+An OEM deployment keeps the official DeepSeek verification flow and moves only the origins it runs against. This package resolves one JSON profile at boot, provides it as `ctx.oem`, and publishes the display brand and product chrome (`__DSH_OEM__`) through the Web index injection. The account row reads `platformOrigin` and `inferenceOrigin` from it; the account route and the web-search rows read their endpoint bases. Without a profile every row resolves the shipped aidaxuesheng.com endpoints and brand; a composition that does not mount this profile keeps its own official defaults.
 
 ## Brand identity
 
-The application shipped by this repository presents the display brand **学伴AI**; the logo is the 学伴AI orange mascot (`apps/web/public/favicon.png`, from which the desktop, welcome, and installer marks derive), the release files are spelled from the brand manifest's `desktop.artifactPrefix` (`daxuedazi-<version>-<os>-<arch>`), and the API service origins keep their BirdCoder spelling. The OEM profile's default `brand.name` is **学伴AI**, so an OEM build with no profile still presents 学伴AI.
+The application shipped by this repository presents the display brand **学伴AI**; the logo is the 学伴AI orange mascot (`apps/web/public/favicon.png`, from which the desktop, welcome, and installer marks derive), the release files are spelled from the brand manifest's `desktop.artifactPrefix` (`daxuedazi-<version>-<os>-<arch>`), and the API service origins are the aidaxuesheng.com family. The OEM profile's default `brand.name` is **学伴AI**, so an OEM build with no profile still presents 学伴AI.
 
 A deployment may set another `brand.name`; every client and Desktop display string then follows at render time. That is a display-name change only: a future OEM that adopts another brand must also replace the build-time logo rasters — app icons, installer brand images, and `apps/desktop/renderer/assets/welcome-bird.png` — in the same build. `oem.json` never swaps image assets.
 
@@ -45,11 +45,11 @@ The profile path is `DSH_OEM_CONFIG`, then `$DSH_HOME/oem.json`. A missing file 
     "demandHall": false
   },
   "application": {
-    "origins": ["https://birdcoder.com"]
+    "origins": ["https://aidaxuesheng.com"]
   },
   "sdkwork": {
-    "iamBaseUrl": "https://api.birdcoder.com",
-    "iamAuthorizeBaseUrl": "https://platform.birdcoder.com"
+    "iamBaseUrl": "https://api.aidaxuesheng.com",
+    "iamAuthorizeBaseUrl": "https://platform.aidaxuesheng.com"
   },
   "deepseek": {
     "platformOrigin": "https://platform.acme.test",
@@ -73,18 +73,18 @@ The profile path is `DSH_OEM_CONFIG`, then `$DSH_HOME/oem.json`. A missing file 
 | `ui.appStore` | `false` | Ship the App Store's sidebar quick entry visible. The rail entry, the keyed page, and the store itself always mount, and Settings → Sidebar lists the row with its switch, so a user can turn it on; `true` starts every user with the row visible |
 | `ui.templateLibrary` | `false` | Ship the template library's sidebar quick entry visible. The entry, its page, and its Settings switch always mount; a user can turn the row on |
 | `ui.demandHall` | `false` | Ship the demand hall's sidebar quick entry visible. The entry, its page, and its Settings switch always mount; a user can turn the row on |
-| `application.origins` | `["https://birdcoder.com"]` | Public origins this deployment serves the Web app from; a browser sign-in callback must match one of them. Loopback stays accepted for Desktop and local use |
-| `sdkwork.iamBaseUrl` | `https://api.birdcoder.com` | SDKWork IAM app-api origin for the PC login client. The generated paths (`/app/v3/api/auth/...`) and the `X-Platform: pc` header are unchanged; only this domain moves. A value different from the shipped default replaces the `ui-sdkwork-env` profile origin in every tier, while the default leaves the environment profile in control |
-| `sdkwork.iamAuthorizeBaseUrl` | `https://platform.birdcoder.com` | Hosted IAM authorization origin for the desktop browser-login flow. The app opens `<origin>/iam/v3/oauth/authorize`; the login pages keep their `/auth/...` paths and return through `sdkwork.iamRedirectUri` |
+| `application.origins` | `["https://aidaxuesheng.com"]` | Public origins this deployment serves the Web app from; a browser sign-in callback must match one of them. Loopback stays accepted for Desktop and local use |
+| `sdkwork.iamBaseUrl` | `https://api.aidaxuesheng.com` | SDKWork IAM app-api origin for the PC login client. The generated paths (`/app/v3/api/auth/...`) and the `X-Platform: pc` header are unchanged; only this domain moves. A value different from the shipped default replaces the `ui-sdkwork-env` profile origin in every tier, while the default leaves the environment profile in control |
+| `sdkwork.iamAuthorizeBaseUrl` | `https://platform.aidaxuesheng.com` | Hosted IAM authorization origin for the desktop browser-login flow. The app opens `<origin>/iam/v3/oauth/authorize`; the login pages keep their `/auth/...` paths and return through `sdkwork.iamRedirectUri` |
 | `sdkwork.iamClientId` | `daxuedazi` | OAuth client id the hosted authorization receives as `client_id`. Independent of the `ui-sdkwork-env` app id, which remains the API tenant key. Omitted, it is the scheme of `sdkwork.iamRedirectUri` — the installed brand — so a build never presents another brand's client; declare it only when the console registered a different id. Must match the public client registered in the IAM console; lower-case letters, digits, `.`, `_`, and `-` |
 | `sdkwork.iamRedirectUri` | `daxuedazi://auth/callback` | Registered deep-link callback the hosted login returns through. Must be a custom-scheme absolute URI without credentials, query, or fragment, and its scheme must be the desktop brand's `desktop.protocol`; that scheme also names the default OAuth client |
-| `deepseek.platformOrigin` | `https://platform.birdcoder.com` | Browser sign-in, account, usage, and top-up origin |
-| `deepseek.inferenceOrigin` | `https://api.birdcoder.com` | Account-route model and file origin; also derives the search bases |
+| `deepseek.platformOrigin` | `https://platform.aidaxuesheng.com` | Browser sign-in, account, usage, and top-up origin |
+| `deepseek.inferenceOrigin` | `https://api.aidaxuesheng.com` | Account-route model and file origin; also derives the search bases |
 | `deepseek.allowLoopbackHttp` | `false` | Accept loopback HTTP origins (development only) |
 | `deepseek.rewriteBrowserOrigin` | `false` | Rewrite Platform browser pages onto `platformOrigin` for a reverse proxy |
-| `deepseek.messagesBaseUrl` | `https://api.birdcoder.com/anthropic` | Account-route Messages base; derived as `<inferenceOrigin>/anthropic` |
-| `deepseek.webSearchBaseUrl` | `https://api.birdcoder.com/anthropic/v1` | Anthropic-compatible search base; derived as `<inferenceOrigin>/anthropic/v1` |
-| `deepseek.webApiBaseUrl` | `https://api.birdcoder.com/v1/tools` | Search and Fetch API base; derived as `<inferenceOrigin>/v1/tools` |
+| `deepseek.messagesBaseUrl` | `https://api.aidaxuesheng.com/anthropic` | Account-route Messages base; derived as `<inferenceOrigin>/anthropic` |
+| `deepseek.webSearchBaseUrl` | `https://api.aidaxuesheng.com/anthropic/v1` | Anthropic-compatible search base; derived as `<inferenceOrigin>/anthropic/v1` |
+| `deepseek.webApiBaseUrl` | `https://api.aidaxuesheng.com/v1/tools` | Search and Fetch API base; derived as `<inferenceOrigin>/v1/tools` |
 
 `ui.sceneSwitcher` and `ui.skillTags` are read by the browser from the page projection, so they gate what the client mounts: false means the seat is never registered (and its preference row disappears), not merely hidden. A deployment that opts one back in also gets the user's durable preference for it.
 
@@ -102,14 +102,14 @@ The shipped defaults follow the SDKWork lifecycle so a source `pnpm dev:web` / `
 
 | Lifecycle | `platformOrigin` | `inferenceOrigin` | `iamAuthorizeBaseUrl` |
 |---|---|---|---|
-| `development` | `http://platform-dev.birdcoder.com` | `http://api-dev.birdcoder.com` | `http://platform-dev.birdcoder.com` |
-| `testing` | `https://platform-test.birdcoder.com` | `https://api-test.birdcoder.com` | `https://platform-test.birdcoder.com` |
-| `staging` | `https://platform-staging.birdcoder.com` | `https://api-staging.birdcoder.com` | `https://platform-staging.birdcoder.com` |
-| `production` | `https://platform.birdcoder.com` | `https://api.birdcoder.com` | `https://platform.birdcoder.com` |
+| `development` | `http://platform-dev.aidaxuesheng.com` | `http://api-dev.aidaxuesheng.com` | `http://platform-dev.aidaxuesheng.com` |
+| `testing` | `https://platform-test.aidaxuesheng.com` | `https://api-test.aidaxuesheng.com` | `https://platform-test.aidaxuesheng.com` |
+| `staging` | `https://platform-staging.aidaxuesheng.com` | `https://api-staging.aidaxuesheng.com` | `https://platform-staging.aidaxuesheng.com` |
+| `production` | `https://platform.aidaxuesheng.com` | `https://api.aidaxuesheng.com` | `https://platform.aidaxuesheng.com` |
 
 The lifecycle is read from `SDKWORK_BIRDCODER_PROFILE_ID` / `SDKWORK_BIRDCODER_ENVIRONMENT` (then the unprefixed `SDKWORK_*` keys), falling back to `NODE_ENV=development` or `DSH_DESKTOP_DEV_APP=1`, and finally production. Only the development tier admits plain HTTP; test, staging, and production require HTTPS. The Messages, Search, and Search/Fetch bases derive from the inference origin, so they follow the same tier.
 
-`sdkwork.iamBaseUrl` is deliberately the production constant in every tier: the IAM app-api origin comes from the active `ui-sdkwork-env` profile (`api-dev` in development, `api-test` in testing, `api.birdcoder.com` in production), and an explicit `oem.json` value still overrides it. An explicit origin in `oem.json` always wins over the tier default, so a profile pinning production domains makes a development launch use production by operator choice. A non-production launch refuses an explicit production BirdCoder endpoint (`platform`, `api`, or the IAM origins) instead of silently crossing tiers: keep those values under `environments.production` and give the active tier its own section.
+`sdkwork.iamBaseUrl` is deliberately the production constant in every tier: the IAM app-api origin comes from the active `ui-sdkwork-env` profile (`api-dev` in development, `api-test` in testing, `api.aidaxuesheng.com` in production), and an explicit `oem.json` value still overrides it. An explicit origin in `oem.json` always wins over the tier default, so a profile pinning production domains makes a development launch use production by operator choice. A non-production launch refuses an explicit production BirdCoder endpoint (`platform`, `api`, or the IAM origins) instead of silently crossing tiers: keep those values under `environments.production` and give the active tier its own section.
 
 The DeepSeek API-key vendor (`llm-deepseek`) is outside this table: it stays on DeepSeek's own endpoint as described below.
 
@@ -145,7 +145,7 @@ Upstream syncs must preserve these rules:
 - The browser callback origin is `application.origins` plus the loopback path. Never widen `loginOrigin` to an arbitrary origin, and keep a hosted deployment's public origin in the profile rather than inferring it from request headers.
 - Never route the DeepSeek API-key vendor (`llm-deepseek`) or its displayed endpoint through the profile; an OEM model gateway is a separate provider route. The account route and DeepSeek Search/Fetch remain the OEM-configurable surfaces.
 - The SDKWork IAM client derives every PC path from the generated SDK under `sdkwork.iamBaseUrl`; never spell an IAM API path or a second IAM origin in `ui-sdkwork-iam`. The desktop flow keeps `/iam/v3/oauth/authorize` and `/oauth/desktop/launch` verbatim; its `client_id` and `redirect_uri` come from `sdkwork.iamClientId` and `sdkwork.iamRedirectUri`, and the deep-link receiver matches that redirect exactly rather than any URL sharing the scheme.
-- Endpoint literals — the shipped BirdCoder defaults (`https://platform.birdcoder.com`, `https://api.birdcoder.com`) and the official values a deployment can restore (`https://platform.deepseek.com`, `https://api.deepseek.com`) — live only in named default constants (`PUBLIC_BASE_URL`, `DEEPSEEK_DEFAULT_BASE_URL`, `DEEPSEEK_WEB_API_BASE_URL`, this resolver’s `DEFAULT_*`/`OFFICIAL_*`), tests, and the documented public-API issuer guard in `deepseek-account-platform/src/index.ts`. A merge that changes a shipped default is a product change, not a sync.
+- Endpoint literals — the shipped aidaxuesheng.com defaults (`https://platform.aidaxuesheng.com`, `https://api.aidaxuesheng.com`) and the official values a deployment can restore (`https://platform.deepseek.com`, `https://api.deepseek.com`) — live only in named default constants (`PUBLIC_BASE_URL`, `DEEPSEEK_DEFAULT_BASE_URL`, `DEEPSEEK_WEB_API_BASE_URL`, this resolver’s `DEFAULT_*`/`OFFICIAL_*`), tests, and the documented public-API issuer guard in `deepseek-account-platform/src/index.ts`. A merge that changes a shipped default is a product change, not a sync.
 - New branded copy renders through `LocaleRuntime.setBrand` (client) or `resolveDesktopLocale(locale, brand)` (Desktop); a new literal "BirdCoder" in display copy is the regression. Build-time identity (`productName`, application identifier, the OS URL scheme, `daxuedazi` command, installer rasters, web manifest, docs site name) stays out of runtime config; `sdkwork.iamRedirectUri` names the callback path but cannot replace the scheme the packaged shell registers.
 - The scene chrome stays profile-gated: `ui.sceneSwitcher` and `ui.skillTags` default to `false` and are read only through `readOemSceneSwitcher` / `readOemSkillTags` in `ui-primitives`. A merge that hardcodes the pills or the strip back into the shipped build is a defect, not a neutral upstream change; `pnpm run verify-oem-identity` fails on it.
 - The SDKWork storefront rows stay profile-gated too: `ui.appStore`, `ui.templateLibrary`, and `ui.demandHall` default to `false`, are read only through `readOemAppStore` / `readOemTemplateLibrary` / `readOemDemandHall` in `ui-primitives`, and feed only the sidebar's shipped-hidden mapping (`shippedHiddenEntryIds` in `ui-sdkwork-sidebar`). The three plugins and their Settings switches stay mounted. A merge that removes a plugin, drops an id from the mapping, or hides the row outside the preference is a defect; `pnpm run verify-oem-identity` fails on it.

@@ -99,7 +99,7 @@ it('fails when a packaging surface pins another product identity', () => {
 
   const derivation = fixture()
   edit(derivation, 'apps/desktop/scripts/electron-builder-config.mjs',
-    text => text.replace('resolveBrandApplicationId(env)', 'resolveDesktopAppId(env)'))
+    text => text.replace('resolveBrandApplicationId(', 'resolveDesktopAppId('))
   expect(verifyOemIdentity(derivation).failures.some(failure => failure.includes('resolveBrandApplicationId'))).toBe(true)
 
   const feed = fixture()

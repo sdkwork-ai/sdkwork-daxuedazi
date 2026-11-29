@@ -42,7 +42,7 @@ it('gives every shipped brand a disjoint installed identity', () => {
   }
 })
 
-it('ships an OEM profile that keeps a second brand out of the shipped copy and callback', () => {
+it('ships an OEM profile that declares each second brand its own copy and callback', () => {
   const shipped = shippedBrand()
   for (const brand of readBrands(BRAND_DIRECTORY)) {
     if (brand.key === shipped.key) continue
@@ -50,8 +50,9 @@ it('ships an OEM profile that keeps a second brand out of the shipped copy and c
       brand?: { name?: unknown }
       sdkwork?: { iamRedirectUri?: unknown }
     }
+    // A second brand may reuse the product name (the aidaxuesheng OEM does), but the
+    // profile must declare it explicitly instead of inheriting the shipped default.
     expect(profile.brand?.name).toBe(brand.displayName)
-    expect(profile.brand?.name).not.toBe(shipped.displayName)
     expect(profile.sdkwork?.iamRedirectUri).toBe(`${brand.desktop.protocol}://auth/callback`)
     expect(profile.sdkwork?.iamRedirectUri).not.toBe(`${shipped.desktop.protocol}://auth/callback`)
   }

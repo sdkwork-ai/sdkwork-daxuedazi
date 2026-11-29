@@ -9,11 +9,11 @@ kind: "package-reference"
 
 ## 摘要
 
-OEM 部署保留 DeepSeek 官方登录验证流程，只替换其运行的域名。本包在启动时解析一个 JSON 配置，作为 `ctx.oem` 提供，并通过 Web 索引注入发布显示品牌与产品外观开关（`__DSH_OEM__`）。账号行从该服务读取 `platformOrigin` 与 `inferenceOrigin`；账号路由与 Web 搜索行读取各自的接口基址。无配置时使用出厂 BirdCoder 域名与品牌；未挂载本配置的组合保持自身的官方默认值。没有配置时所有行解析为官方域名与 BirdCoder 品牌，上游构建行为不变。
+OEM 部署保留 DeepSeek 官方登录验证流程，只替换其运行的域名。本包在启动时解析一个 JSON 配置，作为 `ctx.oem` 提供，并通过 Web 索引注入发布显示品牌与产品外观开关（`__DSH_OEM__`）。账号行从该服务读取 `platformOrigin` 与 `inferenceOrigin`；账号路由与 Web 搜索行读取各自的接口基址。无配置时使用出厂 aidaxuesheng.com 域名与品牌；未挂载本配置的组合保持自身的官方默认值。没有配置时所有行解析为 aidaxuesheng.com 域名与学伴AI 品牌，上游构建行为不变。
 
 ## 品牌标识
 
-本仓库交付的应用显示品牌是 **学伴AI**；Logo 是学伴AI 橙色吉祥物（`apps/web/public/favicon.png`，桌面、欢迎页与安装器图标均由它派生），发布文件按品牌清单的 `desktop.artifactPrefix` 拼写（`daxuedazi-<version>-<os>-<arch>`），API 服务域名保留 BirdCoder 拼写。OEM profile 的默认 `brand.name` 是 **学伴AI**，因此没有 OEM 配置的构建仍然呈现学伴AI。
+本仓库交付的应用显示品牌是 **学伴AI**；Logo 是学伴AI 橙色吉祥物（`apps/web/public/favicon.png`，桌面、欢迎页与安装器图标均由它派生），发布文件按品牌清单的 `desktop.artifactPrefix` 拼写（`daxuedazi-<version>-<os>-<arch>`），API 服务域名为 aidaxuesheng.com 域名族。OEM profile 的默认 `brand.name` 是 **学伴AI**，因此没有 OEM 配置的构建仍然呈现学伴AI。
 
 部署方可以把 `brand.name` 设为其他名称，客户端与 Desktop 的显示文案会在渲染时跟随。但这只改变显示名称：今后若 OEM 采用其他品牌，必须在同一次构建中同时替换构建期 Logo 位图——应用图标、安装器品牌图，以及 `apps/desktop/renderer/assets/welcome-bird.png`。`oem.json` 不会替换图片资源。
 
@@ -45,11 +45,11 @@ SDKWork IAM 客户端保持生成的 `/app/v3/api/...` PC 登录路径、参数�
     "demandHall": false
   },
   "application": {
-    "origins": ["https://birdcoder.com"]
+    "origins": ["https://aidaxuesheng.com"]
   },
   "sdkwork": {
-    "iamBaseUrl": "https://api.birdcoder.com",
-    "iamAuthorizeBaseUrl": "https://platform.birdcoder.com"
+    "iamBaseUrl": "https://api.aidaxuesheng.com",
+    "iamAuthorizeBaseUrl": "https://platform.aidaxuesheng.com"
   },
   "deepseek": {
     "platformOrigin": "https://platform.acme.test",
@@ -73,18 +73,18 @@ SDKWork IAM 客户端保持生成的 `/app/v3/api/...` PC 登录路径、参数�
 | `ui.appStore` | `false` | 是否让应用商店的侧栏快捷入口默认可见。模式栏入口、键控页面与商店本身始终挂载，设置 → 侧栏也会列出该行及其开关，用户可自行打开；设为 `true` 时每个用户初始即看到该行 |
 | `ui.templateLibrary` | `false` | 是否让模板库的侧栏快捷入口默认可见。入口、页面与设置开关始终挂载，用户可自行打开该行 |
 | `ui.demandHall` | `false` | 是否让需求大厅的侧栏快捷入口默认可见。入口、页面与设置开关始终挂载，用户可自行打开该行 |
-| `application.origins` | `["https://birdcoder.com"]` | 本部署对外提供 Web 应用的源；浏览器登录回调必须命中其中之一。回环地址仍供 Desktop 与本地使用 |
-| `sdkwork.iamBaseUrl` | `https://api.birdcoder.com` | SDKWork IAM PC 登录客户端的 app-api 源。生成的路径（`/app/v3/api/auth/...`）与 `X-Platform: pc` 请求头保持不变，只替换域名。非默认值会在所有环境层级替换 `ui-sdkwork-env` profile 的源；默认值则让环境 profile 继续生效 |
-| `sdkwork.iamAuthorizeBaseUrl` | `https://platform.birdcoder.com` | 桌面浏览器登录使用的托管 IAM 授权源。应用打开 `<origin>/iam/v3/oauth/authorize`；登录页保持 `/auth/...` 路径，并通过 `sdkwork.iamRedirectUri` 深链返回 |
+| `application.origins` | `["https://aidaxuesheng.com"]` | 本部署对外提供 Web 应用的源；浏览器登录回调必须命中其中之一。回环地址仍供 Desktop 与本地使用 |
+| `sdkwork.iamBaseUrl` | `https://api.aidaxuesheng.com` | SDKWork IAM PC 登录客户端的 app-api 源。生成的路径（`/app/v3/api/auth/...`）与 `X-Platform: pc` 请求头保持不变，只替换域名。非默认值会在所有环境层级替换 `ui-sdkwork-env` profile 的源；默认值则让环境 profile 继续生效 |
+| `sdkwork.iamAuthorizeBaseUrl` | `https://platform.aidaxuesheng.com` | 桌面浏览器登录使用的托管 IAM 授权源。应用打开 `<origin>/iam/v3/oauth/authorize`；登录页保持 `/auth/...` 路径，并通过 `sdkwork.iamRedirectUri` 深链返回 |
 | `sdkwork.iamClientId` | `daxuedazi` | 托管授权作为 `client_id` 收到的 OAuth 客户端 id。与 `ui-sdkwork-env` 的 app id（仍是 API 租户键）相互独立。未声明时取 `sdkwork.iamRedirectUri` 的 scheme（即当前安装品牌），构建不会冒用其他品牌的客户端；仅当控制台注册了别的 id 时才显式声明。必须与 IAM 控制台注册的公共客户端一致；允许小写字母、数字、`.`、`_`、`-` |
 | `sdkwork.iamRedirectUri` | `daxuedazi://auth/callback` | 托管登录返回时使用的已注册深链回调。必须是无凭据、查询与片段的自定义 scheme 绝对 URI，且 scheme 必须是桌面品牌的 `desktop.protocol`；该 scheme 同时是默认 OAuth 客户端 id |
-| `deepseek.platformOrigin` | `https://platform.birdcoder.com` | 登录、账号、用量与充值页面域名 |
-| `deepseek.inferenceOrigin` | `https://api.birdcoder.com` | 账号路由的模型与文件域名；同时派生搜索基址 |
+| `deepseek.platformOrigin` | `https://platform.aidaxuesheng.com` | 登录、账号、用量与充值页面域名 |
+| `deepseek.inferenceOrigin` | `https://api.aidaxuesheng.com` | 账号路由的模型与文件域名；同时派生搜索基址 |
 | `deepseek.allowLoopbackHttp` | `false` | 允许回环 HTTP（仅开发） |
 | `deepseek.rewriteBrowserOrigin` | `false` | 将 Platform 浏览器页面重写到 `platformOrigin`（反向代理） |
-| `deepseek.messagesBaseUrl` | `https://api.birdcoder.com/anthropic` | 账号路由的 Messages 基址；派生为 `<inferenceOrigin>/anthropic` |
-| `deepseek.webSearchBaseUrl` | `https://api.birdcoder.com/anthropic/v1` | 搜索基址；派生为 `<inferenceOrigin>/anthropic/v1` |
-| `deepseek.webApiBaseUrl` | `https://api.birdcoder.com/v1/tools` | Search/Fetch API 基址；派生为 `<inferenceOrigin>/v1/tools` |
+| `deepseek.messagesBaseUrl` | `https://api.aidaxuesheng.com/anthropic` | 账号路由的 Messages 基址；派生为 `<inferenceOrigin>/anthropic` |
+| `deepseek.webSearchBaseUrl` | `https://api.aidaxuesheng.com/anthropic/v1` | 搜索基址；派生为 `<inferenceOrigin>/anthropic/v1` |
+| `deepseek.webApiBaseUrl` | `https://api.aidaxuesheng.com/v1/tools` | Search/Fetch API 基址；派生为 `<inferenceOrigin>/v1/tools` |
 
 `ui.sceneSwitcher` 与 `ui.skillTags` 由浏览器从页面投影读取，因此决定客户端“挂不挂载”：false 表示座位根本不会注册（对应偏好行也一并消失），而不是用 CSS 藏起来。部署把某一项重新打开后，用户对该表面的持久偏好也随之恢复。
 
@@ -102,14 +102,14 @@ DeepSeek API Key vendor（`llm-deepseek`）刻意不在 OEM 配置范围内：�
 
 | 生命周期 | `platformOrigin` | `inferenceOrigin` | `iamAuthorizeBaseUrl` |
 |---|---|---|---|
-| `development` | `http://platform-dev.birdcoder.com` | `http://api-dev.birdcoder.com` | `http://platform-dev.birdcoder.com` |
-| `testing` | `https://platform-test.birdcoder.com` | `https://api-test.birdcoder.com` | `https://platform-test.birdcoder.com` |
-| `staging` | `https://platform-staging.birdcoder.com` | `https://api-staging.birdcoder.com` | `https://platform-staging.birdcoder.com` |
-| `production` | `https://platform.birdcoder.com` | `https://api.birdcoder.com` | `https://platform.birdcoder.com` |
+| `development` | `http://platform-dev.aidaxuesheng.com` | `http://api-dev.aidaxuesheng.com` | `http://platform-dev.aidaxuesheng.com` |
+| `testing` | `https://platform-test.aidaxuesheng.com` | `https://api-test.aidaxuesheng.com` | `https://platform-test.aidaxuesheng.com` |
+| `staging` | `https://platform-staging.aidaxuesheng.com` | `https://api-staging.aidaxuesheng.com` | `https://platform-staging.aidaxuesheng.com` |
+| `production` | `https://platform.aidaxuesheng.com` | `https://api.aidaxuesheng.com` | `https://platform.aidaxuesheng.com` |
 
 生命周期优先取 `SDKWORK_BIRDCODER_PROFILE_ID` / `SDKWORK_BIRDCODER_ENVIRONMENT`（其次无前缀的 `SDKWORK_*`），再回退到 `NODE_ENV=development` 或 `DSH_DESKTOP_DEV_APP=1`，最后为 production。只有 development 允许明文 HTTP；test、staging、production 必须 HTTPS。Messages、Search 与 Search/Fetch 基址由推理域名派生，因此同样跟随环境。
 
-`sdkwork.iamBaseUrl` 在所有层级都刻意保持生产常量：IAM app-api 源来自活动 `ui-sdkwork-env` profile（开发为 `api-dev`、测试为 `api-test`、生产为 `api.birdcoder.com`），显式 `oem.json` 值仍然覆盖它。`oem.json` 中的显式域名始终优先于环境默认值，因此固定为生产域名的 profile 会让开发启动也访问生产，这是运维的显式选择。非生产启动会拒绝显式的 BirdCoder 生产端点（`platform`、`api` 或 IAM 域名），而不是静默跨层访问：把生产值放进 `environments.production`，并为当前环境提供自己的 section。
+`sdkwork.iamBaseUrl` 在所有层级都刻意保持生产常量：IAM app-api 源来自活动 `ui-sdkwork-env` profile（开发为 `api-dev`、测试为 `api-test`、生产为 `api.aidaxuesheng.com`），显式 `oem.json` 值仍然覆盖它。`oem.json` 中的显式域名始终优先于环境默认值，因此固定为生产域名的 profile 会让开发启动也访问生产，这是运维的显式选择。非生产启动会拒绝显式的 BirdCoder 生产端点（`platform`、`api` 或 IAM 域名），而不是静默跨层访问：把生产值放进 `environments.production`，并为当前环境提供自己的 section。
 
 DeepSeek API Key vendor（`llm-deepseek`）不在本表内：它仍使用 DeepSeek 自己的端点，见下文。
 
@@ -145,7 +145,7 @@ DeepSeek API Key vendor（`llm-deepseek`）不在本表内：它仍使用 DeepSe
 - 浏览器回调源仅限 `application.origins` 与回环路径。不得把 `loginOrigin` 放宽为任意源；托管部署的公开源必须写入配置，而不是从请求头推断。
 - 不得让 DeepSeek API Key vendor（`llm-deepseek`）或其展示端点走 OEM 配置；OEM 自有模型网关应作为独立 provider 路由。OEM 可配置面限定为账号路由与 DeepSeek Search/Fetch。
 - SDKWork IAM 客户端的所有 PC 路径都由生成 SDK 基于 `sdkwork.iamBaseUrl` 派生；不得在 `ui-sdkwork-iam` 中拼写 IAM API 路径或第二个 IAM 源。桌面流程保持 `/iam/v3/oauth/authorize` 与 `/oauth/desktop/launch` 原样；其 `client_id` 与 `redirect_uri` 来自 `sdkwork.iamClientId` 与 `sdkwork.iamRedirectUri`，深链接收端按该重定向精确匹配，而不是接受共享该 scheme 的任意 URL。
-- 端点字面量——出厂 BirdCoder 默认值（`https://platform.birdcoder.com`、`https://api.birdcoder.com`）与部署可显式恢复的官方值（`https://platform.deepseek.com`、`https://api.deepseek.com`）——只允许出现在具名默认常量（`PUBLIC_BASE_URL`、`DEEPSEEK_DEFAULT_BASE_URL`、`DEEPSEEK_WEB_API_BASE_URL`、本解析器的 `DEFAULT_*`/`OFFICIAL_*`）、测试，以及 `deepseek-account-platform/src/index.ts` 中记录在案的官方 API issuer 守卫里。修改出厂默认值属于产品变更，不是上游同步。
+- 端点字面量——出厂 aidaxuesheng.com 默认值（`https://platform.aidaxuesheng.com`、`https://api.aidaxuesheng.com`）与部署可显式恢复的官方值（`https://platform.deepseek.com`、`https://api.deepseek.com`）——只允许出现在具名默认常量（`PUBLIC_BASE_URL`、`DEEPSEEK_DEFAULT_BASE_URL`、`DEEPSEEK_WEB_API_BASE_URL`、本解析器的 `DEFAULT_*`/`OFFICIAL_*`）、测试，以及 `deepseek-account-platform/src/index.ts` 中记录在案的官方 API issuer 守卫里。修改出厂默认值属于产品变更，不是上游同步。
 - 新的品牌文案通过 `LocaleRuntime.setBrand`（客户端）或 `resolveDesktopLocale(locale, brand)`（桌面端）渲染；显示文案中新增字面量 "BirdCoder" 即回归。构建期标识（`productName`、应用标识、操作系统 URL scheme、`daxuedazi` 命令、安装器位图、Web manifest、文档站标识）不进入运行期配置；`sdkwork.iamRedirectUri` 只命名回调路径，不能替换打包外壳注册的 scheme。
 - 场景外观保持由配置控制：`ui.sceneSwitcher` 与 `ui.skillTags` 默认为 `false`，且只能通过 `ui-primitives` 的 `readOemSceneSwitcher` / `readOemSkillTags` 读取。合并把胶囊或标签条硬编码回出厂构建属于缺陷，不是中性的上游变更；`pnpm run verify-oem-identity` 会因此失败。
 - SDKWork 商店行同样保持由配置控制：`ui.appStore`、`ui.templateLibrary`、`ui.demandHall` 默认为 `false`，只能通过 `ui-primitives` 的 `readOemAppStore` / `readOemTemplateLibrary` / `readOemDemandHall` 读取，并且只喂给侧栏的出厂隐藏映射（`ui-sdkwork-sidebar` 的 `shippedHiddenEntryIds`）。三个插件及其设置开关始终保持挂载。合并删除插件、从映射中丢掉某个 id，或在偏好之外把行藏起来，属于缺陷；`pnpm run verify-oem-identity` 会因此失败。

@@ -25,7 +25,7 @@ function scopeOf(initial: Partial<UiIamSettings> = {}): SettingsScope<UiIamSetti
 
 /** A scriptable environment service carrying the shared sdkwork profile. */
 function envOf(profile: Partial<{ apiBaseUrl: string }> = {}): EnvService {
-  const current = { apiBaseUrl: 'https://api.birdcoder.com', ...profile }
+  const current = { apiBaseUrl: 'https://api.aidaxuesheng.com', ...profile }
   return {
     isConfigured: () => current.apiBaseUrl.trim() !== '',
     apiBaseUrl: () => current.apiBaseUrl,

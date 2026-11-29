@@ -45,15 +45,15 @@ export const OFFICIAL_INFERENCE_ORIGIN = 'https://api.deepseek.com'
 export type OemEnvironment = 'development' | 'testing' | 'staging' | 'production'
 
 /** Login and account origin shipped for production. */
-export const DEFAULT_PLATFORM_ORIGIN = 'https://platform.birdcoder.com'
+export const DEFAULT_PLATFORM_ORIGIN = 'https://platform.aidaxuesheng.com'
 /** Account-route inference origin shipped for production. */
-export const DEFAULT_INFERENCE_ORIGIN = 'https://api.birdcoder.com'
+export const DEFAULT_INFERENCE_ORIGIN = 'https://api.aidaxuesheng.com'
 /** Application origin shipped without an OEM profile: the fork's product domain. */
-export const DEFAULT_APPLICATION_ORIGINS: readonly string[] = Object.freeze(['https://birdcoder.com'])
+export const DEFAULT_APPLICATION_ORIGINS: readonly string[] = Object.freeze(['https://aidaxuesheng.com'])
 /** SDKWork IAM app-api origin shipped by this fork (PC login paths; env profile follows the tier). */
-export const DEFAULT_IAM_BASE_URL = 'https://api.birdcoder.com'
+export const DEFAULT_IAM_BASE_URL = 'https://api.aidaxuesheng.com'
 /** Hosted SDKWork IAM authorization origin shipped for production. */
-export const DEFAULT_IAM_AUTHORIZE_BASE_URL = 'https://platform.birdcoder.com'
+export const DEFAULT_IAM_AUTHORIZE_BASE_URL = 'https://platform.aidaxuesheng.com'
 /**
  * Deep-link callback the shipped brand's hosted SDKWork IAM login returns
  * through. Its scheme is the desktop application's registered URL scheme
@@ -79,19 +79,19 @@ const ENVIRONMENT_ORIGINS: Readonly<Record<OemEnvironment, {
   readonly iamAuthorize: string
 }>> = Object.freeze({
   development: Object.freeze({
-    platform: 'http://platform-dev.birdcoder.com',
-    inference: 'http://api-dev.birdcoder.com',
-    iamAuthorize: 'http://platform-dev.birdcoder.com',
+    platform: 'http://platform-dev.aidaxuesheng.com',
+    inference: 'http://api-dev.aidaxuesheng.com',
+    iamAuthorize: 'http://platform-dev.aidaxuesheng.com',
   }),
   testing: Object.freeze({
-    platform: 'https://platform-test.birdcoder.com',
-    inference: 'https://api-test.birdcoder.com',
-    iamAuthorize: 'https://platform-test.birdcoder.com',
+    platform: 'https://platform-test.aidaxuesheng.com',
+    inference: 'https://api-test.aidaxuesheng.com',
+    iamAuthorize: 'https://platform-test.aidaxuesheng.com',
   }),
   staging: Object.freeze({
-    platform: 'https://platform-staging.birdcoder.com',
-    inference: 'https://api-staging.birdcoder.com',
-    iamAuthorize: 'https://platform-staging.birdcoder.com',
+    platform: 'https://platform-staging.aidaxuesheng.com',
+    inference: 'https://api-staging.aidaxuesheng.com',
+    iamAuthorize: 'https://platform-staging.aidaxuesheng.com',
   }),
   production: Object.freeze({
     platform: DEFAULT_PLATFORM_ORIGIN,

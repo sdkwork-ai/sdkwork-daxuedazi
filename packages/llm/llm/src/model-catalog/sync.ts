@@ -73,7 +73,7 @@ export type ModelCatalogSyncResult =
 
 /** Options for {@link ModelCatalogSync}. */
 export interface ModelCatalogSyncOptions {
-  /** Catalog endpoint, e.g. `https://api.sdkwork.com/app/v3/api/ai/model_catalog`. */
+  /** Catalog endpoint, e.g. `https://api.aidaxuesheng.com/app/v3/api/ai/model_catalog`. */
   readonly endpoint: string
   /** Where accepted catalogs are published. */
   readonly store: ModelCatalogStore

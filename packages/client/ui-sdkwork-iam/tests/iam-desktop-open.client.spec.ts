@@ -30,8 +30,8 @@ describe('createIamDesktopLogin browser open', () => {
     const login = createIamDesktopLogin({
       clientId: 'birdcoder',
       redirectUri: 'birdcoder://auth/callback',
-      authorizeBaseUrl: 'https://platform.birdcoder.com',
-      baseUrl: 'https://api.birdcoder.com',
+      authorizeBaseUrl: 'https://platform.aidaxuesheng.com',
+      baseUrl: 'https://api.aidaxuesheng.com',
       tokenManager: {} as never,
       bridge: shape,
       onSession: vi.fn(),
@@ -41,7 +41,7 @@ describe('createIamDesktopLogin browser open', () => {
 
     expect(opened).toHaveLength(1)
     const url = new URL(opened[0])
-    expect(url.origin).toBe('https://platform.birdcoder.com')
+    expect(url.origin).toBe('https://platform.aidaxuesheng.com')
     expect(url.pathname).toBe('/iam/oauth/authorize')
     expect(url.searchParams.get('response_type')).toBe('code')
     expect(url.searchParams.get('client_id')).toBe('birdcoder')
@@ -60,8 +60,8 @@ describe('createIamDesktopLogin browser open', () => {
     const login = createIamDesktopLogin({
       clientId: 'birdcoder',
       redirectUri: 'birdcoder://auth/callback',
-      authorizeBaseUrl: 'http://platform-dev.birdcoder.com',
-      baseUrl: 'http://api-dev.birdcoder.com',
+      authorizeBaseUrl: 'http://platform-dev.aidaxuesheng.com',
+      baseUrl: 'http://api-dev.aidaxuesheng.com',
       tokenManager: {} as never,
       bridge: shape,
       onSession: vi.fn(),
@@ -72,7 +72,7 @@ describe('createIamDesktopLogin browser open', () => {
     expect(opened).toHaveLength(1)
     const url = new URL(opened[0])
     expect(url.protocol).toBe('http:')
-    expect(url.host).toBe('platform-dev.birdcoder.com')
+    expect(url.host).toBe('platform-dev.aidaxuesheng.com')
     expect(url.pathname).toBe('/iam/oauth/authorize')
 
     await login.cancel()

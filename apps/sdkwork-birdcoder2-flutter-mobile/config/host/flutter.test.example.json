@@ -7,8 +7,8 @@
     "oauthCallbackAuthority": "auth",
     "oauthCallbackPath": "/oauth/callback",
     "universalLinkHosts": [
-      "harness-dev.sdkwork.com",
-      "api-dev.sdkwork.com"
+      "harness-dev.aidaxuesheng.com",
+      "api-dev.aidaxuesheng.com"
     ],
     "androidAutoVerify": true
   },

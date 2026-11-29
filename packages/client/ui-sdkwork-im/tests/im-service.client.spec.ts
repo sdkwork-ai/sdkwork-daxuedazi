@@ -121,7 +121,7 @@ describe('ImService', () => {
   })
 
   it('hands the environment IM gateway to the bundle', async () => {
-    const { service } = serviceWith({ session: SESSION, imApiBaseUrl: 'https://im-dev.birdcoder.com' })
+    const { service } = serviceWith({ session: SESSION, imApiBaseUrl: 'https://im-dev.aidaxuesheng.com' })
     const mountSurface = vi.fn(() => ({ update: vi.fn(), unmount: vi.fn() }))
     vi.stubGlobal('SdkworkImEmbed', { version: 1, mountSurface })
     const handle = service.mountSurface(document.createElement('div'), { kind: 'conversation-list' })
@@ -129,7 +129,7 @@ describe('ImService', () => {
     await Promise.resolve()
     const [, options] = mountSurface.mock.calls[0] as unknown as [HTMLElement, { apiBaseUrl: string }]
     // The bundle derives its own realtime origin from the gateway it is given.
-    expect(options.apiBaseUrl).toBe('https://im-dev.birdcoder.com')
+    expect(options.apiBaseUrl).toBe('https://im-dev.aidaxuesheng.com')
     handle.dispose()
   })
 
@@ -210,7 +210,7 @@ describe('ImService', () => {
     const { service } = serviceWith({
       session: SESSION,
       apiBaseUrl: 'https://api.example.test',
-      imApiBaseUrl: 'http://api-dev.birdcoder.com',
+      imApiBaseUrl: 'http://api-dev.aidaxuesheng.com',
     })
     const mountSurface = vi.fn(() => ({ update: vi.fn(), unmount: vi.fn() }))
     vi.stubGlobal('SdkworkImEmbed', { version: 1, mountSurface })
@@ -218,7 +218,7 @@ describe('ImService', () => {
     await Promise.resolve()
     await Promise.resolve()
     const [, options] = mountSurface.mock.calls[0] as unknown as [HTMLElement, { apiBaseUrl: string }]
-    expect(options.apiBaseUrl).toBe('http://api-dev.birdcoder.com')
+    expect(options.apiBaseUrl).toBe('http://api-dev.aidaxuesheng.com')
     handle.dispose()
   })
 

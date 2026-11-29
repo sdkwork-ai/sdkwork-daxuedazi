@@ -249,12 +249,12 @@ impl InstallationProductProfile {
             name: "Birdcoder".to_owned(),
             vendor: "SDKWORK".to_owned(),
             app_key: "birdcoder".to_owned(),
-            icon_url: "https://cdn.sdkwork.com/apps/sdkwork-birdcoder/assets/icon-1024.png"
+            icon_url: "https://cdn.aidaxuesheng.com/apps/sdkwork-birdcoder/assets/icon-1024.png"
                 .to_owned(),
-            website_url: "https://www.birdcoder.com".to_owned(),
-            support_url: "https://www.birdcoder.com/docs/support".to_owned(),
-            privacy_policy_url: "https://www.birdcoder.com/docs/privacy".to_owned(),
-            terms_of_service_url: "https://www.birdcoder.com/docs/terms".to_owned(),
+            website_url: "https://www.aidaxuesheng.com".to_owned(),
+            support_url: "https://www.aidaxuesheng.com/docs/support".to_owned(),
+            privacy_policy_url: "https://www.aidaxuesheng.com/docs/privacy".to_owned(),
+            terms_of_service_url: "https://www.aidaxuesheng.com/docs/terms".to_owned(),
         }
     }
 

@@ -67,8 +67,8 @@ describe('welcome footer href admission', () => {
       expect(isWelcomeFooterHref(url, SHIPPED_WELCOME_LINKS)).toBe(true)
     }
     for (const url of [
-      '', 'javascript:alert(1)', 'https://sdkwork.com/privacy/', 'https://example.test/privacy',
-      'https://docs.sdkwork.com/guide/other', 'file:///etc/passwd', `${SHIPPED_WELCOME_LINKS.privacy}?x=1`,
+      '', 'javascript:alert(1)', 'https://aidaxuesheng.com/privacy/', 'https://example.test/privacy',
+      'https://docs.aidaxuesheng.com/guide/other', 'file:///etc/passwd', `${SHIPPED_WELCOME_LINKS.privacy}?x=1`,
     ]) {
       expect(isWelcomeFooterHref(url, SHIPPED_WELCOME_LINKS)).toBe(false)
     }

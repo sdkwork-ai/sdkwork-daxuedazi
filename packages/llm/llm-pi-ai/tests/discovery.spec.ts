@@ -629,10 +629,10 @@ describe('harness relay model discovery', () => {
       })
     })
 
-    const models = await discoverModels({ provider: 'birdcoder', baseURL: 'https://api.birdcoder.com/anthropic' })
+    const models = await discoverModels({ provider: 'birdcoder', baseURL: 'https://api.aidaxuesheng.com/anthropic' })
 
     expect(models).toEqual([{ id: 'from-the-endpoint', name: 'from-the-endpoint' }])
-    expect(urls).toEqual(['https://api.birdcoder.com/v1/models'])
+    expect(urls).toEqual(['https://api.aidaxuesheng.com/v1/models'])
   })
 
   it('lists a relay on its OpenAI-compatible face whichever protocol face the draft selects', async () => {
@@ -652,14 +652,14 @@ describe('harness relay model discovery', () => {
     await discoverModels({
       provider: 'birdcoder',
       api: 'anthropic-messages',
-      baseURL: 'https://api.birdcoder.com/anthropic',
+      baseURL: 'https://api.aidaxuesheng.com/anthropic',
       apiKey: 'probe-key',
     })
-    await discoverModels({ provider: 'birdcoder', api: 'openai-responses', baseURL: 'https://api.birdcoder.com/v1/' })
+    await discoverModels({ provider: 'birdcoder', api: 'openai-responses', baseURL: 'https://api.aidaxuesheng.com/v1/' })
 
     expect(urls).toEqual([
-      'https://api.birdcoder.com/v1/models',
-      'https://api.birdcoder.com/v1/models',
+      'https://api.aidaxuesheng.com/v1/models',
+      'https://api.aidaxuesheng.com/v1/models',
     ])
     // The listing is read as OpenAI Chat Completions, so the credential travels
     // as a bearer token rather than the Anthropic face's `x-api-key`.

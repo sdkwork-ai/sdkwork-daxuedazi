@@ -5,7 +5,7 @@
 // that the tab always draws an actionable face.
 //
 // Keyless: no model calls and no SDKWork sign-in. The catalog fetches its cloud
-// data from api.birdcoder.com; this harness has no network, so its CORS
+// data from api.aidaxuesheng.com; this harness has no network, so its CORS
 // failures are ignored while real page errors stay fatal.
 import type { Browser, Page } from 'playwright'
 import { chromium } from 'playwright'

@@ -2,5 +2,5 @@
 <!-- Safe snippet: universal-link capability reference only. No secrets, no signing material. -->
 <key>com.apple.developer.associated-domains</key>
 <array>
-  <string>applinks:harness-dev.sdkwork.com</string>
+  <string>applinks:harness-dev.aidaxuesheng.com</string>
 </array>

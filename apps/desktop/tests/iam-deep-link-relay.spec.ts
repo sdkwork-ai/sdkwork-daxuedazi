@@ -65,7 +65,7 @@ describe('createIamDeepLinkRelay', () => {
     const receivedB = vi.fn()
     const a = await relayAt(directory, receivedA)
     const b = await relayAt(directory, receivedB)
-    a.registerLogin('https://platform.birdcoder.com/iam/oauth/authorize?client_id=birdcoder&state=state-a')
+    a.registerLogin('https://platform.aidaxuesheng.com/iam/oauth/authorize?client_id=birdcoder&state=state-a')
     await vi.waitFor(async () => {
       expect((await readdir(join(directory, 'states'))).length).toBe(1)
     })
@@ -80,7 +80,7 @@ describe('createIamDeepLinkRelay', () => {
   it('ignores a non-authorize URL when registering a login state', async () => {
     const directory = await temporary()
     const relay = await relayAt(directory)
-    relay.registerLogin('https://platform.birdcoder.com/other?state=state-a')
+    relay.registerLogin('https://platform.aidaxuesheng.com/other?state=state-a')
     await new Promise((resolve) => { setTimeout(resolve, 50) })
     await expect(readdir(join(directory, 'states'))).rejects.toThrow()
     await relay.dispose()

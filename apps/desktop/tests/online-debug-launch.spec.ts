@@ -31,7 +31,7 @@ describe('onlineLaunchEnvironment', () => {
     expect(environment.SDKWORK_BIRDCODER_DEPLOYMENT_PROFILE).toBe('cloud')
     expect(environment.SDKWORK_BIRDCODER_PROFILE_ID).toBe(PRODUCTION_PROFILE_ID)
     expect(environment.SDKWORK_BIRDCODER_PLATFORM_API_GATEWAY_HTTP_URL).toBe(PRODUCTION_GATEWAY_URL)
-    expect(PRODUCTION_GATEWAY_URL).toBe('https://api.sdkwork.com')
+    expect(PRODUCTION_GATEWAY_URL).toBe('https://api.aidaxuesheng.com')
     expect(environment.SDKWORK_BIRDCODER_APP_API_BASE_URL).toBe(PRODUCTION_GATEWAY_URL)
     expect(environment.SDKWORK_IM_API_BASE_URL).toBe(PRODUCTION_GATEWAY_URL)
     expect(forced).toEqual([
@@ -56,7 +56,7 @@ describe('onlineLaunchEnvironment', () => {
     const inherited: NodeJS.ProcessEnv = {
       SDKWORK_ENVIRONMENT: 'staging',
       SDKWORK_PROFILE_ID: 'cloud.staging',
-      SDKWORK_BIRDCODER_PLATFORM_API_GATEWAY_HTTP_URL: 'https://api-staging.birdcoder.com',
+      SDKWORK_BIRDCODER_PLATFORM_API_GATEWAY_HTTP_URL: 'https://api-staging.aidaxuesheng.com',
       SDKWORK_IM_API_BASE_URL: 'https://im.example.com',
       SDKWORK_ACCESS_TOKEN: 'operator-token',
     }
@@ -75,13 +75,13 @@ describe('onlineLaunchEnvironment', () => {
       SDKWORK_ACCESS_TOKEN: 'token',
       SDKWORK_API_KEY: 'provider-key',
       SDKWORK_IM_EMBED_URL: 'https://embed.example.com/im-pc-embed.js',
-      VITE_SDKWORK_BIRDCODER_PLATFORM_API_GATEWAY_HTTP_URL: 'https://api-staging.birdcoder.com',
+      VITE_SDKWORK_BIRDCODER_PLATFORM_API_GATEWAY_HTTP_URL: 'https://api-staging.aidaxuesheng.com',
     }
     const { environment, forced } = onlineLaunchEnvironment(inherited, OPTIONS)
     expect(environment.SDKWORK_ACCESS_TOKEN).toBe('token')
     expect(environment.SDKWORK_API_KEY).toBe('provider-key')
     expect(environment.SDKWORK_IM_EMBED_URL).toBe('https://embed.example.com/im-pc-embed.js')
-    expect(environment.VITE_SDKWORK_BIRDCODER_PLATFORM_API_GATEWAY_HTTP_URL).toBe('https://api-staging.birdcoder.com')
+    expect(environment.VITE_SDKWORK_BIRDCODER_PLATFORM_API_GATEWAY_HTTP_URL).toBe('https://api-staging.aidaxuesheng.com')
     expect(forced).toEqual([
       'SDKWORK_ENVIRONMENT',
       'SDKWORK_DEPLOYMENT_PROFILE',

@@ -165,7 +165,7 @@ function manifest(overrides: Record<string, unknown> = {}): string {
     },
     backend: { appId: 'sdkwork-store', tenantId: '100001' },
     runtime: { family: 'web', framework: 'react', defaultDeploymentProfile: 'standalone' },
-    media: { icons: { primary: { url: 'https://cdn.sdkwork.com/store.png' } } },
+    media: { icons: { primary: { url: 'https://cdn.aidaxuesheng.com/store.png' } } },
     publish: {
       platforms: ['WEB'],
       config: { workspaceRoot: 'apps/sdkwork-birdcoder2-pc' },

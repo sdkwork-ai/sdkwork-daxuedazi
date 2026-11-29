@@ -174,7 +174,7 @@ describe('SignInOverlay', () => {
   it('offers the manual sign-in link while the browser hand-off waits', async () => {
     const writeText = vi.fn(async (_text: string) => {})
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } })
-    const authorizeUrl = 'https://platform.birdcoder.com/iam/oauth/authorize?client_id=birdcoder&state=s'
+    const authorizeUrl = 'https://platform.aidaxuesheng.com/iam/oauth/authorize?client_id=birdcoder&state=s'
     try {
       overlay({ open: true, step: 'browser', browserLink: authorizeUrl })
       const dialog = screen.getByRole('dialog')

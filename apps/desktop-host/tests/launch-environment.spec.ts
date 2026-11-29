@@ -38,7 +38,7 @@ it('fills the production identity and gateway for a profile outside any checkout
   expect(env).toMatchObject({
     SDKWORK_ENVIRONMENT: 'production',
     SDKWORK_PROFILE_ID: 'standalone.production',
-    SDKWORK_BIRDCODER_PLATFORM_API_GATEWAY_HTTP_URL: 'https://api.birdcoder.com',
+    SDKWORK_BIRDCODER_PLATFORM_API_GATEWAY_HTTP_URL: 'https://api.aidaxuesheng.com',
   })
   // Production credentials come from a private secret source, never from a fixture.
   expect(env.SDKWORK_ACCESS_TOKEN).toBeUndefined()
@@ -160,7 +160,7 @@ it('applies the online-debug production declaration inside a checkout without dr
   const env: Record<string, string | undefined> = {
     SDKWORK_ENVIRONMENT: 'production',
     SDKWORK_PROFILE_ID: 'standalone.production',
-    SDKWORK_BIRDCODER_PLATFORM_API_GATEWAY_HTTP_URL: 'https://api.birdcoder.com',
+    SDKWORK_BIRDCODER_PLATFORM_API_GATEWAY_HTTP_URL: 'https://api.aidaxuesheng.com',
     [DESKTOP_SDKWORK_PROFILE_VARIABLE]: 'production',
   }
 
@@ -175,7 +175,7 @@ it('applies the online-debug production declaration inside a checkout without dr
   expect(env).toMatchObject({
     SDKWORK_ENVIRONMENT: 'production',
     SDKWORK_PROFILE_ID: 'standalone.production',
-    SDKWORK_BIRDCODER_PLATFORM_API_GATEWAY_HTTP_URL: 'https://api.birdcoder.com',
+    SDKWORK_BIRDCODER_PLATFORM_API_GATEWAY_HTTP_URL: 'https://api.aidaxuesheng.com',
     SDKWORK_ACCESS_TOKEN: publicToken,
   })
 }, 30_000)

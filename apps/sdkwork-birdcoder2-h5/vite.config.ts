@@ -75,7 +75,7 @@ function configureSdkworkProxyProblemResponse(proxy: {
     }
     const traceId = `dev-${Date.now().toString(36)}`;
     const body = JSON.stringify({
-      type: `https://docs.sdkwork.com/problems/${SDKWORK_BAD_GATEWAY_CODE}`,
+      type: `https://docs.aidaxuesheng.com/problems/${SDKWORK_BAD_GATEWAY_CODE}`,
       title: 'Bad gateway',
       status: SDKWORK_BAD_GATEWAY_STATUS,
       code: SDKWORK_BAD_GATEWAY_CODE,

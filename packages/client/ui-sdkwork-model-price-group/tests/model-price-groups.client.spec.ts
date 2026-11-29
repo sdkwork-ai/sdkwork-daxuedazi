@@ -19,7 +19,7 @@ function api(overrides: Partial<PriceGroupApi> = {}): PriceGroupApi {
   }
 }
 
-const env = { apiBaseUrl: () => 'https://api.birdcoder.com', accessToken: () => '' }
+const env = { apiBaseUrl: () => 'https://api.aidaxuesheng.com', accessToken: () => '' }
 const iam = { controller: { getState: () => ({ session: { authToken: 'a', accessToken: 'b' } }) } }
 
 it('derives the vendor segment and the explicit model rule', () => {

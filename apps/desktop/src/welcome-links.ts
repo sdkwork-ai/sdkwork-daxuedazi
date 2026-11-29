@@ -29,9 +29,9 @@ export interface WelcomeLinkDestinations {
  * the `links` section, so an older packaged build still opens real pages.
  */
 export const SHIPPED_WELCOME_LINKS: WelcomeLinkDestinations = Object.freeze({
-  privacy: 'https://sdkwork.com/privacy',
-  terms: 'https://sdkwork.com/terms',
-  docs: 'https://docs.sdkwork.com',
+  privacy: 'https://aidaxuesheng.com/privacy',
+  terms: 'https://aidaxuesheng.com/terms',
+  docs: 'https://docs.aidaxuesheng.com',
 })
 
 /** Network-proxy guide the Chinese landing links to. */

@@ -80,7 +80,7 @@ describe('toAccountProfile', () => {
 })
 
 function envOf(profile: Partial<{ apiBaseUrl: string; appId: string; appKey: string; accessToken: string }> = {}): EnvService {
-  const current = { apiBaseUrl: 'https://api.birdcoder.com', appId: 'sdkwork-birdcoder', appKey: 'sdkwork-birdcoder', accessToken: '', ...profile }
+  const current = { apiBaseUrl: 'https://api.aidaxuesheng.com', appId: 'sdkwork-birdcoder', appKey: 'sdkwork-birdcoder', accessToken: '', ...profile }
   return {
     isConfigured: () => current.apiBaseUrl.trim() !== '',
     apiBaseUrl: () => current.apiBaseUrl,

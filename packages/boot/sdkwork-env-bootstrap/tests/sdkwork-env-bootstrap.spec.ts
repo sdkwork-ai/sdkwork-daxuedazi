@@ -26,7 +26,7 @@ vi.mock('@sdkwork/iam-application-bootstrap', () => ({
     const password = options.env?.SDKWORK_IAM_BOOTSTRAP_OPERATOR_PASSWORD?.trim()
     return username !== undefined && password !== undefined ? { username, password } : {}
   },
-  resolveBootstrapEnvironmentFromEnv: () => ({ primaryDomain: 'api.birdcoder.com' }),
+  resolveBootstrapEnvironmentFromEnv: () => ({ primaryDomain: 'api.aidaxuesheng.com' }),
 }))
 
 import {
@@ -66,7 +66,7 @@ const MANIFEST = JSON.stringify({
 
 /**
  * A gateway host that is never local. The tier domains cannot serve this role:
- * a developer publishes the local platform gateway under `api-dev.birdcoder.com`
+ * a developer publishes the local platform gateway under `api-dev.aidaxuesheng.com`
  * by mapping it to `127.0.0.1` in the system hosts file, which is exactly what
  * `isLoopbackGatewayHostname` recognizes, so a tier domain asserts the machine's
  * own configuration rather than the module's behavior.
@@ -300,7 +300,7 @@ describe('applySdkworkLaunchEnv', () => {
     writeFileSync(join(dir, '.env.standalone.development'), [
       'SDKWORK_ENVIRONMENT=development',
       'SDKWORK_PROFILE_ID=standalone.development',
-      'SDKWORK_BIRDCODER_PLATFORM_API_GATEWAY_HTTP_URL=http://api-dev.birdcoder.com',
+      'SDKWORK_BIRDCODER_PLATFORM_API_GATEWAY_HTTP_URL=http://api-dev.aidaxuesheng.com',
       'SDKWORK_ACCESS_TOKEN=',
       'DEEPSEEK_API_KEY=',
       '',
@@ -325,13 +325,13 @@ describe('applySdkworkLaunchEnv', () => {
   it('prefers the repo-root .env lifecycle over the development launch default', () => {
     writeFileSync(join(dir, '.env'), [
       'SDKWORK_PROFILE_ID=standalone.test',
-      'SDKWORK_BIRDCODER_PLATFORM_API_GATEWAY_HTTP_URL=https://api-test.birdcoder.com',
+      'SDKWORK_BIRDCODER_PLATFORM_API_GATEWAY_HTTP_URL=https://api-test.aidaxuesheng.com',
       '',
     ].join('\n'))
     writeFileSync(trackedSdkworkEnvPath(dir, 'test'), [
       'SDKWORK_ENVIRONMENT=test',
       'SDKWORK_PROFILE_ID=standalone.test',
-      'SDKWORK_BIRDCODER_PLATFORM_API_GATEWAY_HTTP_URL=https://api-test.birdcoder.com',
+      'SDKWORK_BIRDCODER_PLATFORM_API_GATEWAY_HTTP_URL=https://api-test.aidaxuesheng.com',
       '',
     ].join('\n'))
     const nested = join(dir, 'apps', 'desktop')
@@ -514,7 +514,7 @@ describe('applySdkworkLaunchEnv', () => {
     writeFileSync(trackedSdkworkEnvPath(dir, 'staging'), [
       'SDKWORK_ENVIRONMENT=staging',
       'SDKWORK_PROFILE_ID=standalone.staging',
-      'SDKWORK_BIRDCODER_PLATFORM_API_GATEWAY_HTTP_URL=https://api-staging.birdcoder.com',
+      'SDKWORK_BIRDCODER_PLATFORM_API_GATEWAY_HTTP_URL=https://api-staging.aidaxuesheng.com',
       '',
     ].join('\n'))
     writeTokenBundle('staging', 'staging-jwt')
@@ -540,15 +540,15 @@ describe('gateway loopback resolution', () => {
   it('publishes the local platform gateway under a tier domain through the hosts file', () => {
     const hosts = [
       '# Tier domains are the local platform gateway on a developer machine.',
-      '127.0.0.1\tapi-dev.birdcoder.com   api.birdcoder.com',
+      '127.0.0.1\tapi-dev.aidaxuesheng.com   api.aidaxuesheng.com',
       '127.0.0.1   localhost',
       '::1         ipv6-localhost',
       '10.0.0.7    remote.example.com   # a real remote host changes nothing',
       '',
     ].join('\n')
-    expect(isLoopbackGatewayHostname('api-dev.birdcoder.com', hosts)).toBe(true)
-    expect(isLoopbackGatewayHostname('API-DEV.BIRDCODER.COM', hosts)).toBe(true)
-    expect(isLoopbackGatewayHostname('api.birdcoder.com', hosts)).toBe(true)
+    expect(isLoopbackGatewayHostname('api-dev.aidaxuesheng.com', hosts)).toBe(true)
+    expect(isLoopbackGatewayHostname('API-DEV.AIDAXUESHENG.COM', hosts)).toBe(true)
+    expect(isLoopbackGatewayHostname('api.aidaxuesheng.com', hosts)).toBe(true)
     expect(isLoopbackGatewayHostname('localhost', hosts)).toBe(true)
     expect(isLoopbackGatewayHostname('remote.example.com', hosts)).toBe(false)
     expect(isLoopbackGatewayHostname('unmapped.example.com', hosts)).toBe(false)
@@ -556,7 +556,7 @@ describe('gateway loopback resolution', () => {
 
   it('reads the loopback names a hosts file declares and ignores every other mapping', () => {
     const names = parseHostsLoopbackNames([
-      '127.0.0.1 api-dev.birdcoder.com api.birdcoder.com',
+      '127.0.0.1 api-dev.aidaxuesheng.com api.aidaxuesheng.com',
       '10.0.0.7 remote.example.com',
       '::1 ipv6-localhost',
       'not-an-address  ignored.example.com',
@@ -564,8 +564,8 @@ describe('gateway loopback resolution', () => {
       '',
     ].join('\n'))
     expect([...names].sort()).toEqual([
-      'api-dev.birdcoder.com',
-      'api.birdcoder.com',
+      'api-dev.aidaxuesheng.com',
+      'api.aidaxuesheng.com',
       'ipv6-localhost',
     ])
   })
@@ -768,7 +768,7 @@ describe('ensureSdkworkBootstrapToken', () => {
     })
     const env: Record<string, string | undefined> = {
       SDKWORK_PROFILE_ID: 'standalone.production',
-      SDKWORK_BIRDCODER_PLATFORM_API_GATEWAY_HTTP_URL: 'https://api.birdcoder.com',
+      SDKWORK_BIRDCODER_PLATFORM_API_GATEWAY_HTTP_URL: 'https://api.aidaxuesheng.com',
       SDKWORK_ACCESS_TOKEN: issued,
     }
     expect(await ensureSdkworkBootstrapToken({ cwd: dir, env, warn })).toEqual({
@@ -969,7 +969,7 @@ describe('ensureSdkworkBootstrapToken', () => {
     bootstrapMock.calls.length = 0
     const env: Record<string, string | undefined> = {
       SDKWORK_PROFILE_ID: 'standalone.production',
-      SDKWORK_BIRDCODER_PLATFORM_API_GATEWAY_HTTP_URL: 'https://api.birdcoder.com',
+      SDKWORK_BIRDCODER_PLATFORM_API_GATEWAY_HTTP_URL: 'https://api.aidaxuesheng.com',
       SDKWORK_IAM_BOOTSTRAP_OPERATOR_USERNAME: 'platform-owner',
       SDKWORK_IAM_BOOTSTRAP_OPERATOR_PASSWORD: 'operator-password',
     }
@@ -1052,7 +1052,7 @@ describe('injected environment provenance', () => {
   it('drops only the values that still match the marker and consumes it', () => {
     const env: Record<string, string | undefined> = {
       SDKWORK_ENVIRONMENT: 'production',
-      SDKWORK_BIRDCODER_PLATFORM_API_GATEWAY_HTTP_URL: 'https://api.birdcoder.com',
+      SDKWORK_BIRDCODER_PLATFORM_API_GATEWAY_HTTP_URL: 'https://api.aidaxuesheng.com',
       SDKWORK_ACCESS_TOKEN: 'production-token',
     }
     markInjectedSdkworkEnv(env)

@@ -64,23 +64,23 @@ describe('ui-sdkwork-env client plugin', () => {
   it('exposes the configured environment profile', async () => {
     const { ctx } = await bench({
       environment: 'testing',
-      testing: { apiBaseUrl: 'https://api-test.birdcoder.com', imApiBaseUrl: 'https://api-test.birdcoder.com', appId: 'app-test', appKey: 'key-test', accessToken: 'tok-test', imEmbedUrl: '', cloudRouterUrl: 'https://router-test.sdkwork.com', officialAccountServerIps: '' },
+      testing: { apiBaseUrl: 'https://api-test.aidaxuesheng.com', imApiBaseUrl: 'https://api-test.aidaxuesheng.com', appId: 'app-test', appKey: 'key-test', accessToken: 'tok-test', imEmbedUrl: '', cloudRouterUrl: 'https://router-test.aidaxuesheng.com', officialAccountServerIps: '' },
     })
     const env = ctx.get('env') as EnvService
     expect(env.currentEnvironment()).toBe('testing')
-    expect(env.apiBaseUrl()).toBe('https://api-test.birdcoder.com')
+    expect(env.apiBaseUrl()).toBe('https://api-test.aidaxuesheng.com')
     expect(env.accessToken()).toBe('tok-test')
   })
 
   it('resolves the environment the Host published for this page', async () => {
     Reflect.set(globalThis, SDKWORK_ENV_BOOT_GLOBAL, {
       environment: 'production',
-      production: { apiBaseUrl: 'https://api.birdcoder.com', accessToken: 'boot-token' },
+      production: { apiBaseUrl: 'https://api.aidaxuesheng.com', accessToken: 'boot-token' },
     })
     const { ctx } = await bench()
     const env = ctx.get('env') as EnvService
     expect(env.currentEnvironment()).toBe('production')
-    expect(env.apiBaseUrl()).toBe('https://api.birdcoder.com')
+    expect(env.apiBaseUrl()).toBe('https://api.aidaxuesheng.com')
     expect(env.accessToken()).toBe('boot-token')
   })
 

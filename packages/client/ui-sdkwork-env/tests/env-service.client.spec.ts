@@ -78,59 +78,59 @@ describe('EnvService', () => {
     const state = scopeOf({
       environment: 'production',
       production: {
-        apiBaseUrl: 'https://api.birdcoder.com',
-        imApiBaseUrl: 'https://api.birdcoder.com',
+        apiBaseUrl: 'https://api.aidaxuesheng.com',
+        imApiBaseUrl: 'https://api.aidaxuesheng.com',
       },
     })
     const service = new EnvService(state.scope)
-    expect(service.apiBaseUrl()).toBe('https://api.birdcoder.com')
-    expect(service.imApiBaseUrl()).toBe('https://api.birdcoder.com')
+    expect(service.apiBaseUrl()).toBe('https://api.aidaxuesheng.com')
+    expect(service.imApiBaseUrl()).toBe('https://api.aidaxuesheng.com')
   })
 
   it('falls back to the shared gateway when the profile has no IM gateway', () => {
     const state = scopeOf({
       environment: 'testing',
-      testing: { apiBaseUrl: 'https://api-test.birdcoder.com', imApiBaseUrl: '' },
+      testing: { apiBaseUrl: 'https://api-test.aidaxuesheng.com', imApiBaseUrl: '' },
     })
-    expect(new EnvService(state.scope).imApiBaseUrl()).toBe('https://api-test.birdcoder.com')
+    expect(new EnvService(state.scope).imApiBaseUrl()).toBe('https://api-test.aidaxuesheng.com')
   })
 
   it('keeps the configured IM gateway when the profile names one', () => {
     const state = scopeOf({
       environment: 'testing',
       testing: {
-        apiBaseUrl: 'https://api-test.birdcoder.com',
-        imApiBaseUrl: 'https://im-test.birdcoder.com',
+        apiBaseUrl: 'https://api-test.aidaxuesheng.com',
+        imApiBaseUrl: 'https://im-test.aidaxuesheng.com',
       },
     })
-    expect(new EnvService(state.scope).imApiBaseUrl()).toBe('https://im-test.birdcoder.com')
+    expect(new EnvService(state.scope).imApiBaseUrl()).toBe('https://im-test.aidaxuesheng.com')
   })
 
   it('defaults the IM gateway to each tier domain', () => {
-    expect(DEFAULT_UI_ENV_SETTINGS.development.imApiBaseUrl).toBe('http://api-dev.birdcoder.com')
-    expect(DEFAULT_UI_ENV_SETTINGS.testing.imApiBaseUrl).toBe('https://api-test.birdcoder.com')
-    expect(DEFAULT_UI_ENV_SETTINGS.production.imApiBaseUrl).toBe('https://api.birdcoder.com')
+    expect(DEFAULT_UI_ENV_SETTINGS.development.imApiBaseUrl).toBe('http://api-dev.aidaxuesheng.com')
+    expect(DEFAULT_UI_ENV_SETTINGS.testing.imApiBaseUrl).toBe('https://api-test.aidaxuesheng.com')
+    expect(DEFAULT_UI_ENV_SETTINGS.production.imApiBaseUrl).toBe('https://api.aidaxuesheng.com')
   })
 
   it('projects the active environment profile on switch', () => {
     const state = scopeOf({
-      development: { apiBaseUrl: 'http://api-dev.birdcoder.com', appId: 'app-dev', appKey: 'key-dev', accessToken: 'tok-dev' },
-      testing: { apiBaseUrl: 'https://api-test.birdcoder.com', appId: 'app-test', appKey: 'key-test', accessToken: 'tok-test' },
-      production: { apiBaseUrl: 'https://api.birdcoder.com', appId: 'app-prod', appKey: 'key-prod', accessToken: '' },
+      development: { apiBaseUrl: 'http://api-dev.aidaxuesheng.com', appId: 'app-dev', appKey: 'key-dev', accessToken: 'tok-dev' },
+      testing: { apiBaseUrl: 'https://api-test.aidaxuesheng.com', appId: 'app-test', appKey: 'key-test', accessToken: 'tok-test' },
+      production: { apiBaseUrl: 'https://api.aidaxuesheng.com', appId: 'app-prod', appKey: 'key-prod', accessToken: '' },
     })
     const service = new EnvService(state.scope)
     expect(service.currentEnvironment()).toBe('development')
-    expect(service.apiBaseUrl()).toBe('http://api-dev.birdcoder.com')
+    expect(service.apiBaseUrl()).toBe('http://api-dev.aidaxuesheng.com')
 
     state.publish({ environment: 'testing' })
     expect(service.currentEnvironment()).toBe('testing')
-    expect(service.apiBaseUrl()).toBe('https://api-test.birdcoder.com')
+    expect(service.apiBaseUrl()).toBe('https://api-test.aidaxuesheng.com')
     expect(service.appId()).toBe('app-test')
     expect(service.appKey()).toBe('key-test')
     expect(service.accessToken()).toBe('tok-test')
 
     state.publish({ environment: 'development' })
-    expect(service.apiBaseUrl()).toBe('http://api-dev.birdcoder.com')
+    expect(service.apiBaseUrl()).toBe('http://api-dev.aidaxuesheng.com')
     expect(service.accessToken()).toBe('tok-dev')
   })
 
@@ -170,17 +170,17 @@ describe('EnvService', () => {
     const state = scopeOf()
     const service = new EnvService(state.scope, {
       environment: 'production',
-      production: { apiBaseUrl: 'https://api.birdcoder.com', accessToken: 'boot-token' },
+      production: { apiBaseUrl: 'https://api.aidaxuesheng.com', accessToken: 'boot-token' },
     })
     expect(service.currentEnvironment()).toBe('production')
-    expect(service.apiBaseUrl()).toBe('https://api.birdcoder.com')
+    expect(service.apiBaseUrl()).toBe('https://api.aidaxuesheng.com')
     expect(service.accessToken()).toBe('boot-token')
     // A profile the projection only partly names keeps the schema defaults.
     expect(service.appId()).toBe('sdkwork-birdcoder2')
     expect(service.profile()).toEqual({
-      apiBaseUrl: 'https://api.birdcoder.com', imApiBaseUrl: 'https://api.birdcoder.com',
+      apiBaseUrl: 'https://api.aidaxuesheng.com', imApiBaseUrl: 'https://api.aidaxuesheng.com',
       appId: 'sdkwork-birdcoder2', appKey: 'sdkwork-birdcoder2', accessToken: 'boot-token', imEmbedUrl: '',
-      cloudRouterUrl: 'https://router.sdkwork.com', officialAccountServerIps: '',
+      cloudRouterUrl: 'https://router.aidaxuesheng.com', officialAccountServerIps: '',
     })
   })
 
@@ -191,10 +191,10 @@ describe('EnvService', () => {
     const state = scopeOf({ production: { appKey: 'key-user' } })
     const service = new EnvService(state.scope, {
       environment: 'production',
-      production: { apiBaseUrl: 'https://api.birdcoder.com' },
+      production: { apiBaseUrl: 'https://api.aidaxuesheng.com' },
     })
     expect(service.currentEnvironment()).toBe('production')
-    expect(service.apiBaseUrl()).toBe('https://api.birdcoder.com')
+    expect(service.apiBaseUrl()).toBe('https://api.aidaxuesheng.com')
     expect(service.appKey()).toBe('key-user')
 
     state.publish({ environment: 'testing' })

@@ -15,7 +15,7 @@
 export const DEFAULT_LOCAL_GATEWAY_PORT = 3900
 
 /** Development deployment domain mapped to loopback by the development topology. */
-export const DEVELOPMENT_GATEWAY_DOMAIN = 'http://api-dev.birdcoder.com'
+export const DEVELOPMENT_GATEWAY_DOMAIN = 'http://api-dev.aidaxuesheng.com'
 
 /** Which gateway address the development launch targets. */
 export type DevelopmentGatewayMode = 'ip' | 'domain' | 'url'

@@ -74,13 +74,13 @@ describe('published-site card', () => {
         deploy: {
           ok: true,
           status: 'published',
-          site: { ...SITE, domain: 'skyline.app.birdcoder.com', siteUrl: 'https://skyline.app.birdcoder.com/', domainDefault: true },
+          site: { ...SITE, domain: 'skyline.app.aidaxuesheng.com', siteUrl: 'https://skyline.app.aidaxuesheng.com/', domainDefault: true },
         },
       }),
       t: translate,
       openSite: vi.fn(),
     })
-    expect(container.textContent).toContain('https://skyline.app.birdcoder.com/')
+    expect(container.textContent).toContain('https://skyline.app.aidaxuesheng.com/')
     expect(container.textContent).toContain(translate('site.card.defaultDomain'))
   })
 

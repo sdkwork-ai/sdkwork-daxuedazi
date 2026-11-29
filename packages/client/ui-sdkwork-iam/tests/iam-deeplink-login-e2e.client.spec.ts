@@ -262,7 +262,7 @@ describe('deeplink login end to end', () => {
     await service.beginBrowserSignIn()
     expect(openedUrls).toHaveLength(1)
     const authorizeUrl = new URL(openedUrls[0])
-    expect(authorizeUrl.origin).toBe('https://platform.birdcoder.com')
+    expect(authorizeUrl.origin).toBe('https://platform.aidaxuesheng.com')
     expect(authorizeUrl.pathname).toBe('/iam/oauth/authorize')
     expect(authorizeUrl.searchParams.get('client_id')).toBe('daxuedazi')
     expect(authorizeUrl.searchParams.get('redirect_uri')).toBe(REDIRECT)
@@ -368,7 +368,7 @@ describe('deeplink login end to end', () => {
     }
     await vi.waitFor(() => { expect(service.isSignedIn()).toBe(true) })
     expect(exchangeCalls[0]).toMatchObject({
-      clientId: 'birdcoder',
+      clientId: 'daxuedazi',
       authorizationCode: 'loopback-1',
       redirectUri: LOOPBACK_REDIRECT,
     })
@@ -510,7 +510,7 @@ describe('deeplink login end to end', () => {
 
   it('asks the IAM server for the report a failed hosted authorization did not forward', async () => {
     const problem = {
-      type: 'https://docs.sdkwork.com/problems/40001',
+      type: 'https://docs.aidaxuesheng.com/problems/40001',
       title: 'Validation failed',
       status: 400,
       code: 40001,
@@ -554,7 +554,7 @@ describe('deeplink login end to end', () => {
     expect(probeOptions.method).toBe('POST')
     expect(probeOptions.skipAuth).toBe(true)
     expect(probeOptions.body).toMatchObject({
-      clientId: 'birdcoder',
+      clientId: 'daxuedazi',
       responseType: 'code',
       redirectUri: REDIRECT,
       codeChallengeMethod: 'S256',
@@ -598,7 +598,7 @@ describe('deeplink login end to end', () => {
     // the desktop runtime keeps only the message, so the card's details view
     // depends on the redeem leg reporting the rest itself.
     const problem = {
-      type: 'https://docs.sdkwork.com/problems/40002',
+      type: 'https://docs.aidaxuesheng.com/problems/40002',
       title: 'Validation failed',
       status: 400,
       code: 40002,

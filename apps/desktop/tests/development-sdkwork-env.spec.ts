@@ -18,7 +18,7 @@ const LEAKED_PRODUCTION: NodeJS.ProcessEnv = {
   SDKWORK_BIRDCODER_ENVIRONMENT: 'production',
   SDKWORK_BIRDCODER_DEPLOYMENT_PROFILE: 'cloud',
   SDKWORK_BIRDCODER_PROFILE_ID: 'cloud.production',
-  SDKWORK_BIRDCODER_PLATFORM_API_GATEWAY_HTTP_URL: 'https://api.sdkwork.com',
+  SDKWORK_BIRDCODER_PLATFORM_API_GATEWAY_HTTP_URL: 'https://api.aidaxuesheng.com',
 }
 
 describe('declaresProductionSdkworkEnvironment', () => {
@@ -40,7 +40,7 @@ describe('declaresProductionSdkworkEnvironment', () => {
 
   it('treats an inherited production gateway without identity keys as production', () => {
     expect(declaresProductionSdkworkEnvironment({
-      SDKWORK_BIRDCODER_PLATFORM_API_GATEWAY_HTTP_URL: 'https://api.sdkwork.com',
+      SDKWORK_BIRDCODER_PLATFORM_API_GATEWAY_HTTP_URL: 'https://api.aidaxuesheng.com',
     })).toBe(true)
     expect(declaresProductionSdkworkEnvironment({
       SDKWORK_BIRDCODER_PLATFORM_API_GATEWAY_HTTP_URL: 'http://127.0.0.1:10240',
@@ -93,7 +93,7 @@ describe('developmentLaunchEnvironment', () => {
     const staging: NodeJS.ProcessEnv = {
       SDKWORK_BIRDCODER_ENVIRONMENT: 'staging',
       SDKWORK_BIRDCODER_PROFILE_ID: 'standalone.staging',
-      SDKWORK_BIRDCODER_PLATFORM_API_GATEWAY_HTTP_URL: 'https://api-staging.birdcoder.com',
+      SDKWORK_BIRDCODER_PLATFORM_API_GATEWAY_HTTP_URL: 'https://api-staging.aidaxuesheng.com',
     }
     const { environment, dropped } = developmentLaunchEnvironment(staging, OPTIONS)
     expect(dropped).toEqual([])
@@ -111,7 +111,7 @@ describe('developmentLaunchEnvironment', () => {
   it('drops VITE_-projected SDKWork keys too', () => {
     const { dropped } = developmentLaunchEnvironment({
       SDKWORK_ENVIRONMENT: 'production',
-      VITE_SDKWORK_BIRDCODER_PLATFORM_API_GATEWAY_HTTP_URL: 'https://api.sdkwork.com',
+      VITE_SDKWORK_BIRDCODER_PLATFORM_API_GATEWAY_HTTP_URL: 'https://api.aidaxuesheng.com',
     }, OPTIONS)
     expect(dropped).toContain('VITE_SDKWORK_BIRDCODER_PLATFORM_API_GATEWAY_HTTP_URL')
   })

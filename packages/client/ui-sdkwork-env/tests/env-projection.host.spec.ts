@@ -42,12 +42,12 @@ describe('projectSdkworkEnvBase', () => {
   it('projects the active slot and its env-declared fields', () => {
     expect(projectSdkworkEnvBase(snapshot({
       SDKWORK_PROFILE_ID: 'standalone.test',
-      SDKWORK_BIRDCODER_PLATFORM_API_GATEWAY_HTTP_URL: 'https://api-test.birdcoder.com',
+      SDKWORK_BIRDCODER_PLATFORM_API_GATEWAY_HTTP_URL: 'https://api-test.aidaxuesheng.com',
       SDKWORK_ACCESS_TOKEN: 'jwt.test',
     }))).toEqual({
       environment: 'testing',
       testing: {
-        apiBaseUrl: 'https://api-test.birdcoder.com',
+        apiBaseUrl: 'https://api-test.aidaxuesheng.com',
         accessToken: 'jwt.test',
       },
     })
@@ -56,12 +56,12 @@ describe('projectSdkworkEnvBase', () => {
   it('projects staging into the testing slot while keeping the declared gateway', () => {
     expect(projectSdkworkEnvBase(snapshot({
       SDKWORK_PROFILE_ID: 'cloud.staging',
-      SDKWORK_BIRDCODER_PLATFORM_API_GATEWAY_HTTP_URL: 'https://api-staging.birdcoder.com',
+      SDKWORK_BIRDCODER_PLATFORM_API_GATEWAY_HTTP_URL: 'https://api-staging.aidaxuesheng.com',
       SDKWORK_ACCESS_TOKEN: 'jwt.staging',
     }))).toEqual({
       environment: 'testing',
       testing: {
-        apiBaseUrl: 'https://api-staging.birdcoder.com',
+        apiBaseUrl: 'https://api-staging.aidaxuesheng.com',
         accessToken: 'jwt.staging',
       },
     })
@@ -70,15 +70,15 @@ describe('projectSdkworkEnvBase', () => {
   it('resolves the base URL by priority: gateway, app-api, application ingress', () => {
     expect(projectSdkworkEnvBase(snapshot({
       SDKWORK_PROFILE_ID: 'standalone.development',
-      SDKWORK_BIRDCODER_PLATFORM_API_GATEWAY_HTTP_URL: 'https://api.birdcoder.com',
-      SDKWORK_BIRDCODER_APP_API_BASE_URL: 'https://app.birdcoder.com',
+      SDKWORK_BIRDCODER_PLATFORM_API_GATEWAY_HTTP_URL: 'https://api.aidaxuesheng.com',
+      SDKWORK_BIRDCODER_APP_API_BASE_URL: 'https://app.aidaxuesheng.com',
       SDKWORK_BIRDCODER_APPLICATION_PUBLIC_HTTP_URL: 'http://127.0.0.1:10240',
-    })).development?.apiBaseUrl).toBe('https://api.birdcoder.com')
+    })).development?.apiBaseUrl).toBe('https://api.aidaxuesheng.com')
     expect(projectSdkworkEnvBase(snapshot({
       SDKWORK_PROFILE_ID: 'standalone.development',
-      SDKWORK_BIRDCODER_APP_API_BASE_URL: 'https://app.birdcoder.com',
+      SDKWORK_BIRDCODER_APP_API_BASE_URL: 'https://app.aidaxuesheng.com',
       SDKWORK_BIRDCODER_APPLICATION_PUBLIC_HTTP_URL: 'http://127.0.0.1:10240',
-    })).development?.apiBaseUrl).toBe('https://app.birdcoder.com')
+    })).development?.apiBaseUrl).toBe('https://app.aidaxuesheng.com')
     expect(projectSdkworkEnvBase(snapshot({
       SDKWORK_PROFILE_ID: 'standalone.development',
       SDKWORK_BIRDCODER_APPLICATION_PUBLIC_HTTP_URL: 'http://127.0.0.1:10240',
@@ -101,23 +101,23 @@ describe('projectSdkworkEnvBase', () => {
   it('projects the IM gateway origin from its launch keys', () => {
     expect(projectSdkworkEnvBase(snapshot({
       SDKWORK_PROFILE_ID: 'standalone.development',
-      SDKWORK_IM_API_BASE_URL: 'http://api-dev.birdcoder.com',
+      SDKWORK_IM_API_BASE_URL: 'http://api-dev.aidaxuesheng.com',
     }))).toEqual({
       environment: 'development',
-      development: { imApiBaseUrl: 'http://api-dev.birdcoder.com' },
+      development: { imApiBaseUrl: 'http://api-dev.aidaxuesheng.com' },
     })
     expect(projectSdkworkEnvBase(snapshot({
       SDKWORK_PROFILE_ID: 'standalone.production',
-      SDKWORK_BIRDCODER_IM_API_BASE_URL: 'https://api.birdcoder.com',
-    })).production?.imApiBaseUrl).toBe('https://api.birdcoder.com')
+      SDKWORK_BIRDCODER_IM_API_BASE_URL: 'https://api.aidaxuesheng.com',
+    })).production?.imApiBaseUrl).toBe('https://api.aidaxuesheng.com')
     // Without an IM key the tier default applies; a shared-gateway override
     // never drags the IM SDK to another host.
     expect(projectSdkworkEnvBase(snapshot({
       SDKWORK_PROFILE_ID: 'standalone.production',
-      SDKWORK_BIRDCODER_PLATFORM_API_GATEWAY_HTTP_URL: 'https://api.birdcoder.com',
+      SDKWORK_BIRDCODER_PLATFORM_API_GATEWAY_HTTP_URL: 'https://api.aidaxuesheng.com',
     }))).toEqual({
       environment: 'production',
-      production: { apiBaseUrl: 'https://api.birdcoder.com' },
+      production: { apiBaseUrl: 'https://api.aidaxuesheng.com' },
     })
   })
 

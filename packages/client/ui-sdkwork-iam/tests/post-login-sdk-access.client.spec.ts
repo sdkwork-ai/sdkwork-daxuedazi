@@ -100,7 +100,7 @@ function installNetwork(): void {
     if (url.endsWith('/app/v3/api/iam/users/current') && method === 'GET') {
       if (refuseProfile) {
         return jsonResponse({
-          type: 'https://docs.sdkwork.com/problems/40103',
+          type: 'https://docs.aidaxuesheng.com/problems/40103',
           title: 'Invalid token',
           status: 401,
           detail: 'invalid or expired IAM session',

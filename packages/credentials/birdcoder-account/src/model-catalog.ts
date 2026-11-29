@@ -46,7 +46,7 @@ export const DEFAULT_CHANNEL_CODE = 'llm'
 export const FRONTEND_MODEL_CONFIG_PATH = '/app/v3/api/ai/frontend_config'
 
 /** Default relay origin whose app-api serves the configuration. */
-export const DEFAULT_RELAY_ORIGIN = 'https://api.birdcoder.com'
+export const DEFAULT_RELAY_ORIGIN = 'https://api.aidaxuesheng.com'
 
 /** First retry delay, doubled per attempt. */
 const RETRY_BASE_MS = 250
@@ -279,7 +279,7 @@ interface CatalogCacheFile {
 
 /**
  * Resolve the app-api endpoint for a relay origin.
- * @param origin - relay origin such as `https://api.birdcoder.com`.
+ * @param origin - relay origin such as `https://api.aidaxuesheng.com`.
  * @returns the absolute configuration URL.
  */
 export function frontendModelConfigEndpoint(origin: string): string {

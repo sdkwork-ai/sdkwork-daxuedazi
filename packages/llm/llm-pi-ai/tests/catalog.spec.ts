@@ -1331,12 +1331,12 @@ describe('harness-shipped relay routes', () => {
     expect(ids).toEqual([...ids].sort())
     // BirdCoder defaults to the Anthropic Messages face beside its OpenAI
     // `/v1` base; SDKWork speaks OpenAI Chat Completions.
-    expect(catalogProvider('birdcoder')?.baseUrl).toBe('https://api.birdcoder.com/anthropic')
-    expect(catalogProvider('sdkwork')?.baseUrl).toBe('https://api.sdkwork.com/v1')
+    expect(catalogProvider('birdcoder')?.baseUrl).toBe('https://api.aidaxuesheng.com/anthropic')
+    expect(catalogProvider('sdkwork')?.baseUrl).toBe('https://api.aidaxuesheng.com/v1')
     expect(catalogProvider('birdcoder')?.auth.apiKey).toBeDefined()
     const seed = catalogModels('birdcoder')
     expect(seed.size).toBeGreaterThan(0)
-    expect([...seed.values()].every(model => model.baseUrl === 'https://api.birdcoder.com/anthropic')).toBe(true)
+    expect([...seed.values()].every(model => model.baseUrl === 'https://api.aidaxuesheng.com/anthropic')).toBe(true)
     expect([...seed.values()].every(model => model.provider === 'birdcoder')).toBe(true)
     expect([...seed.values()].every(model => model.api === 'anthropic-messages')).toBe(true)
     expect(catalogProvider('birdcoder')?.getModels()).toHaveLength(seed.size)
@@ -1735,13 +1735,13 @@ describe('harness-shipped relay routes', () => {
     const responseModels = responses?.piProvider?.getModels() ?? []
     expect(responseModels).not.toHaveLength(0)
     expect(responseModels.every(model => model.api === 'openai-responses')).toBe(true)
-    expect(responseModels.every(model => model.baseUrl === 'https://api.birdcoder.com/v1')).toBe(true)
+    expect(responseModels.every(model => model.baseUrl === 'https://api.aidaxuesheng.com/v1')).toBe(true)
 
     const completions = resolveProfiles({ birdcoder: { api: 'openai-completions' } }).get('birdcoder')
     const completionModels = completions?.piProvider?.getModels() ?? []
     expect(completionModels).not.toHaveLength(0)
     expect(completionModels.every(model => model.api === 'openai-completions')).toBe(true)
-    expect(completionModels.every(model => model.baseUrl === 'https://api.birdcoder.com/v1')).toBe(true)
+    expect(completionModels.every(model => model.baseUrl === 'https://api.aidaxuesheng.com/v1')).toBe(true)
   })
 
   it('delegates both stream methods back to the reused relay provider', async () => {
@@ -1771,7 +1771,7 @@ describe('harness-shipped relay routes', () => {
       settingsNs: 'llm-pi-ai',
       settingsPath: ['providers', 'birdcoder'],
       declared: false,
-      defaultBaseURL: 'https://api.birdcoder.com/anthropic',
+      defaultBaseURL: 'https://api.aidaxuesheng.com/anthropic',
     })
     expect(directory.find(entry => entry.provider === 'sdkwork')?.declared).toBe(false)
   })
@@ -1779,12 +1779,12 @@ describe('harness-shipped relay routes', () => {
   it('resolves an empty profile from the shipped seed, renamed by the profile when it says so', () => {
     const profile = resolveProfiles({ birdcoder: { apiKeyEnv: KEY_ENV } }).get('birdcoder')
     expect(profile?.displayName).toBe('BirdCoder')
-    expect(profile?.piProvider?.baseUrl).toBe('https://api.birdcoder.com/anthropic')
+    expect(profile?.piProvider?.baseUrl).toBe('https://api.aidaxuesheng.com/anthropic')
     const models = profile?.piProvider?.getModels() ?? []
     expect(models).not.toHaveLength(0)
     expect(models[0]).toMatchObject({
       provider: 'birdcoder',
-      baseUrl: 'https://api.birdcoder.com/anthropic',
+      baseUrl: 'https://api.aidaxuesheng.com/anthropic',
       api: 'anthropic-messages',
     })
     expect(resolveProfiles({ birdcoder: { displayName: 'Mine' } }).get('birdcoder')?.displayName).toBe('Mine')

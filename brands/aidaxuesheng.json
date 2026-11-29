@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "key": "aidaxuesheng",
+  "displayName": "学伴AI",
+  "displayNames": {
+    "default": "学伴AI",
+    "zh-CN": "学伴AI",
+    "en": "学伴AI",
+    "ja": "学伴AI",
+    "es": "学伴AI",
+    "fr": "学伴AI",
+    "de": "学伴AI",
+    "ru": "学伴AI",
+    "pt": "学伴AI"
+  },
+  "companyName": "SDKWork",
+  "links": {
+    "privacy": "https://aidaxuesheng.com/privacy",
+    "terms": "https://aidaxuesheng.com/terms",
+    "docs": "https://docs.aidaxuesheng.com"
+  },
+  "home": {
+    "dirName": ".aidaxuesheng"
+  },
+  "desktop": {
+    "appId": "com.aidaxuesheng.app",
+    "releaseRepository": "sdkwork-ai/sdkwork-aidaxuesheng",
+    "productName": "aidaxuesheng",
+    "executableName": "aidaxuesheng",
+    "protocol": "aidaxuesheng",
+    "commandName": "aidaxuesheng",
+    "registryKey": "AiDaXueSheng",
+    "updaterCacheDirName": "aidaxuesheng-updater",
+    "artifactPrefix": "aidaxuesheng",
+    "webPort": 19440
+  }
+}

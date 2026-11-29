@@ -9,7 +9,7 @@ import type {} from '../src/client/index.ts'
 import { QuotaTopUpAction } from '../src/client/QuotaTopUpAction.tsx'
 import { createPlatformPages, type PlatformPages } from '../src/client/platform-pages.ts'
 
-const TOP_UP_URL = 'https://platform.birdcoder.com/top_up'
+const TOP_UP_URL = 'https://platform.aidaxuesheng.com/top_up'
 // The entry reads no framework hook besides the injected account face.
 const standard = { ...({} as GlobalStandardProps & SessionStandardProps) }
 

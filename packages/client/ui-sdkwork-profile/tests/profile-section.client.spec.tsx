@@ -21,9 +21,9 @@ const PERSONAL: IamProfileSnapshot = {
   accountKind: 'personal',
   appId: 'sdkwork-birdcoder',
   environment: 'production',
-  managementCenterUrl: 'https://router.sdkwork.com',
+  managementCenterUrl: 'https://router.aidaxuesheng.com',
   signOutAvailable: true,
-  signOutUrl: 'https://platform.birdcoder.com/oauth/sign-out',
+  signOutUrl: 'https://platform.aidaxuesheng.com/oauth/sign-out',
 }
 
 interface Overrides {
@@ -68,7 +68,7 @@ describe('ProfileSection', () => {
     expect(screen.getByText('BirdCoder')).not.toBeNull()
     expect(screen.getByText('Cloud Router')).not.toBeNull()
     fireEvent.click(screen.getByRole('button', { name: /前往管理中心/ }))
-    expect(openExternal).toHaveBeenCalledWith('https://router.sdkwork.com')
+    expect(openExternal).toHaveBeenCalledWith('https://router.aidaxuesheng.com')
   })
 
   it('switches to the enterprise tab and explains the personal empty state', () => {

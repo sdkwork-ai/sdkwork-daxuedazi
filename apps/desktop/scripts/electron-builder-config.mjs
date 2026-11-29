@@ -579,7 +579,7 @@ export function createElectronBuilderConfig(
       icon: icons.linux,
       category: 'Development',
       synopsis: 'Desktop agent harness',
-      maintainer: 'SDKWork AI <support@sdkwork.com>',
+      maintainer: 'SDKWork AI <support@aidaxuesheng.com>',
       vendor: 'SDKWork AI',
       // FORK DIVERGENCE (upstream ships the AppImage alone): the release contract
       // publishes four formats per architecture, and AppImage, deb, and rpm are

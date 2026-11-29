@@ -31,11 +31,11 @@ const APPLICATION = {
     name: 'Birdcoder',
     vendor: 'SDKWork',
     appKey: 'birdcoder',
-    iconUrl: 'https://cdn.sdkwork.com/icon.png',
-    websiteUrl: 'https://sdkwork.com/apps/sdkwork-birdcoder',
-    supportUrl: 'https://sdkwork.com/support',
-    privacyPolicyUrl: 'https://sdkwork.com/privacy',
-    termsOfServiceUrl: 'https://sdkwork.com/terms',
+    iconUrl: 'https://cdn.aidaxuesheng.com/icon.png',
+    websiteUrl: 'https://aidaxuesheng.com/apps/sdkwork-birdcoder',
+    supportUrl: 'https://aidaxuesheng.com/support',
+    privacyPolicyUrl: 'https://aidaxuesheng.com/privacy',
+    termsOfServiceUrl: 'https://aidaxuesheng.com/terms',
   },
 }
 
@@ -71,12 +71,12 @@ async function bench(options: BenchOptions = {}) {
   const form = stubConfigForm<UiEnvSettings>()
   const settings = structuredClone(DEFAULT_UI_ENV_SETTINGS)
   settings.environment = 'production'
-  settings.production.apiBaseUrl = 'https://api.birdcoder.com'
+  settings.production.apiBaseUrl = 'https://api.aidaxuesheng.com'
   settings.production.accessToken = 'token'
   form.publish({ status: 'ready', value: settings, revision: 1, writable: true })
   assembly.ctx.provide('env', new EnvService(form.scope, {
     environment: 'production',
-    production: { apiBaseUrl: 'https://api.birdcoder.com', accessToken: 'token' },
+    production: { apiBaseUrl: 'https://api.aidaxuesheng.com', accessToken: 'token' },
   }))
   assembly.ctx.provide('iam', {
     sessionTokens: () => ({ accessToken: 'token', authToken: 'auth' }),

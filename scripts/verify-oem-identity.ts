@@ -151,6 +151,8 @@ const LEGACY_APPLICATION_SLUG = /sdkwork-birdcoder(?!2)/u
 export const OEM_OWNED_FILES = [
   `brands/${SHIPPED_KEY}.json`,
   `brands/${OTHER_KEY}.json`,
+  'brands/aidaxuesheng.json',
+  'brands/aidaxuesheng.oem.json',
   'apps/desktop/package.json',
   'apps/desktop/scripts/brand-manifest.mjs',
   'apps/desktop/scripts/brand-application-id.mjs',

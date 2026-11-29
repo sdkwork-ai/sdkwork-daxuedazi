@@ -140,8 +140,8 @@ describe('createIamDesktopLogin', () => {
     const login = createIamDesktopLogin({
       clientId: 'birdcoder',
       redirectUri: 'birdcoder://auth/callback',
-      authorizeBaseUrl: 'https://platform.birdcoder.com',
-      baseUrl: 'https://api.birdcoder.com',
+      authorizeBaseUrl: 'https://platform.aidaxuesheng.com',
+      baseUrl: 'https://api.aidaxuesheng.com',
       tokenManager,
       bridge: input,
       flowTtlMs: 270_000,
@@ -150,7 +150,7 @@ describe('createIamDesktopLogin', () => {
 
     expect(createClient).toHaveBeenCalledWith({
       authMode: 'dual-token',
-      baseUrl: 'https://api.birdcoder.com',
+      baseUrl: 'https://api.aidaxuesheng.com',
       platform: 'pc',
       tokenManager,
     })
@@ -158,7 +158,7 @@ describe('createIamDesktopLogin', () => {
     const runtimeOptions = vi.mocked(createSdkworkIamDesktopAuthRuntime).mock.calls[0][0]
     expect(runtimeOptions.appId).toBe('birdcoder')
     expect(runtimeOptions.redirectUri).toBe('birdcoder://auth/callback')
-    expect(runtimeOptions.authorizeBaseUrl).toBe('https://platform.birdcoder.com')
+    expect(runtimeOptions.authorizeBaseUrl).toBe('https://platform.aidaxuesheng.com')
     expect(runtimeOptions.flowTtlMs).toBe(270_000)
     expect(runtimeOptions.host.id).toBe('electron')
     expect(runtimeOptions.onSession).toBeTypeOf('function')
@@ -185,8 +185,8 @@ describe('createIamDesktopLogin', () => {
     const login = createIamDesktopLogin({
       clientId: 'birdcoder',
       redirectUri: 'birdcoder://auth/callback',
-      authorizeBaseUrl: 'https://platform.birdcoder.com',
-      baseUrl: 'https://api.birdcoder.com',
+      authorizeBaseUrl: 'https://platform.aidaxuesheng.com',
+      baseUrl: 'https://api.aidaxuesheng.com',
       tokenManager,
       bridge: bridge(),
       onSession: vi.fn(),
@@ -241,8 +241,8 @@ describe('createIamDesktopLogin', () => {
       const login = createIamDesktopLogin({
         clientId: 'birdcoder',
         redirectUri: 'birdcoder://auth/callback',
-        authorizeBaseUrl: 'https://platform.birdcoder.com',
-        baseUrl: 'https://api.birdcoder.com',
+        authorizeBaseUrl: 'https://platform.aidaxuesheng.com',
+        baseUrl: 'https://api.aidaxuesheng.com',
         tokenManager,
         bridge: {
           deepLinks: {
@@ -283,8 +283,8 @@ describe('createIamDesktopLogin', () => {
       const login = createIamDesktopLogin({
         clientId: 'birdcoder',
         redirectUri: 'birdcoder://auth/callback',
-        authorizeBaseUrl: 'https://platform.birdcoder.com',
-        baseUrl: 'https://api.birdcoder.com',
+        authorizeBaseUrl: 'https://platform.aidaxuesheng.com',
+        baseUrl: 'https://api.aidaxuesheng.com',
         tokenManager,
         bridge: bridge(),
         onSession: vi.fn(),
@@ -319,8 +319,8 @@ describe('createIamDesktopLogin', () => {
       const login = createIamDesktopLogin({
         clientId: 'birdcoder',
         redirectUri: 'birdcoder://auth/callback',
-        authorizeBaseUrl: 'https://platform.birdcoder.com',
-        baseUrl: 'https://api.birdcoder.com',
+        authorizeBaseUrl: 'https://platform.aidaxuesheng.com',
+        baseUrl: 'https://api.aidaxuesheng.com',
         tokenManager,
         bridge: {
           deepLinks: { getInitialUrl, onOpenUrl: () => () => {} },
@@ -359,8 +359,8 @@ describe('createIamDesktopLogin', () => {
     const login = createIamDesktopLogin({
       clientId: 'birdcoder',
       redirectUri: 'birdcoder://auth/callback',
-      authorizeBaseUrl: 'https://platform.birdcoder.com',
-      baseUrl: 'https://api.birdcoder.com',
+      authorizeBaseUrl: 'https://platform.aidaxuesheng.com',
+      baseUrl: 'https://api.aidaxuesheng.com',
       tokenManager,
       bridge: {
         deepLinks: { getInitialUrl: async () => null, onOpenUrl: () => () => {} },
@@ -395,8 +395,8 @@ describe('createIamDesktopLogin', () => {
     const login = createIamDesktopLogin({
       clientId: 'birdcoder',
       redirectUri: 'birdcoder://auth/callback',
-      authorizeBaseUrl: 'https://platform.birdcoder.com',
-      baseUrl: 'https://api.birdcoder.com',
+      authorizeBaseUrl: 'https://platform.aidaxuesheng.com',
+      baseUrl: 'https://api.aidaxuesheng.com',
       tokenManager,
       bridge: bridge(),
       onSession: vi.fn(),
@@ -411,8 +411,8 @@ describe('createIamDesktopLogin', () => {
     const login = createIamDesktopLogin({
       clientId: 'birdcoder',
       redirectUri: 'birdcoder://auth/callback',
-      authorizeBaseUrl: 'https://platform.birdcoder.com',
-      baseUrl: 'https://api.birdcoder.com',
+      authorizeBaseUrl: 'https://platform.aidaxuesheng.com',
+      baseUrl: 'https://api.aidaxuesheng.com',
       tokenManager,
       bridge: {
         deepLinks: { getInitialUrl: async () => null, onOpenUrl: () => () => {} },
@@ -436,8 +436,8 @@ describe('createIamDesktopLogin', () => {
     const login = createIamDesktopLogin({
       clientId: 'birdcoder',
       redirectUri: 'birdcoder://auth/callback',
-      authorizeBaseUrl: 'https://platform.birdcoder.com',
-      baseUrl: 'https://api.birdcoder.com',
+      authorizeBaseUrl: 'https://platform.aidaxuesheng.com',
+      baseUrl: 'https://api.aidaxuesheng.com',
       tokenManager,
       bridge: {
         deepLinks: { getInitialUrl: async () => null, onOpenUrl: () => () => {} },
@@ -467,8 +467,8 @@ describe('createIamDesktopLogin', () => {
     const create = (): ReturnType<typeof createIamDesktopLogin> => createIamDesktopLogin({
       clientId: 'birdcoder',
       redirectUri: 'birdcoder://auth/callback',
-      authorizeBaseUrl: 'https://platform.birdcoder.com',
-      baseUrl: 'https://api.birdcoder.com',
+      authorizeBaseUrl: 'https://platform.aidaxuesheng.com',
+      baseUrl: 'https://api.aidaxuesheng.com',
       tokenManager,
       bridge: {
         deepLinks: { getInitialUrl: async () => null, onOpenUrl: () => () => {} },
@@ -510,8 +510,8 @@ describe('createIamDesktopLogin', () => {
     const login = createIamDesktopLogin({
       clientId: 'birdcoder',
       redirectUri: 'birdcoder://auth/callback',
-      authorizeBaseUrl: 'https://platform.birdcoder.com',
-      baseUrl: 'https://api.birdcoder.com',
+      authorizeBaseUrl: 'https://platform.aidaxuesheng.com',
+      baseUrl: 'https://api.aidaxuesheng.com',
       tokenManager,
       bridge: {
         deepLinks: { getInitialUrl: async () => null, onOpenUrl: () => () => {} },
@@ -535,8 +535,8 @@ describe('createIamDesktopLogin', () => {
     const login = createIamDesktopLogin({
       clientId: 'birdcoder',
       redirectUri: 'birdcoder://auth/callback',
-      authorizeBaseUrl: 'https://platform.birdcoder.com',
-      baseUrl: 'https://api.birdcoder.com',
+      authorizeBaseUrl: 'https://platform.aidaxuesheng.com',
+      baseUrl: 'https://api.aidaxuesheng.com',
       tokenManager,
       bridge: bridge(),
       onSession: vi.fn(),
@@ -555,8 +555,8 @@ describe('createIamDesktopLogin', () => {
       const login = createIamDesktopLogin({
         clientId: 'birdcoder',
         redirectUri: 'birdcoder://auth/callback',
-        authorizeBaseUrl: 'https://platform.birdcoder.com',
-        baseUrl: 'https://api.birdcoder.com',
+        authorizeBaseUrl: 'https://platform.aidaxuesheng.com',
+        baseUrl: 'https://api.aidaxuesheng.com',
         tokenManager,
         bridge: { deepLinks: { getInitialUrl, onOpenUrl: () => () => {} }, shellOpen: { open: async () => {} } },
         onSession: vi.fn(),
@@ -587,8 +587,8 @@ describe('createIamDesktopLogin', () => {
       const login = createIamDesktopLogin({
         clientId: 'birdcoder',
         redirectUri: 'birdcoder://auth/callback',
-        authorizeBaseUrl: 'https://platform.birdcoder.com',
-        baseUrl: 'https://api.birdcoder.com',
+        authorizeBaseUrl: 'https://platform.aidaxuesheng.com',
+        baseUrl: 'https://api.aidaxuesheng.com',
         tokenManager,
         bridge: { deepLinks: { getInitialUrl, onOpenUrl: () => () => {} }, shellOpen: { open: async () => {} } },
         onSession: vi.fn(),
@@ -611,8 +611,8 @@ describe('createIamDesktopLogin', () => {
       const login = createIamDesktopLogin({
         clientId: 'birdcoder',
         redirectUri: 'birdcoder://auth/callback',
-        authorizeBaseUrl: 'https://platform.birdcoder.com',
-        baseUrl: 'https://api.birdcoder.com',
+        authorizeBaseUrl: 'https://platform.aidaxuesheng.com',
+        baseUrl: 'https://api.aidaxuesheng.com',
         tokenManager,
         bridge: {
           deepLinks: {
@@ -642,8 +642,8 @@ describe('createIamDesktopLogin', () => {
     const login = createIamDesktopLogin({
       clientId: 'birdcoder',
       redirectUri: 'birdcoder://auth/callback',
-      authorizeBaseUrl: 'https://platform.birdcoder.com',
-      baseUrl: 'https://api.birdcoder.com',
+      authorizeBaseUrl: 'https://platform.aidaxuesheng.com',
+      baseUrl: 'https://api.aidaxuesheng.com',
       tokenManager,
       bridge: {
         deepLinks: { getInitialUrl: async () => null, onOpenUrl: () => offDeepLinks },
@@ -676,8 +676,8 @@ describe('createIamDesktopLogin', () => {
       const login = createIamDesktopLogin({
         clientId: 'birdcoder',
         redirectUri: 'birdcoder://auth/callback',
-        authorizeBaseUrl: 'https://platform.birdcoder.com',
-        baseUrl: 'https://api.birdcoder.com',
+        authorizeBaseUrl: 'https://platform.aidaxuesheng.com',
+        baseUrl: 'https://api.aidaxuesheng.com',
         tokenManager,
         bridge: { deepLinks: { getInitialUrl, onOpenUrl: () => () => {} }, shellOpen: { open: async () => {} } },
         onSession: vi.fn(),
@@ -703,8 +703,8 @@ describe('createIamDesktopLogin', () => {
       const login = createIamDesktopLogin({
         clientId: 'birdcoder',
         redirectUri: 'birdcoder://auth/callback',
-        authorizeBaseUrl: 'https://platform.birdcoder.com',
-        baseUrl: 'https://api.birdcoder.com',
+        authorizeBaseUrl: 'https://platform.aidaxuesheng.com',
+        baseUrl: 'https://api.aidaxuesheng.com',
         tokenManager,
         bridge: { deepLinks: { getInitialUrl, onOpenUrl: () => () => {} }, shellOpen: { open: async () => {} } },
         onSession: vi.fn(),
@@ -723,8 +723,8 @@ describe('createIamDesktopLogin', () => {
     const login = createIamDesktopLogin({
       clientId: 'birdcoder',
       redirectUri: 'birdcoder://auth/callback',
-      authorizeBaseUrl: 'https://platform.birdcoder.com',
-      baseUrl: 'https://api.birdcoder.com',
+      authorizeBaseUrl: 'https://platform.aidaxuesheng.com',
+      baseUrl: 'https://api.aidaxuesheng.com',
       tokenManager,
       bridge: bridge(),
       onSession: vi.fn(),
@@ -748,8 +748,8 @@ describe('createIamDesktopLogin', () => {
       const login = createIamDesktopLogin({
         clientId: 'birdcoder',
         redirectUri: 'birdcoder://auth/callback',
-        authorizeBaseUrl: 'https://platform.birdcoder.com',
-        baseUrl: 'https://api.birdcoder.com',
+        authorizeBaseUrl: 'https://platform.aidaxuesheng.com',
+        baseUrl: 'https://api.aidaxuesheng.com',
         tokenManager,
         bridge: {
           deepLinks: {
@@ -777,8 +777,8 @@ describe('createIamDesktopLogin', () => {
     const login = createIamDesktopLogin({
       clientId: 'birdcoder',
       redirectUri: 'birdcoder://auth/callback',
-      authorizeBaseUrl: 'https://platform.birdcoder.com',
-      baseUrl: 'https://api.birdcoder.com',
+      authorizeBaseUrl: 'https://platform.aidaxuesheng.com',
+      baseUrl: 'https://api.aidaxuesheng.com',
       tokenManager,
       bridge: bridge(),
       onSession: vi.fn(),
@@ -798,8 +798,8 @@ describe('createIamDesktopLogin', () => {
     const login = createIamDesktopLogin({
       clientId: 'birdcoder',
       redirectUri: 'birdcoder://auth/callback',
-      authorizeBaseUrl: 'https://platform.birdcoder.com',
-      baseUrl: 'https://api.birdcoder.com',
+      authorizeBaseUrl: 'https://platform.aidaxuesheng.com',
+      baseUrl: 'https://api.aidaxuesheng.com',
       tokenManager,
       bridge: bridge(),
       onSession: vi.fn(),

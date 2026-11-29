@@ -45,8 +45,8 @@ describe('readProjectAppState', () => {
       displayName: 'SDKWork 商店',
       description: 'Everything store.',
       appType: 'APP_REACT',
-      officialWebsiteUrl: 'https://sdkwork.com/apps/store',
-      iconUrl: 'https://cdn.sdkwork.com/store.png',
+      officialWebsiteUrl: 'https://aidaxuesheng.com/apps/store',
+      iconUrl: 'https://cdn.aidaxuesheng.com/store.png',
     }, {
       metadata: {
         publishing: { appIdByTarget: { 'standalone.development': 'app-uuid-1' }, birdcoder: { appName: 'SDKWork Store' } },
@@ -67,9 +67,9 @@ describe('readProjectAppState', () => {
       runtimeFamily: 'web',
       runtimeFramework: 'react',
       platforms: ['WEB'],
-      iconUrl: 'https://cdn.sdkwork.com/store.png',
-      coverUrl: 'https://cdn.sdkwork.com/store.png',
-      officialWebsiteUrl: 'https://sdkwork.com/apps/store',
+      iconUrl: 'https://cdn.aidaxuesheng.com/store.png',
+      coverUrl: 'https://cdn.aidaxuesheng.com/store.png',
+      officialWebsiteUrl: 'https://aidaxuesheng.com/apps/store',
     })
   })
 
@@ -88,9 +88,9 @@ describe('readProjectAppState', () => {
 
   it('reads the primary media icon when app.iconUrl is absent, and tolerates an app-less manifest', () => {
     const raw = manifest({ key: 'k', name: 'n', displayName: 'd' }, {
-      media: { icons: { primary: { url: 'https://cdn.sdkwork.com/icon.png' } } },
+      media: { icons: { primary: { url: 'https://cdn.aidaxuesheng.com/icon.png' } } },
     })
-    expect(readProjectAppState(raw, {}).identity?.iconUrl).toBe('https://cdn.sdkwork.com/icon.png')
+    expect(readProjectAppState(raw, {}).identity?.iconUrl).toBe('https://cdn.aidaxuesheng.com/icon.png')
     const appLess = JSON.stringify({ schemaVersion: 3, kind: 'agent.app' })
     expect(readProjectAppState(appLess, {}).identity).toBeUndefined()
   })
@@ -181,10 +181,10 @@ describe('readProjectAppState', () => {
   it('reads an app.iconUrl that overrides a primary media icon and drops a missing website', () => {
     const raw = manifest({
       key: 'k',
-      iconUrl: 'https://cdn.sdkwork.com/app.png',
-    }, { media: { icons: { primary: { url: 'https://cdn.sdkwork.com/media.png' } } } })
+      iconUrl: 'https://cdn.aidaxuesheng.com/app.png',
+    }, { media: { icons: { primary: { url: 'https://cdn.aidaxuesheng.com/media.png' } } } })
     const identity = readProjectAppState(raw, {}).identity
-    expect(identity?.iconUrl).toBe('https://cdn.sdkwork.com/app.png')
+    expect(identity?.iconUrl).toBe('https://cdn.aidaxuesheng.com/app.png')
     expect(identity?.officialWebsiteUrl).toBeUndefined()
   })
 })

@@ -26,8 +26,8 @@ describe('parseDevelopmentArguments', () => {
   })
 
   it('accepts the deployment domain as an explicit origin', () => {
-    expect(parseDevelopmentArguments(['--gateway', 'api-dev.birdcoder.com'])).toMatchObject({
-      gateway: 'api-dev.birdcoder.com',
+    expect(parseDevelopmentArguments(['--gateway', 'api-dev.aidaxuesheng.com'])).toMatchObject({
+      gateway: 'api-dev.aidaxuesheng.com',
     })
   })
 

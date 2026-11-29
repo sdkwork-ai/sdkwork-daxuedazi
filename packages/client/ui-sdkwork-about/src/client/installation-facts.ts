@@ -64,10 +64,10 @@ export interface AboutInstallationFacts {
  * real destinations instead of dead buttons.
  */
 export const SHIPPED_PRODUCT_LINKS = {
-  websiteUrl: 'https://www.birdcoder.com',
-  supportUrl: 'https://www.birdcoder.com/docs/support',
-  privacyPolicyUrl: 'https://www.birdcoder.com/docs/privacy',
-  termsOfServiceUrl: 'https://www.birdcoder.com/docs/terms',
+  websiteUrl: 'https://www.aidaxuesheng.com',
+  supportUrl: 'https://www.aidaxuesheng.com/docs/support',
+  privacyPolicyUrl: 'https://www.aidaxuesheng.com/docs/privacy',
+  termsOfServiceUrl: 'https://www.aidaxuesheng.com/docs/terms',
 } as const
 
 /** Public product key the About surface displays. */

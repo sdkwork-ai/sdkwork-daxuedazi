@@ -26,7 +26,7 @@ function envOf(profile: Partial<{ apiBaseUrl: string; appKey: string; accessToke
   env: EnvService
   setProfile(next: Partial<{ apiBaseUrl: string; appKey: string; accessToken: string }>): void
 } {
-  let current = { apiBaseUrl: 'https://api.birdcoder.com', appKey: 'sdkwork-birdcoder', accessToken: '', ...profile }
+  let current = { apiBaseUrl: 'https://api.aidaxuesheng.com', appKey: 'sdkwork-birdcoder', accessToken: '', ...profile }
   const listeners = new Set<() => void>()
   return {
     env: {
@@ -89,7 +89,7 @@ describe('FeedbackService', () => {
     const service = new FeedbackService(env.env)
     env.setProfile({ apiBaseUrl: '' })
     expect(service.isConfigured()).toBe(false)
-    env.setProfile({ apiBaseUrl: 'https://api.birdcoder.com' })
+    env.setProfile({ apiBaseUrl: 'https://api.aidaxuesheng.com' })
     expect(service.isConfigured()).toBe(true)
   })
 
@@ -128,11 +128,11 @@ describe('FeedbackService', () => {
     const env = envOf()
     const service = new FeedbackService(env.env)
     await service.submit({ type: 'bug', content: 'first' })
-    env.setProfile({ apiBaseUrl: 'https://api.staging.sdkwork.com' })
+    env.setProfile({ apiBaseUrl: 'https://api.staging.aidaxuesheng.com' })
     await service.submit({ type: 'bug', content: 'second' })
     expect(vi.mocked(createAppStoreClient)).toHaveBeenCalledTimes(2)
-    expect(vi.mocked(createAppStoreClient).mock.calls[0][0].baseUrl).toBe('https://api.birdcoder.com')
-    expect(vi.mocked(createAppStoreClient).mock.calls[1][0].baseUrl).toBe('https://api.staging.sdkwork.com')
+    expect(vi.mocked(createAppStoreClient).mock.calls[0][0].baseUrl).toBe('https://api.aidaxuesheng.com')
+    expect(vi.mocked(createAppStoreClient).mock.calls[1][0].baseUrl).toBe('https://api.staging.aidaxuesheng.com')
   })
 
   it('fails loud while unconfigured', async () => {

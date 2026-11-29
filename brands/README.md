@@ -9,7 +9,7 @@ directory and the artifact spelling. Two brands built from this repository
 install, run, update and uninstall side by side because none of those values is
 shared.
 
-`daxuedazi.json` is the shipped brand; everything the packaging scripts and the Electron shell derive by default comes from it. `birdcoder.json` remains the second brand this repository can still package, and the two share no installed identity. The [OEM-owned surface inventory](#oem-owned-surfaces) below lists every file an upstream merge must preserve, and `pnpm run verify-oem-identity` checks it after each merge.
+`daxuedazi.json` is the shipped brand; everything the packaging scripts and the Electron shell derive by default comes from it. `birdcoder.json` remains the second brand this repository can still package, and `aidaxuesheng.json` is the OEM landing brand for the aidaxuesheng.com deployment: its own home (`~/.aidaxuesheng`), application id, `aidaxuesheng` scheme and command, port block and release repository, with `aidaxuesheng.oem.json` pinning the deployment profile. The three share no installed identity. The [OEM-owned surface inventory](#oem-owned-surfaces) below lists every file an upstream merge must preserve, and `pnpm run verify-oem-identity` checks it after each merge.
 
 ## Files
 
@@ -90,13 +90,13 @@ ports starting at `desktop.webPort`, so two installed applications, their two
 source lanes and each lane's debuggers never contend for one listener or one
 debugger port:
 
-| Offset | Owner | Shipped brand | Second brand |
-|---|---|---|---|
-| `+0` | Installed shell, Web application | `19400` | `19387` |
-| `+1` | `pnpm dev:desktop` Web application | `19401` | `19388` |
-| `+2` | `pnpm dev:desktop:online` Web application | `19402` | `19389` |
-| `+3`-`+5` | `dev:desktop` main, renderer and Host inspectors | `19403`-`19405` | `19390`-`19392` |
-| `+6`-`+8` | `dev:desktop:online` main, renderer and Host inspectors | `19406`-`19408` | `19393`-`19395` |
+| Offset | Owner | Shipped brand | Second brand | OEM landing brand |
+|---|---|---|---|---|
+| `+0` | Installed shell, Web application | `19400` | `19387` | `19440` |
+| `+1` | `pnpm dev:desktop` Web application | `19401` | `19388` | `19441` |
+| `+2` | `pnpm dev:desktop:online` Web application | `19402` | `19389` | `19442` |
+| `+3`-`+5` | `dev:desktop` main, renderer and Host inspectors | `19403`-`19405` | `19390`-`19392` | `19443`-`19445` |
+| `+6`-`+8` | `dev:desktop:online` main, renderer and Host inspectors | `19406`-`19408` | `19393`-`19395` | `19446`-`19448` |
 
 Two brands therefore have to be at least nine ports apart. That is not a
 convention a reviewer has to remember: `brandPortCollisions` reads every manifest

@@ -40,10 +40,10 @@ describe('sdkwork-oem plugin', () => {
   it('follows the configured lifecycle when no profile names origins', async () => {
     const ctx = await mount(undefined, 'development')
     expect(ctx.oem.environment).toBe('development')
-    expect(ctx.oem.deepseek.platformOrigin).toBe('http://platform-dev.birdcoder.com')
-    expect(ctx.oem.deepseek.inferenceOrigin).toBe('http://api-dev.birdcoder.com')
+    expect(ctx.oem.deepseek.platformOrigin).toBe('http://platform-dev.aidaxuesheng.com')
+    expect(ctx.oem.deepseek.inferenceOrigin).toBe('http://api-dev.aidaxuesheng.com')
     expect(ctx.oem.deepseek.allowInsecureHttp).toBe(true)
-    expect(ctx.oem.sdkwork.iamAuthorizeBaseUrl).toBe('http://platform-dev.birdcoder.com')
+    expect(ctx.oem.sdkwork.iamAuthorizeBaseUrl).toBe('http://platform-dev.aidaxuesheng.com')
   })
   it('publishes the resolved profile through ctx.oem', async () => {
     const configFile = await profile(JSON.stringify({
@@ -53,9 +53,9 @@ describe('sdkwork-oem plugin', () => {
     const ctx = await mount(configFile)
     expect(ctx.oem.brand).toEqual({ name: 'Acme Coder', companyName: 'Acme', showApiKeyEntry: false })
     expect(ctx.oem.ui).toMatchObject({ sceneSwitcher: false, skillTags: false })
-    expect(ctx.oem.application.origins).toEqual(['https://birdcoder.com'])
-    expect(ctx.oem.sdkwork.iamBaseUrl).toBe('https://api.birdcoder.com')
-    expect(ctx.oem.sdkwork.iamAuthorizeBaseUrl).toBe('https://platform.birdcoder.com')
+    expect(ctx.oem.application.origins).toEqual(['https://aidaxuesheng.com'])
+    expect(ctx.oem.sdkwork.iamBaseUrl).toBe('https://api.aidaxuesheng.com')
+    expect(ctx.oem.sdkwork.iamAuthorizeBaseUrl).toBe('https://platform.aidaxuesheng.com')
     expect(ctx.oem.deepseek.messagesBaseUrl).toBe('https://gateway.acme.test/anthropic')
   })
 
@@ -72,8 +72,8 @@ describe('sdkwork-oem plugin', () => {
         brand: { name: 'Acme', companyName: 'SDKWork', showApiKeyEntry: false },
         ui: { sceneSwitcher: false, skillTags: false, appStore: false, templateLibrary: false, demandHall: false },
         sdkwork: {
-          iamBaseUrl: 'https://api.birdcoder.com',
-          iamAuthorizeBaseUrl: 'https://platform.birdcoder.com',
+          iamBaseUrl: 'https://api.aidaxuesheng.com',
+          iamAuthorizeBaseUrl: 'https://platform.aidaxuesheng.com',
           iamClientId: 'daxuedazi',
           iamRedirectUri: 'daxuedazi://auth/callback',
           iamLoopbackRedirect: false,
@@ -137,9 +137,9 @@ describe('sdkwork-oem plugin', () => {
     directories.push(directory)
     const ctx = await mount(join(directory, 'missing.json'))
     expect(ctx.oem.brand.name).toBe('学伴AI')
-    expect(ctx.oem.sdkwork.iamBaseUrl).toBe('https://api.birdcoder.com')
-    expect(ctx.oem.sdkwork.iamAuthorizeBaseUrl).toBe('https://platform.birdcoder.com')
-    expect(ctx.oem.deepseek.platformOrigin).toBe('https://platform.birdcoder.com')
-    expect(ctx.oem.deepseek.inferenceOrigin).toBe('https://api.birdcoder.com')
+    expect(ctx.oem.sdkwork.iamBaseUrl).toBe('https://api.aidaxuesheng.com')
+    expect(ctx.oem.sdkwork.iamAuthorizeBaseUrl).toBe('https://platform.aidaxuesheng.com')
+    expect(ctx.oem.deepseek.platformOrigin).toBe('https://platform.aidaxuesheng.com')
+    expect(ctx.oem.deepseek.inferenceOrigin).toBe('https://api.aidaxuesheng.com')
   })
 })

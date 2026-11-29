@@ -56,10 +56,10 @@ describe('publishFromConversation', () => {
   })
 
   it('derives the default app domain from the platform label and suffix catalog', () => {
-    expect(defaultSiteHostname({ appDomainLabel: 'skyline', appDomainSuffixes: ['birdcoder.com'] }))
-      .toBe('skyline.app.birdcoder.com')
-    expect(defaultSiteHostname({ slug: 'skyline' })).toBe('skyline.birdcoder.com')
-    expect(defaultSiteHostname({ appDomainLabel: 'skyline', appDomainSuffixes: [''] })).toBe('skyline.birdcoder.com')
+    expect(defaultSiteHostname({ appDomainLabel: 'skyline', appDomainSuffixes: ['aidaxuesheng.com'] }))
+      .toBe('skyline.app.aidaxuesheng.com')
+    expect(defaultSiteHostname({ slug: 'skyline' })).toBe('skyline.aidaxuesheng.com')
+    expect(defaultSiteHostname({ appDomainLabel: 'skyline', appDomainSuffixes: [''] })).toBe('skyline.aidaxuesheng.com')
     expect(defaultSiteHostname({})).toBeUndefined()
     expect(defaultSiteHostname({ appDomainLabel: '  ' })).toBeUndefined()
   })

@@ -39,4 +39,4 @@ export const PRODUCTION_LANE_PROFILE: LaneSdkworkProfile = Object.freeze({
 })
 
 /** Platform API gateway origin of {@link PRODUCTION_LANE_PROFILE}. */
-export const PRODUCTION_GATEWAY_URL = 'https://api.sdkwork.com'
+export const PRODUCTION_GATEWAY_URL = 'https://api.aidaxuesheng.com'

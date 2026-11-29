@@ -30,7 +30,7 @@ export const IAM_FRONTEND_MODEL_CONFIG_FILENAME = 'frontend-model-config.json'
 export const IAM_FRONTEND_MODEL_CONFIG_VERSION = 1
 
 /** Default app-api path of the front-end model configuration. */
-export const DEFAULT_FRONTEND_MODEL_CONFIG_URL = 'https://api.birdcoder.com/app/v3/api/ai/frontend_config'
+export const DEFAULT_FRONTEND_MODEL_CONFIG_URL = 'https://api.aidaxuesheng.com/app/v3/api/ai/frontend_config'
 
 /** Size bound for the projected document. */
 const MAX_DOCUMENT_BYTES = 4 * 1024 * 1024

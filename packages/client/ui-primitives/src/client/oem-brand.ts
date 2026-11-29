@@ -17,9 +17,9 @@ export const DEFAULT_BRAND_NAME = '学伴AI'
 /** Vendor rendered on surfaces that name the publisher when the page carries no OEM projection. */
 export const DEFAULT_COMPANY_NAME = 'SDKWork'
 /** SDKWork IAM app-api origin shipped when the page carries no OEM projection. */
-export const DEFAULT_IAM_BASE_URL = 'https://api.birdcoder.com'
+export const DEFAULT_IAM_BASE_URL = 'https://api.aidaxuesheng.com'
 /** Hosted SDKWork IAM authorization origin shipped when the page carries no OEM projection. */
-export const DEFAULT_IAM_AUTHORIZE_BASE_URL = 'https://platform.birdcoder.com'
+export const DEFAULT_IAM_AUTHORIZE_BASE_URL = 'https://platform.aidaxuesheng.com'
 /** OAuth client the desktop browser login presents when the page carries no OEM projection: the shipped brand's deep-link scheme. */
 export const DEFAULT_IAM_CLIENT_ID = 'daxuedazi'
 /** Deep-link callback the hosted IAM login returns through when the page carries no OEM projection. */

@@ -13,11 +13,11 @@ const RESPONSE = {
     name: 'Birdcoder',
     vendor: 'SDKWork',
     appKey: 'birdcoder',
-    iconUrl: 'https://cdn.sdkwork.com/icon.png',
-    websiteUrl: 'https://sdkwork.com/apps/sdkwork-birdcoder',
-    supportUrl: 'https://sdkwork.com/support',
-    privacyPolicyUrl: 'https://sdkwork.com/privacy',
-    termsOfServiceUrl: 'https://sdkwork.com/terms',
+    iconUrl: 'https://cdn.aidaxuesheng.com/icon.png',
+    websiteUrl: 'https://aidaxuesheng.com/apps/sdkwork-birdcoder',
+    supportUrl: 'https://aidaxuesheng.com/support',
+    privacyPolicyUrl: 'https://aidaxuesheng.com/privacy',
+    termsOfServiceUrl: 'https://aidaxuesheng.com/terms',
   },
 }
 

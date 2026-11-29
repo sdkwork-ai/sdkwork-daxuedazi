@@ -10,7 +10,7 @@
  * This module declares the development tier for the Electron child instead:
  * inherited production identity, gateway, and token values are dropped and the
  * canonical development identity keys are set, so the child Host resolves
- * `http://api-dev.birdcoder.com` whether its profile directory sits inside the
+ * `http://api-dev.aidaxuesheng.com` whether its profile directory sits inside the
  * checkout or in an inherited `DSH_HOME`.
  *
  * The credential-store application code is always declared, because that is the

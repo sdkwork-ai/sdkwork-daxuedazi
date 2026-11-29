@@ -60,7 +60,7 @@ describe('relay catalog policy publication', () => {
     expect(model?.provider).toBe(PROVIDER)
     expect(model?.id).toBe('vendor/future-model')
     expect(model?.name).toBe('vendor/future-model')
-    expect(model?.baseUrl).toContain('birdcoder')
+    expect(model?.baseUrl).toContain('aidaxuesheng')
     expect(model?.contextWindow).toBeGreaterThan(0)
   })
 

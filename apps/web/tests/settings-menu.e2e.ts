@@ -157,7 +157,7 @@ describe('web e2e: the settings rail menu', () => {
       'ui-sdkwork-env:',
       '  environment: testing',
       '  testing:',
-      '    apiBaseUrl: https://api.staging.sdkwork.com',
+      '    apiBaseUrl: https://api.staging.aidaxuesheng.com',
       '    appKey: sdkwork-birdcoder-test',
       '    accessToken: env-token',
       '',

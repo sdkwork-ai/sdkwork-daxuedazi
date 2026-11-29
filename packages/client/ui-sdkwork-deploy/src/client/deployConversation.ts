@@ -78,7 +78,7 @@ const BUILD_OUTPUT_CANDIDATES = ['dist', 'build', 'out', '.output', 'public']
  * The shipped brand's app-domain base. Used only when the platform exposes no
  * suffix catalog yet; the platform's own `appDomainSuffixes` always wins.
  */
-const DEFAULT_APP_DOMAIN_SUFFIX = 'birdcoder.com'
+const DEFAULT_APP_DOMAIN_SUFFIX = 'aidaxuesheng.com'
 
 /**
  * Publish one project from the conversation.

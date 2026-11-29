@@ -20,9 +20,9 @@ it('projects only safe account fields and refuses non-browser authorization sche
 
 it('admits development HTTP platform links only with the development flag', () => {
   const devState = {
-    links: { usageUrl: 'http://platform-dev.birdcoder.com/usage', topUpUrl: 'http://platform-dev.birdcoder.com/top_up' },
+    links: { usageUrl: 'http://platform-dev.aidaxuesheng.com/usage', topUpUrl: 'http://platform-dev.aidaxuesheng.com/top_up' },
     status: 'signed-out',
-    attempt: { id: 'test', phase: 'waiting-browser', authorizeUrl: 'http://platform-dev.birdcoder.com/dsh/authorize' },
+    attempt: { id: 'test', phase: 'waiting-browser', authorizeUrl: 'http://platform-dev.aidaxuesheng.com/dsh/authorize' },
   }
   expect(accountView(devState, true)).toMatchObject({ status: 'signed-out' })
   expect(() => accountView(devState)).toThrow()

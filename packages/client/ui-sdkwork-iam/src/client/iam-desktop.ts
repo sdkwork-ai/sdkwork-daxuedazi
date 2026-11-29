@@ -1,6 +1,6 @@
 /**
  * Desktop browser-login adapter for SDKWork IAM: the hosted
- * `platform.birdcoder.com` authorization page returns through the registered
+ * `platform.aidaxuesheng.com` authorization page returns through the registered
  * deep-link callback (shipped default `birdcoder://auth/callback`), and the
  * code is redeemed through the generated app SDK's
  * `oauth.desktopSessions.create`.
@@ -279,7 +279,7 @@ export interface CreateIamDesktopLoginOptions {
    * listener (or the loopback listener cannot start).
    */
   redirectUri: string
-  /** Hosted IAM authorization origin, e.g. `https://platform.birdcoder.com`. */
+  /** Hosted IAM authorization origin, e.g. `https://platform.aidaxuesheng.com`. */
   authorizeBaseUrl: string
   /** IAM app-api origin used for the desktop-session exchange. */
   baseUrl: string

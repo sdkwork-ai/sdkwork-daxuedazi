@@ -116,7 +116,7 @@ const LANE_WIRING: readonly { readonly file: string; readonly token: string; rea
   },
   {
     file: 'apps/desktop/scripts/pack-local-packages.ts',
-    token: 'assertWebBuildEnvironment(readWebBuildEnvironment(root)',
+    token: 'assertClientBuildEnvironmentIgnoringGitDirty(record.environment, environment)',
     why: 'a release must refuse a page a development lane baked',
   },
 ]
@@ -337,18 +337,18 @@ function checkLauncherIdentity(root: string, failures: string[]): number {
   const checks = [
     [online, 'PRODUCTION_LANE_PROFILE', 'the online lane must derive from the shared production profile'],
     [development, 'DEVELOPMENT_LANE_PROFILE', 'the development lane must derive from the shared development profile'],
-    [online, 'api.sdkwork.com', 'the online lane still names the release gateway'],
+    [online, 'api.aidaxuesheng.com', 'the online lane still names the release gateway'],
   ] as const
   for (const [text, token, why] of checks) {
     if (!text.includes(token)) failures.push(`lane isolation: ${why} (missing ${JSON.stringify(token)})`)
   }
-  for (const stale of ['api.birdcoder.com', "'standalone.production'"]) {
-    if (online.includes(stale)) {
-      failures.push(`lane isolation: apps/desktop/scripts/online-debug-launch.ts still restates ${stale}; `
-        + 'a packaged release bakes cloud.production and the online lane must mirror it')
-    }
+  // The release and standalone gateways share the aidaxuesheng.com origin now, so
+  // the only restatement left to refuse is the other lane's profile id.
+  if (online.includes("'standalone.production'")) {
+    failures.push("lane isolation: apps/desktop/scripts/online-debug-launch.ts still restates 'standalone.production'; "
+      + 'a packaged release bakes cloud.production and the online lane must mirror it')
   }
-  return checks.length + 2
+  return checks.length + 1
 }
 
 /**

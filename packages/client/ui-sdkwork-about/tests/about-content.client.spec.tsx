@@ -27,7 +27,7 @@ const LOCAL: AboutLocalFacts = {
   commit: '0123456789abcdef',
   dirty: true,
   appId: '382429273778032640',
-  apiBaseUrl: 'https://api.birdcoder.com',
+  apiBaseUrl: 'https://api.aidaxuesheng.com',
   environment: 'production',
   appMode: 'web',
 }
@@ -43,11 +43,11 @@ const APPLICATION: AboutInstallationFacts = {
     name: 'Birdcoder',
     vendor: 'SDKWork',
     appKey: 'birdcoder',
-    iconUrl: 'https://cdn.sdkwork.com/apps/sdkwork-birdcoder/assets/icon-1024.png',
-    websiteUrl: 'https://www.birdcoder.com',
-    supportUrl: 'https://www.birdcoder.com/docs/support',
-    privacyPolicyUrl: 'https://www.birdcoder.com/docs/privacy',
-    termsOfServiceUrl: 'https://www.birdcoder.com/docs/terms',
+    iconUrl: 'https://cdn.aidaxuesheng.com/apps/sdkwork-birdcoder/assets/icon-1024.png',
+    websiteUrl: 'https://www.aidaxuesheng.com',
+    supportUrl: 'https://www.aidaxuesheng.com/docs/support',
+    privacyPolicyUrl: 'https://www.aidaxuesheng.com/docs/privacy',
+    termsOfServiceUrl: 'https://www.aidaxuesheng.com/docs/terms',
   },
 }
 
@@ -277,22 +277,22 @@ describe('AboutContent', () => {
           ...APPLICATION,
           product: {
             ...APPLICATION.product,
-            websiteUrl: 'https://sdkwork.com/apps/sdkwork-birdcoder',
-            supportUrl: 'https://sdkwork.com/support',
-            privacyPolicyUrl: 'https://sdkwork.com/privacy',
-            termsOfServiceUrl: 'https://sdkwork.com/terms',
+            websiteUrl: 'https://aidaxuesheng.com/apps/sdkwork-birdcoder',
+            supportUrl: 'https://aidaxuesheng.com/support',
+            privacyPolicyUrl: 'https://aidaxuesheng.com/privacy',
+            termsOfServiceUrl: 'https://aidaxuesheng.com/terms',
           },
         },
       },
     })
     expect(screen.getByRole('link', { name: /官网/ }).getAttribute('href'))
-      .toBe('https://sdkwork.com/apps/sdkwork-birdcoder')
+      .toBe('https://aidaxuesheng.com/apps/sdkwork-birdcoder')
     expect(screen.getByRole('link', { name: /支持/ }).getAttribute('href'))
-      .toBe('https://sdkwork.com/support')
+      .toBe('https://aidaxuesheng.com/support')
     expect(screen.getByRole('link', { name: /隐私政策/ }).getAttribute('href'))
-      .toBe('https://sdkwork.com/privacy')
+      .toBe('https://aidaxuesheng.com/privacy')
     expect(screen.getByRole('link', { name: /服务条款/ }).getAttribute('href'))
-      .toBe('https://sdkwork.com/terms')
+      .toBe('https://aidaxuesheng.com/terms')
   })
 
   it('falls back when a platform link is not a plain web destination', () => {
@@ -304,7 +304,7 @@ describe('AboutContent', () => {
           product: {
             ...APPLICATION.product,
             websiteUrl: 'javascript:alert(1)',
-            supportUrl: 'https://user:secret@www.birdcoder.com/docs/support',
+            supportUrl: 'https://user:secret@www.aidaxuesheng.com/docs/support',
           },
         },
       },

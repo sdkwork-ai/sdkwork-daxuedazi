@@ -434,8 +434,8 @@ it('keeps a rejected token for the next mounted account service while none is mo
 it('restricts platform destinations to the configured origin and route', () => {
   expect(() => platformOrigin('http://localhost:8081', false)).toThrow()
   expect(platformOrigin('http://localhost:8081', true)).toBe('http://localhost:8081')
-  expect(() => platformOrigin('http://platform-dev.birdcoder.com', false)).toThrow()
-  expect(platformOrigin('http://platform-dev.birdcoder.com', false, true)).toBe('http://platform-dev.birdcoder.com')
+  expect(() => platformOrigin('http://platform-dev.aidaxuesheng.com', false)).toThrow()
+  expect(platformOrigin('http://platform-dev.aidaxuesheng.com', false, true)).toBe('http://platform-dev.aidaxuesheng.com')
   expect(() => platformOrigin('http://example.com', true)).toThrow()
   expect(() => browserUrl('https://evil.test/dsh/authorized', 'https://platform.deepseek.com', '/dsh/authorized')).toThrow()
   expect(() => browserUrl('https://platform.deepseek.com/other', 'https://platform.deepseek.com', '/dsh/authorized')).toThrow()
@@ -443,22 +443,22 @@ it('restricts platform destinations to the configured origin and route', () => {
 
 it('accepts the configured application origin as the hosted login callback', () => {
   expect(loginOrigin('http://127.0.0.1:7780')).toBe('http://127.0.0.1:7780')
-  expect(() => loginOrigin('https://birdcoder.com')).toThrow('account: protocol')
-  expect(loginOrigin('https://birdcoder.com', ['https://birdcoder.com'])).toBe('https://birdcoder.com')
-  expect(() => loginOrigin('https://www.birdcoder.com', ['https://birdcoder.com'])).toThrow('account: protocol')
-  expect(() => loginOrigin('https://birdcoder.com/app', ['https://birdcoder.com'])).toThrow('account: protocol')
-  expect(() => loginOrigin('https://user@birdcoder.com', ['https://birdcoder.com'])).toThrow('account: protocol')
-  expect(applicationOrigin('https://birdcoder.com', false)).toBe('https://birdcoder.com')
-  expect(() => applicationOrigin('http://birdcoder.com', false)).toThrow(/HTTPS origins/)
+  expect(() => loginOrigin('https://aidaxuesheng.com')).toThrow('account: protocol')
+  expect(loginOrigin('https://aidaxuesheng.com', ['https://aidaxuesheng.com'])).toBe('https://aidaxuesheng.com')
+  expect(() => loginOrigin('https://www.aidaxuesheng.com', ['https://aidaxuesheng.com'])).toThrow('account: protocol')
+  expect(() => loginOrigin('https://aidaxuesheng.com/app', ['https://aidaxuesheng.com'])).toThrow('account: protocol')
+  expect(() => loginOrigin('https://user@aidaxuesheng.com', ['https://aidaxuesheng.com'])).toThrow('account: protocol')
+  expect(applicationOrigin('https://aidaxuesheng.com', false)).toBe('https://aidaxuesheng.com')
+  expect(() => applicationOrigin('http://aidaxuesheng.com', false)).toThrow(/HTTPS origins/)
   expect(applicationOrigin('http://127.0.0.1:7780', true)).toBe('http://127.0.0.1:7780')
 })
 
 it('uses the hosted application origin as redirect_uri and completes the callback', async () => {
   const f = await fixture(undefined, {}, false, {}, 'https://api.deepseek.com', undefined, '', null, 30_000,
-    ['https://birdcoder.com'])
-  await f.account.startSignIn(clientMetadata(), 'https://birdcoder.com', 'web')
+    ['https://aidaxuesheng.com'])
+  await f.account.startSignIn(clientMetadata(), 'https://aidaxuesheng.com', 'web')
   const waiting = await f.wait('waiting-browser')
-  expect(f.init().redirect_uri).toBe('https://birdcoder.com/oauth/callback')
+  expect(f.init().redirect_uri).toBe('https://aidaxuesheng.com/oauth/callback')
   expect(waiting.attempt?.authorizeUrl).toContain('/dsh/authorize')
   // The registered callback route lives on the Host server, so a loopback
   // request with the attempt's state settles the same attempt.
@@ -469,7 +469,7 @@ it('uses the hosted application origin as redirect_uri and completes the callbac
 
 it('refuses a hosted callback origin the deployment did not configure', async () => {
   const f = await fixture()
-  await expect(f.account.startSignIn(clientMetadata(), 'https://birdcoder.com', 'web'))
+  await expect(f.account.startSignIn(clientMetadata(), 'https://aidaxuesheng.com', 'web'))
     .rejects.toThrow('account: protocol')
   expect((await f.account.getState()).attempt).toBeNull()
 })

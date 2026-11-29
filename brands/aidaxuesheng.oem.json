@@ -1,0 +1,58 @@
+{
+  "brand": {
+    "name": "学伴AI"
+  },
+  "application": {
+    "origins": [
+      "https://aidaxuesheng.com",
+      "https://www.aidaxuesheng.com",
+      "https://harness.aidaxuesheng.com"
+    ]
+  },
+  "sdkwork": {
+    "iamClientId": "aidaxuesheng",
+    "iamRedirectUri": "aidaxuesheng://auth/callback"
+  },
+  "environments": {
+    "development": {
+      "sdkwork": {
+        "iamBaseUrl": "http://api-dev.aidaxuesheng.com",
+        "iamAuthorizeBaseUrl": "http://platform-dev.aidaxuesheng.com"
+      },
+      "deepseek": {
+        "platformOrigin": "http://platform-dev.aidaxuesheng.com",
+        "inferenceOrigin": "http://api-dev.aidaxuesheng.com"
+      }
+    },
+    "testing": {
+      "sdkwork": {
+        "iamBaseUrl": "https://api-test.aidaxuesheng.com",
+        "iamAuthorizeBaseUrl": "https://platform-test.aidaxuesheng.com"
+      },
+      "deepseek": {
+        "platformOrigin": "https://platform-test.aidaxuesheng.com",
+        "inferenceOrigin": "https://api-test.aidaxuesheng.com"
+      }
+    },
+    "staging": {
+      "sdkwork": {
+        "iamBaseUrl": "https://api-staging.aidaxuesheng.com",
+        "iamAuthorizeBaseUrl": "https://platform-staging.aidaxuesheng.com"
+      },
+      "deepseek": {
+        "platformOrigin": "https://platform-staging.aidaxuesheng.com",
+        "inferenceOrigin": "https://api-staging.aidaxuesheng.com"
+      }
+    },
+    "production": {
+      "sdkwork": {
+        "iamBaseUrl": "https://api.aidaxuesheng.com",
+        "iamAuthorizeBaseUrl": "https://platform.aidaxuesheng.com"
+      },
+      "deepseek": {
+        "platformOrigin": "https://platform.aidaxuesheng.com",
+        "inferenceOrigin": "https://api.aidaxuesheng.com"
+      }
+    }
+  }
+}

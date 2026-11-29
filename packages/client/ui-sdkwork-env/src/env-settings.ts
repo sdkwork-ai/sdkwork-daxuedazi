@@ -94,11 +94,14 @@ function resolveLocalGatewayUrl(): string | undefined {
   return candidate ? candidate.replace(/\/+$/u, '') : undefined
 }
 
-/** The API gateway origin default per environment: `api-<tier>.birdcoder.com` off production, bare `api.birdcoder.com` in production. */
+/**
+ * The API gateway origin default per environment: `api-<tier>.aidaxuesheng.com`
+ * off production, bare `api.aidaxuesheng.com` in production.
+ */
 const DEFAULT_API_BASE_URL: Record<SdkworkEnvironment, string> = {
-  development: resolveLocalGatewayUrl() ?? 'http://api-dev.birdcoder.com',
-  testing: 'https://api-test.birdcoder.com',
-  production: 'https://api.birdcoder.com',
+  development: resolveLocalGatewayUrl() ?? 'http://api-dev.aidaxuesheng.com',
+  testing: 'https://api-test.aidaxuesheng.com',
+  production: 'https://api.aidaxuesheng.com',
 }
 
 /**
@@ -109,9 +112,9 @@ const DEFAULT_API_BASE_URL: Record<SdkworkEnvironment, string> = {
  * not the IM product API.
  */
 const DEFAULT_IM_API_BASE_URL: Record<SdkworkEnvironment, string> = {
-  development: 'http://api-dev.birdcoder.com',
-  testing: 'https://api-test.birdcoder.com',
-  production: 'https://api.birdcoder.com',
+  development: 'http://api-dev.aidaxuesheng.com',
+  testing: 'https://api-test.aidaxuesheng.com',
+  production: 'https://api.aidaxuesheng.com',
 }
 
 /**
@@ -124,9 +127,9 @@ const DEFAULT_IM_API_BASE_URL: Record<SdkworkEnvironment, string> = {
  * browser login and its sign-out page stay on one origin.
  */
 const DEFAULT_CLOUD_ROUTER_URL: Record<SdkworkEnvironment, string> = {
-  development: 'http://router-dev.sdkwork.com:3905',
-  testing: 'https://router-test.sdkwork.com',
-  production: 'https://router.sdkwork.com',
+  development: 'http://router-dev.aidaxuesheng.com:3905',
+  testing: 'https://router-test.aidaxuesheng.com',
+  production: 'https://router.aidaxuesheng.com',
 }
 
 function profileFields(

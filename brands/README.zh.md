@@ -4,7 +4,7 @@
 
 每个应用品牌一份 JSON 文件。品牌是一个已安装应用的完整身份：它拥有的 Harness home、Electron 产品名、回环 Web 端口、URL scheme、桌面命令、更新缓存目录与产物命名。由本仓库构建的两个品牌之所以能并排安装、运行、更新和卸载，正是因为上述值无一共用。
 
-`daxuedazi.json` 是出厂品牌，打包脚本与 Electron 外壳默认派生的一切都来自它；`birdcoder.json` 仍是本仓库可以打包的第二个品牌，两者不共用任何已安装身份。下面的 [OEM 自有内容清单](#oem-owned-surfaces) 列出每次 upstream 合并必须保留的每个文件，`pnpm run verify-oem-identity` 会在每次合并后校验它。
+`daxuedazi.json` 是出厂品牌，打包脚本与 Electron 外壳默认派生的一切都来自它；`birdcoder.json` 仍是本仓库可以打包的第二个品牌；`aidaxuesheng.json` 是 aidaxuesheng.com 部署的 OEM 落地品牌：独立的 home（`~/.aidaxuesheng`）、应用标识、`aidaxuesheng` scheme 与命令、端口块与发布仓库，并由 `aidaxuesheng.oem.json` 固定该部署的 profile。三者不共用任何已安装身份。下面的 [OEM 自有内容清单](#oem-owned-surfaces) 列出每次 upstream 合并必须保留的每个文件，`pnpm run verify-oem-identity` 会在每次合并后校验它。
 
 ## 文件
 
@@ -63,13 +63,13 @@
 
 回环端口和 home 一样按品牌配置。一个品牌从 `desktop.webPort` 起拥有九个连续端口，因此两个已安装应用、它们的两个源码通道以及每条通道的调试端口都不会争用同一个监听端口或调试端口：
 
-| 偏移 | 归属 | 出厂品牌 | 第二个品牌 |
-|---|---|---|---|
-| `+0` | 已安装外壳的 Web 应用 | `19400` | `19387` |
-| `+1` | `pnpm dev:desktop` 的 Web 应用 | `19401` | `19388` |
-| `+2` | `pnpm dev:desktop:online` 的 Web 应用 | `19402` | `19389` |
-| `+3`-`+5` | `dev:desktop` 的 Main、Renderer 与 Host inspector | `19403`-`19405` | `19390`-`19392` |
-| `+6`-`+8` | `dev:desktop:online` 的 Main、Renderer 与 Host inspector | `19406`-`19408` | `19393`-`19395` |
+| 偏移 | 归属 | 出厂品牌 | 第二个品牌 | OEM 落地品牌 |
+|---|---|---|---|---|
+| `+0` | 已安装外壳的 Web 应用 | `19400` | `19387` | `19440` |
+| `+1` | `pnpm dev:desktop` 的 Web 应用 | `19401` | `19388` | `19441` |
+| `+2` | `pnpm dev:desktop:online` 的 Web 应用 | `19402` | `19389` | `19442` |
+| `+3`-`+5` | `dev:desktop` 的 Main、Renderer 与 Host inspector | `19403`-`19405` | `19390`-`19392` | `19443`-`19445` |
+| `+6`-`+8` | `dev:desktop:online` 的 Main、Renderer 与 Host inspector | `19406`-`19408` | `19393`-`19395` | `19446`-`19448` |
 
 因此两个品牌的首端口至少相差九个端口。这不靠评审记住：`brandPortCollisions` 读取 `brands/` 下的每份清单，端口块重叠时打包直接失败；`verify-oem-identity` 在上游同步时以冲突的一对品牌与两段范围报错；`apps/desktop/tests/development-identity.spec.ts` 锁定出厂端口集合。只有当某次启动显式指定端口时，通道才会离开自己的端口块：`DSH_DESKTOP_HOST_WEB_PORT`、`DSH_DESKTOP_MAIN_INSPECT_PORT`、`DSH_DESKTOP_RENDERER_DEBUG_PORT` 与 `DSH_DESKTOP_HOST_INSPECT_PORT`。
 

@@ -7,7 +7,7 @@
  * deployed online environment. The identity and gateway keys are forced to the
  * cloud production deployment (SDKWORK-SPECS ENVIRONMENT_SPEC section 5.1 and
  * PNPM_SCRIPT_SPEC section 3.1: `prod` targets `cloud.production`, whose gateway
- * is the bare role host `https://api.sdkwork.com`), which is exactly what a
+ * is the bare role host `https://api.aidaxuesheng.com`), which is exactly what a
  * packaged release bakes from `.env.cloud.production`. The launched application
  * and the client build therefore reach the release's deployment no matter what
  * the inheriting shell carries. The credential-store application code is forced

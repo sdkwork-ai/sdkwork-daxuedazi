@@ -1,8 +1,8 @@
 /**
  * SDKWork bootstrap env glue for the harness app bins: resolve the deployment
  * profile the launch environment declares, apply the source/dev vs packaged
- * gateway (`pnpm dsh web` / `pnpm desktop:dev` → `api-dev.birdcoder.com`,
- * packaged/npx/container → `api.birdcoder.com`), and ensure a bootstrap
+ * gateway (`pnpm dsh web` / `pnpm desktop:dev` → `api-dev.aidaxuesheng.com`,
+ * packaged/npx/container → `api.aidaxuesheng.com`), and ensure a bootstrap
  * access token in the user-private credential bundle, reusing
  * `@sdkwork/iam-credential-entry` for token generation and env-file parsing.
  * Token generation follows sdkwork-specs `ENVIRONMENT_SPEC.md` section 6.1:
@@ -144,20 +144,20 @@ export const REGISTERED_ENV_FILE = '.sdkwork.local.env'
 /** Tracked development env materialization at the repository root. */
 export const SDKWORK_DEVELOPMENT_ENV_FILE = '.env.standalone.development'
 
-/** Development platform API gateway origin (`api-<tier>.birdcoder.com` off production). */
-export const SDKWORK_DEVELOPMENT_GATEWAY_URL = 'http://api-dev.birdcoder.com'
+/** Development platform API gateway origin (`api-<tier>.aidaxuesheng.com` off production). */
+export const SDKWORK_DEVELOPMENT_GATEWAY_URL = 'http://api-dev.aidaxuesheng.com'
 
-/** Test platform API gateway origin (`api-<tier>.birdcoder.com` off production). */
-export const SDKWORK_TEST_GATEWAY_URL = 'https://api-test.birdcoder.com'
+/** Test platform API gateway origin (`api-<tier>.aidaxuesheng.com` off production). */
+export const SDKWORK_TEST_GATEWAY_URL = 'https://api-test.aidaxuesheng.com'
 
-/** Staging platform API gateway origin (`api-<tier>.birdcoder.com` off production). */
-export const SDKWORK_STAGING_GATEWAY_URL = 'https://api-staging.birdcoder.com'
+/** Staging platform API gateway origin (`api-<tier>.aidaxuesheng.com` off production). */
+export const SDKWORK_STAGING_GATEWAY_URL = 'https://api-staging.aidaxuesheng.com'
 
 /** Demo platform API gateway origin, the isolated demonstration tier. */
-export const SDKWORK_DEMO_GATEWAY_URL = 'https://api-demo.birdcoder.com'
+export const SDKWORK_DEMO_GATEWAY_URL = 'https://api-demo.aidaxuesheng.com'
 
-/** Production platform API gateway origin (bare `api.birdcoder.com`). */
-export const SDKWORK_PRODUCTION_GATEWAY_URL = 'https://api.birdcoder.com'
+/** Production platform API gateway origin (bare `api.aidaxuesheng.com`). */
+export const SDKWORK_PRODUCTION_GATEWAY_URL = 'https://api.aidaxuesheng.com'
 
 /** SDKWork surface URL keys whose first non-empty value defines the target SDK origin. */
 const SDKWORK_BASE_URL_KEYS = [

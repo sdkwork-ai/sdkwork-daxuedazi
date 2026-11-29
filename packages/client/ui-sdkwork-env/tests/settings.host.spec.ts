@@ -46,7 +46,7 @@ describe('ui-sdkwork-env host', () => {
     // The Web build injects `__DSH_SDKWORK_ENV__` from the committed env file, so
     // the Host must not publish a second, runtime-resolved copy over it.
     vi.stubEnv('SDKWORK_BIRDCODER_ENVIRONMENT', 'production')
-    vi.stubEnv('SDKWORK_BIRDCODER_PLATFORM_API_GATEWAY_HTTP_URL', 'https://api.example.sdkwork.com')
+    vi.stubEnv('SDKWORK_BIRDCODER_PLATFORM_API_GATEWAY_HTTP_URL', 'https://api.example.aidaxuesheng.com')
     vi.stubEnv('SDKWORK_ACCESS_TOKEN', 'boot-token')
     onTestFinished(() => { vi.unstubAllEnvs() })
     const ctx = new Context()

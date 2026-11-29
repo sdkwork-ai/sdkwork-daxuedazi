@@ -20,10 +20,10 @@ export const APP_DOWNLOAD_URL_FIELD = 'appDownloadUrl'
 export const MINI_PROGRAM_URL_FIELD = 'miniProgramUrl'
 
 /** Shipped mobile App download page (the application root the mobile clients publish under). */
-export const DEFAULT_APP_DOWNLOAD_URL = 'https://sdkwork.com/apps/sdkwork-birdcoder2'
+export const DEFAULT_APP_DOWNLOAD_URL = 'https://aidaxuesheng.com/apps/sdkwork-birdcoder2'
 
 /** Shipped WeChat mini-program page. */
-export const DEFAULT_MINI_PROGRAM_URL = 'https://sdkwork.com/apps/sdkwork-birdcoder2-mini-program'
+export const DEFAULT_MINI_PROGRAM_URL = 'https://aidaxuesheng.com/apps/sdkwork-birdcoder2-mini-program'
 
 /** Durable mobile-connection preferences. */
 export interface MobileConnectSettings {

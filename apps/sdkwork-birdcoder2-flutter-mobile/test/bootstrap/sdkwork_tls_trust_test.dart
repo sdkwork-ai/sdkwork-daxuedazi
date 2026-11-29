@@ -38,7 +38,7 @@ void main() {
         isReleaseMode: true,
         environment: const <String, String>{
           'SDKWORK_TLS_TRUST_MODE': 'insecure-dev',
-          'SDKWORK_TLS_TRUST_HOSTS': 'api-dev.sdkwork.com',
+          'SDKWORK_TLS_TRUST_HOSTS': 'api-dev.aidaxuesheng.com',
         },
       );
       expect(config.mode, SdkworkTlsTrustMode.strict);
@@ -70,14 +70,14 @@ void main() {
       final config = SdkworkTlsTrustConfig.fromEnvironment(
         isReleaseMode: false,
         environment: const <String, String>{
-          'SDKWORK_TLS_TRUST_HOSTS': 'api-dev.sdkwork.com,*.local.test',
+          'SDKWORK_TLS_TRUST_HOSTS': 'api-dev.aidaxuesheng.com,*.local.test',
         },
       );
-      expect(config.isHostAllowed('api-dev.sdkwork.com'), isTrue);
-      expect(config.isHostAllowed('API-DEV.SDKWORK.COM'), isTrue);
+      expect(config.isHostAllowed('api-dev.aidaxuesheng.com'), isTrue);
+      expect(config.isHostAllowed('API-DEV.AIDAXUESHENG.COM'), isTrue);
       expect(config.isHostAllowed('edge.local.test'), isTrue);
       expect(config.isHostAllowed('a.b.local.test'), isTrue);
-      expect(config.isHostAllowed('sdkwork.com'), isFalse);
+      expect(config.isHostAllowed('aidaxuesheng.com'), isFalse);
       expect(config.isHostAllowed('evil.test'), isFalse);
     });
 
@@ -94,11 +94,11 @@ void main() {
       final config = SdkworkTlsTrustConfig.fromEnvironment(
         isReleaseMode: false,
         environment: const <String, String>{
-          'SDKWORK_TLS_TRUST_HOSTS': '*.sdkwork.com',
+          'SDKWORK_TLS_TRUST_HOSTS': '*.aidaxuesheng.com',
         },
       );
-      expect(config.isHostAllowed('api-dev.sdkwork.com'), isTrue);
-      expect(config.isHostAllowed('sdkwork.com'), isFalse);
+      expect(config.isHostAllowed('api-dev.aidaxuesheng.com'), isTrue);
+      expect(config.isHostAllowed('aidaxuesheng.com'), isFalse);
     });
   });
 
@@ -132,13 +132,13 @@ void main() {
       final config = SdkworkTlsTrustConfig.fromEnvironment(
         isReleaseMode: false,
         environment: const <String, String>{
-          'SDKWORK_TLS_TRUST_HOSTS': 'api-dev.sdkwork.com',
+          'SDKWORK_TLS_TRUST_HOSTS': 'api-dev.aidaxuesheng.com',
         },
       );
       SdkworkTlsTrust.install(config);
       expect(SdkworkTlsTrust.installed, same(config));
       expect(HttpOverrides.current, isNotNull);
-      expect(SdkworkTlsTrust.installed!.isHostAllowed('api-dev.sdkwork.com'),
+      expect(SdkworkTlsTrust.installed!.isHostAllowed('api-dev.aidaxuesheng.com'),
           isTrue);
     });
   });

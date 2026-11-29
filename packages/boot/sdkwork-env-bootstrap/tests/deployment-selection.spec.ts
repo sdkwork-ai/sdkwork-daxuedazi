@@ -10,7 +10,7 @@ describe('withoutInheritedSdkworkDeployment', () => {
     const env: Record<string, string | undefined> = {
       PATH: '/bin',
       SDKWORK_PROFILE_ID: 'standalone.production',
-      SDKWORK_BIRDCODER_PLATFORM_API_GATEWAY_HTTP_URL: 'https://api.birdcoder.com',
+      SDKWORK_BIRDCODER_PLATFORM_API_GATEWAY_HTTP_URL: 'https://api.aidaxuesheng.com',
       SDKWORK_ACCESS_TOKEN: 'operator-token',
       SDKWORK_APP_ID: 'app_registered',
     }

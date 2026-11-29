@@ -76,7 +76,7 @@ it('ships the daxuedazi brand this application builds today', () => {
 
 it('gives every shipped brand its own port block', () => {
   const brands = readBrands(BRAND_DIRECTORY)
-  expect(brands.map(brand => brand.key)).toEqual(['birdcoder', 'daxuedazi'])
+  expect(brands.map(brand => brand.key)).toEqual(['aidaxuesheng', 'birdcoder', 'daxuedazi'])
   expect(brandPortCollisions(brands)).toEqual([])
   const shipped = shippedBrand()
   const moved = (webPort: number): typeof shipped => ({ ...shipped, key: 'moved', desktop: { ...shipped.desktop, webPort } })

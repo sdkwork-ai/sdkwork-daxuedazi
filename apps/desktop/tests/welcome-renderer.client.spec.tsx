@@ -110,19 +110,19 @@ describe('desktop welcome presentation', () => {
   it('opens a footer link through the shell bridge instead of navigating', () => {
     const view = mount('zh-CN')
     const [privacy] = view.api.footerLinks
-    expect(privacy).toMatchObject({ label: '隐私政策', href: 'https://sdkwork.com/privacy' })
+    expect(privacy).toMatchObject({ label: '隐私政策', href: 'https://aidaxuesheng.com/privacy' })
     expect(view.document.querySelectorAll('a')).toHaveLength(3)
     const anchor = screen.getByRole('link', { name: '隐私政策' })
     fireEvent.click(anchor)
-    expect(view.api.openExternal).toHaveBeenCalledExactlyOnceWith('https://sdkwork.com/privacy')
+    expect(view.api.openExternal).toHaveBeenCalledExactlyOnceWith('https://aidaxuesheng.com/privacy')
   })
 
   it('offers the English network-proxy guide outside the Chinese window', () => {
     const view = mount('en')
     expect(view.api.footerLinks.map(link => link.href)).toEqual([
-      'https://sdkwork.com/privacy',
-      'https://sdkwork.com/terms',
-      'https://docs.sdkwork.com/en/guide/network-proxy',
+      'https://aidaxuesheng.com/privacy',
+      'https://aidaxuesheng.com/terms',
+      'https://docs.aidaxuesheng.com/en/guide/network-proxy',
     ])
   })
 

@@ -152,7 +152,7 @@ describe('desktop redeem transport', () => {
     const serverReason = 'installation is not bound to a deploy application '
       + '(安装未绑定部署应用): the OAuth client\'s installation has no deployApplicationId'
     const fetchStub = vi.fn(async () => new Response(JSON.stringify({
-      type: 'https://docs.sdkwork.com/problems/40001',
+      type: 'https://docs.aidaxuesheng.com/problems/40001',
       title: 'Validation failed',
       status: 400,
       detail: serverReason,

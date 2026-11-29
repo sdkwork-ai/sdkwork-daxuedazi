@@ -7,12 +7,12 @@
     "tablet-android"
   ],
   "tabletOriginMode": "cross-origin",
-  "applicationPublicHttpUrl": "https://harness-demo.sdkwork.com",
-  "appApiBaseUrl": "https://api-demo.sdkwork.com",
-  "backendApiBaseUrl": "https://api-demo.sdkwork.com",
-  "appbaseAppApiBaseUrl": "https://api-demo.sdkwork.com",
-  "openApiBaseUrl": "https://api-demo.sdkwork.com",
-  "sdkBaseUrl": "https://api-demo.sdkwork.com",
+  "applicationPublicHttpUrl": "https://harness-demo.aidaxuesheng.com",
+  "appApiBaseUrl": "https://api-demo.aidaxuesheng.com",
+  "backendApiBaseUrl": "https://api-demo.aidaxuesheng.com",
+  "appbaseAppApiBaseUrl": "https://api-demo.aidaxuesheng.com",
+  "openApiBaseUrl": "https://api-demo.aidaxuesheng.com",
+  "sdkBaseUrl": "https://api-demo.aidaxuesheng.com",
   "appVersion": "0.1.0",
   "note": "Tablet WebView public runtime template. No secrets, tokens, database, or Redis settings."
 }

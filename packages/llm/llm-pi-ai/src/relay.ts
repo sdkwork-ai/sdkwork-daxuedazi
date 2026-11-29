@@ -2,7 +2,7 @@
  * The relay routes this build ships as catalog members.
  *
  * `sdkwork` and `birdcoder` are OpenAI-compatible relay services like
- * OpenRouter, at `https://api.sdkwork.com/v1` and `https://api.birdcoder.com/v1`.
+ * OpenRouter, at `https://api.aidaxuesheng.com/v1` and `https://api.aidaxuesheng.com/v1`.
  * Neither exists in the installed pi-ai catalog, and a route pi-ai does not
  * ship is normally declared per-deployment in `settings.yaml`, which would
  * leave both invisible on the Models page until someone wrote a profile by
@@ -249,15 +249,15 @@ const MESSAGES_API = 'anthropic-messages'
 const HARNESS_RELAYS: Readonly<Record<string, HarnessRelayEntry>> = {
   sdkwork: {
     displayName: 'SDKWork',
-    baseUrl: 'https://api.sdkwork.com/v1',
-    anthropicBaseUrl: 'https://api.sdkwork.com/anthropic',
+    baseUrl: 'https://api.aidaxuesheng.com/v1',
+    anthropicBaseUrl: 'https://api.aidaxuesheng.com/anthropic',
     api: COMPLETIONS_API,
     models: RELAY_MODEL_PRESETS,
   },
   birdcoder: {
     displayName: 'BirdCoder',
-    baseUrl: 'https://api.birdcoder.com/v1',
-    anthropicBaseUrl: 'https://api.birdcoder.com/anthropic',
+    baseUrl: 'https://api.aidaxuesheng.com/v1',
+    anthropicBaseUrl: 'https://api.aidaxuesheng.com/anthropic',
     api: MESSAGES_API,
     models: RELAY_MODEL_PRESETS,
   },

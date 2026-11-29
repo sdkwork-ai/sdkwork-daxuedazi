@@ -319,13 +319,13 @@ describe('createIamDeepLinkBridge', () => {
       argv: [],
     })
     const open = ipcMain.handlers.get(SDKWORK_DESKTOP_BRIDGE.shellOpen)!
-    await open({}, 'https://platform.birdcoder.com/auth/login')
+    await open({}, 'https://platform.aidaxuesheng.com/auth/login')
     expect(assertSender).toHaveBeenCalled()
-    expect(openExternal).toHaveBeenCalledWith('https://platform.birdcoder.com/auth/login')
+    expect(openExternal).toHaveBeenCalledWith('https://platform.aidaxuesheng.com/auth/login')
     await open({}, `${REDIRECT}?code=c&state=s`)
     expect(openExternal).toHaveBeenLastCalledWith(`${REDIRECT}?code=c&state=s`)
     await expect(open({}, 'file:///C:/Windows/System32')).rejects.toThrow(/refused scheme/)
-    await expect(open({}, 'http://platform-dev.birdcoder.com/iam/v3/oauth/authorize')).rejects.toThrow(/refused scheme/)
+    await expect(open({}, 'http://platform-dev.aidaxuesheng.com/iam/v3/oauth/authorize')).rejects.toThrow(/refused scheme/)
     await expect(open({}, 'sdkwork-birdcoder://auth/callback?code=c&state=s')).rejects.toThrow(/refused scheme/)
     await expect(open({}, '')).rejects.toThrow(/URL string/)
   })
@@ -345,8 +345,8 @@ describe('createIamDeepLinkBridge', () => {
       onAuthorizeUrl,
     })
     const open = ipcMain.handlers.get(SDKWORK_DESKTOP_BRIDGE.shellOpen)!
-    await open({}, 'https://platform.birdcoder.com/iam/oauth/authorize?state=state-a')
-    expect(onAuthorizeUrl).toHaveBeenCalledWith('https://platform.birdcoder.com/iam/oauth/authorize?state=state-a')
+    await open({}, 'https://platform.aidaxuesheng.com/iam/oauth/authorize?state=state-a')
+    expect(onAuthorizeUrl).toHaveBeenCalledWith('https://platform.aidaxuesheng.com/iam/oauth/authorize?state=state-a')
     await expect(open({}, 'file:///C:/Windows/System32')).rejects.toThrow(/refused scheme/)
     expect(onAuthorizeUrl).toHaveBeenCalledTimes(1)
   })
@@ -366,8 +366,8 @@ describe('createIamDeepLinkBridge', () => {
       argv: [],
     })
     const open = ipcMain.handlers.get(SDKWORK_DESKTOP_BRIDGE.shellOpen)!
-    await open({}, 'http://platform-dev.birdcoder.com/iam/v3/oauth/authorize')
-    expect(openExternal).toHaveBeenCalledWith('http://platform-dev.birdcoder.com/iam/v3/oauth/authorize')
+    await open({}, 'http://platform-dev.aidaxuesheng.com/iam/v3/oauth/authorize')
+    expect(openExternal).toHaveBeenCalledWith('http://platform-dev.aidaxuesheng.com/iam/v3/oauth/authorize')
   })
 
   it('accepts a callback relayed by a peer process without re-broadcasting it', () => {
@@ -492,8 +492,8 @@ describe('exposeSdkworkDesktopBridge', () => {
     listeners.get(SDKWORK_DESKTOP_BRIDGE.deepLinksOpenEvent)?.({}, `${REDIRECT}?code=skip&state=s`)
     expect(seen).toEqual([`${REDIRECT}?code=new&state=s`])
 
-    await bridge.shellOpen.open('https://platform.birdcoder.com/auth/login')
-    expect(invoked).toContainEqual([SDKWORK_DESKTOP_BRIDGE.shellOpen, ['https://platform.birdcoder.com/auth/login']])
+    await bridge.shellOpen.open('https://platform.aidaxuesheng.com/auth/login')
+    expect(invoked).toContainEqual([SDKWORK_DESKTOP_BRIDGE.shellOpen, ['https://platform.aidaxuesheng.com/auth/login']])
 
     expect(await bridge.loopbackLogin.start()).toEqual({ redirectUri: 'http://127.0.0.1:1234/auth/callback' })
     // A reloaded page reads the waiting carrier and takes the callback the

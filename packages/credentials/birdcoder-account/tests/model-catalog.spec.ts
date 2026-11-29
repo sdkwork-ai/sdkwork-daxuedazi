@@ -88,8 +88,8 @@ describe('front-end model configuration document', () => {
   })
 
   it('derives the app-api endpoint from a relay origin', () => {
-    expect(frontendModelConfigEndpoint('https://api.birdcoder.com/'))
-      .toBe('https://api.birdcoder.com/app/v3/api/ai/frontend_config')
+    expect(frontendModelConfigEndpoint('https://api.aidaxuesheng.com/'))
+      .toBe('https://api.aidaxuesheng.com/app/v3/api/ai/frontend_config')
   })
 
   it('reads both tokens from a readable session and refuses an encrypted one', async () => {
@@ -253,7 +253,7 @@ describe('desktop shell projection contract', () => {
     await writeFile(documentFile, JSON.stringify({
       version: 1,
       savedAt: '2026-11-23T02:00:00Z',
-      source: 'https://api.birdcoder.com/app/v3/api/ai/frontend_config',
+      source: 'https://api.aidaxuesheng.com/app/v3/api/ai/frontend_config',
       document: document({ revision: 44 }),
     }), 'utf8')
     const options = loaderOptions(dir, { documentFile })

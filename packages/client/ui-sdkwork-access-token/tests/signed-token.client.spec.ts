@@ -27,7 +27,7 @@ function jwt(header: Record<string, unknown>, claims: Record<string, unknown>): 
 /** The session fixture every case builds on. */
 function session(overrides: Partial<SdkworkSession> = {}): SdkworkSession {
   return {
-    baseUrl: 'https://api-dev.sdkwork.com',
+    baseUrl: 'https://api-dev.aidaxuesheng.com',
     accessToken: 'session-access',
     authToken: 'session-auth',
     userId: '42',
