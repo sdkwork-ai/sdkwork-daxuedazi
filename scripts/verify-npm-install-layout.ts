@@ -509,7 +509,6 @@ async function main(): Promise<void> {
       .filter(([name, versions]) => isDshPackage(name) && versions.has(sourceVersion))
       .map(([name]) => name),
   )
-  const index = buildDualDshRegistry(workspaceIndex, sourceVersion)
   const version = workspaceVersion(root)
   const release = buildRegistryIndex(root)
   assertRequiredPeerDeclared(release, SHARED_EXTERNAL_PACKAGE)
