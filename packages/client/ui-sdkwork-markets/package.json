@@ -85,6 +85,8 @@
     "@sdkwork/knowledgebase-app-sdk": "workspace:^",
     "@sdkwork/memory-app-sdk": "workspace:^",
     "@sdkwork/sdk-common": "workspace:^",
+    "@sdkwork/featured-contracts": "workspace:*",
+    "@sdkwork/featured-pc-react": "workspace:*",
     "@sdkwork/skills-app-sdk": "workspace:^",
     "@sdkwork/voice-app-sdk": "workspace:^",
     "@tailwindcss/node": "catalog:",
@@ -103,9 +105,5 @@
     "lib/types/**/*.d.ts.map",
     "lib/**/*.js.map",
     "src"
-  ],
-  "dependencies": {
-    "@sdkwork/featured-contracts": "workspace:*",
-    "@sdkwork/featured-pc-react": "workspace:*"
-  }
+  ]
 }

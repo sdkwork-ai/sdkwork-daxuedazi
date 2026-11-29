@@ -63,6 +63,9 @@
 * **版本族对齐**：上游把 dsh 一方包推进到 `0.2.3-alpha.3`，fork 自有 92 个包仍停在 `alpha.2`，会让 `verifyReleaseVersions` 拒绝单一 tag 发布；已全部对齐到 `0.2.3-alpha.3`（505 个非 private 成员同版本，0 偏差）。
 * **submodule 前移**：`plugins/dsh-im`（v5.10.0 → v5.11.0，8 提交）与 `plugins/dsh-better-sidebar`（→ v0.34.0-alpha.1，69 提交，含「适配 DSH 0.2.3-alpha.3 的 `/client` 入口」）更新到各自远端分支最新；其余三个已最新不动。
 * **依赖规范**：本地保持 `pnpm-workspace.yaml` 的 `../sdkwork-*` 相对路径与 `workspace:*`，release 仍按 `sdkwork-sources.manifest.json` + `agent.workflow.json` 双 pin 的 git 仓库依赖 checkout（40 个 pin 双记录 0 偏差），遵循 sdkwork-specs。本地 sibling 比 pin 新造成的 `verify-sdkwork-dependencies` 提示不在打包 lane 路径上，未前移未验证的 pin。
+* **打包门禁修复（main 上 Release 连续失败的真因）**：`Release (dsh)` / `Release (vendor)` 的 `pnpm install --frozen-lockfile` 报 `ERR_PNPM_OUTDATED_LOCKFILE` —— 根 `devDependencies` 缺 `pnpm-lock.yaml` 的根 importer 记录，且 `publint` 被 merge 丢失。已把 `dsh-tool-executor-native` / `dsh-tool-executor-ptc` 补入 lockfile 根 importer、`publint` 补回根 devDependencies（`scripts/publint-all.ts` 直接引用它）。同时 `patches/electron-updater@6.8.9.patch` 的 fork 版内容（新增 `sdkwork-daxuedazi-v` tag 前缀识别）与 lockfile 记录的补丁哈希不一致，已同步 `patchedDependencies` 与两处 `patch_hash=`。
+* **依赖放置策略修复**：`verify-package-dependencies` 在 177 个包上通过 0 违规 —— `ui-sdkwork-experts` 把 5 个非 Cordis peer 并为 devDependencies、`dsh-typert-protocol` 归入 dependencies；`ui-sdkwork-markets` 的两次方构建输入（`@sdkwork/featured-contracts`、`@sdkwork/featured-pc-react`）移入 devDependencies；`client/web` 补回 `dsh-client-ui-dockkit` / `dsh-client-ui-primitives` / `dsh-client-ui-slots` 的 devDependencies 声明；`dsh-session#SessionId`（纯字符串 brand 构造）与 `dsh-system-prompt#PERSONA_PREFIX_SECTION`（分节名常量）补入安全导出分类。
+* **版本门禁**：`release:verify --family dsh` 506 成员同版本、`--family vendor` 17 成员均通过，pack 顺序可解。
 
 ### 本仓库（sdkwork-daxuedazi）本次同步（2026-11-29）
 
