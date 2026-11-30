@@ -292,6 +292,102 @@
     {
       "path": "apps/desktop/renderer/assets/welcome-brand.svg",
       "reason": "Upstream welcome-window wordmark (its glyph paths spell the upstream name). The fork renders the BirdCoder raster lockup welcome-bird.png / welcome-bird-2x.png instead (AGENTS.md, \"BirdCoder brand assets\")."
+    },
+    {
+      "path": ".agents/notes/implemented/testing/2026-09-14-desktop-installed-update-materials.i18n.yaml",
+      "reason": "Retired together with the installed-update manual qualification suite (42cac85266, reason recorded on apps/desktop/scripts/installed-update-qualification.ts); upstream keeps shipping it, so every sync resurrects the files and the fork deletes them again."
+    },
+    {
+      "path": "apps/desktop/scripts/build-installed-update-worker.mjs",
+      "reason": "Retired together with the installed-update manual qualification suite (42cac85266, reason recorded on apps/desktop/scripts/installed-update-qualification.ts); upstream keeps shipping it, so every sync resurrects the files and the fork deletes them again."
+    },
+    {
+      "path": "apps/desktop/scripts/installed-update-identity.d.mts",
+      "reason": "Retired together with the installed-update manual qualification suite (42cac85266, reason recorded on apps/desktop/scripts/installed-update-qualification.ts); upstream keeps shipping it, so every sync resurrects the files and the fork deletes them again."
+    },
+    {
+      "path": "apps/desktop/scripts/installed-update-identity.mjs",
+      "reason": "Retired together with the installed-update manual qualification suite (42cac85266, reason recorded on apps/desktop/scripts/installed-update-qualification.ts); upstream keeps shipping it, so every sync resurrects the files and the fork deletes them again."
+    },
+    {
+      "path": "apps/desktop/scripts/installed-update-network.ps1",
+      "reason": "Retired together with the installed-update manual qualification suite (42cac85266, reason recorded on apps/desktop/scripts/installed-update-qualification.ts); upstream keeps shipping it, so every sync resurrects the files and the fork deletes them again."
+    },
+    {
+      "path": "apps/desktop/scripts/installed-update-package-content.ts",
+      "reason": "Retired together with the installed-update manual qualification suite (42cac85266, reason recorded on apps/desktop/scripts/installed-update-qualification.ts); upstream keeps shipping it, so every sync resurrects the files and the fork deletes them again."
+    },
+    {
+      "path": "apps/desktop/scripts/installed-update-publication.ts",
+      "reason": "Retired together with the installed-update manual qualification suite (42cac85266, reason recorded on apps/desktop/scripts/installed-update-qualification.ts); upstream keeps shipping it, so every sync resurrects the files and the fork deletes them again."
+    },
+    {
+      "path": "apps/desktop/scripts/installed-update-qualification.ts",
+      "reason": "Retired together with the installed-update manual qualification suite (42cac85266, reason recorded on apps/desktop/scripts/installed-update-qualification.ts); upstream keeps shipping it, so every sync resurrects the files and the fork deletes them again."
+    },
+    {
+      "path": "apps/desktop/scripts/installed-update-signature.d.mts",
+      "reason": "Retired together with the installed-update manual qualification suite (42cac85266, reason recorded on apps/desktop/scripts/installed-update-qualification.ts); upstream keeps shipping it, so every sync resurrects the files and the fork deletes them again."
+    },
+    {
+      "path": "apps/desktop/scripts/installed-update-signature.mjs",
+      "reason": "Retired together with the installed-update manual qualification suite (42cac85266, reason recorded on apps/desktop/scripts/installed-update-qualification.ts); upstream keeps shipping it, so every sync resurrects the files and the fork deletes them again."
+    },
+    {
+      "path": "apps/desktop/scripts/prepare-installed-update-application.ts",
+      "reason": "Retired together with the installed-update manual qualification suite (42cac85266, reason recorded on apps/desktop/scripts/installed-update-qualification.ts); upstream keeps shipping it, so every sync resurrects the files and the fork deletes them again."
+    },
+    {
+      "path": "apps/desktop/scripts/prepare-installed-update-bootstrap.ts",
+      "reason": "Retired together with the installed-update manual qualification suite (42cac85266, reason recorded on apps/desktop/scripts/installed-update-qualification.ts); upstream keeps shipping it, so every sync resurrects the files and the fork deletes them again."
+    },
+    {
+      "path": "apps/desktop/scripts/prepare-installed-update-network.ts",
+      "reason": "Retired together with the installed-update manual qualification suite (42cac85266, reason recorded on apps/desktop/scripts/installed-update-qualification.ts); upstream keeps shipping it, so every sync resurrects the files and the fork deletes them again."
+    },
+    {
+      "path": "apps/desktop/scripts/prepare-installed-update-runtime.ts",
+      "reason": "Retired together with the installed-update manual qualification suite (42cac85266, reason recorded on apps/desktop/scripts/installed-update-qualification.ts); upstream keeps shipping it, so every sync resurrects the files and the fork deletes them again."
+    },
+    {
+      "path": "apps/desktop/scripts/prepare-installed-update.ts",
+      "reason": "Retired together with the installed-update manual qualification suite (42cac85266, reason recorded on apps/desktop/scripts/installed-update-qualification.ts); upstream keeps shipping it, so every sync resurrects the files and the fork deletes them again."
+    },
+    {
+      "path": "apps/desktop/scripts/publish-installed-update.ts",
+      "reason": "Retired together with the installed-update manual qualification suite (42cac85266, reason recorded on apps/desktop/scripts/installed-update-qualification.ts); upstream keeps shipping it, so every sync resurrects the files and the fork deletes them again."
+    },
+    {
+      "path": "apps/desktop/scripts/verify-installed-update-package.ts",
+      "reason": "Retired together with the installed-update manual qualification suite (42cac85266, reason recorded on apps/desktop/scripts/installed-update-qualification.ts); upstream keeps shipping it, so every sync resurrects the files and the fork deletes them again."
+    },
+    {
+      "path": "apps/desktop/tests/installed-update-bootstrap.spec.ts",
+      "reason": "Retired together with the installed-update manual qualification suite (42cac85266, reason recorded on apps/desktop/scripts/installed-update-qualification.ts); upstream keeps shipping it, so every sync resurrects the files and the fork deletes them again."
+    },
+    {
+      "path": "apps/desktop/tests/installed-update-cos.spec.ts",
+      "reason": "Retired together with the installed-update manual qualification suite (42cac85266, reason recorded on apps/desktop/scripts/installed-update-qualification.ts); upstream keeps shipping it, so every sync resurrects the files and the fork deletes them again."
+    },
+    {
+      "path": "apps/desktop/tests/installed-update-network.spec.ts",
+      "reason": "Retired together with the installed-update manual qualification suite (42cac85266, reason recorded on apps/desktop/scripts/installed-update-qualification.ts); upstream keeps shipping it, so every sync resurrects the files and the fork deletes them again."
+    },
+    {
+      "path": "apps/desktop/tests/installed-update-packaging.spec.ts",
+      "reason": "Retired together with the installed-update manual qualification suite (42cac85266, reason recorded on apps/desktop/scripts/installed-update-qualification.ts); upstream keeps shipping it, so every sync resurrects the files and the fork deletes them again."
+    },
+    {
+      "path": "apps/desktop/tests/installed-update-qualification.spec.ts",
+      "reason": "Retired together with the installed-update manual qualification suite (42cac85266, reason recorded on apps/desktop/scripts/installed-update-qualification.ts); upstream keeps shipping it, so every sync resurrects the files and the fork deletes them again."
+    },
+    {
+      "path": "apps/desktop/tests/installed-update-runtime.spec.ts",
+      "reason": "Retired together with the installed-update manual qualification suite (42cac85266, reason recorded on apps/desktop/scripts/installed-update-qualification.ts); upstream keeps shipping it, so every sync resurrects the files and the fork deletes them again."
+    },
+    {
+      "path": "apps/desktop/tests/installed-update-signature.spec.ts",
+      "reason": "Retired together with the installed-update manual qualification suite (42cac85266, reason recorded on apps/desktop/scripts/installed-update-qualification.ts); upstream keeps shipping it, so every sync resurrects the files and the fork deletes them again."
     }
   ],
   "modifiedByFork": [

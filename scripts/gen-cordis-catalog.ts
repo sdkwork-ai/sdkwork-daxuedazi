@@ -1369,10 +1369,6 @@ export const TYPE_LINK_EXEMPTIONS: Readonly<Record<string, string>> = {
   // SDKWork API controllers: request/value contracts are owned by each
   // controller package's README, outside the subsystems catalog.
   SdkworkAppBuildStartRequest: 'owned by packages/api/sdkwork-app-build-controller/README.md',
-  SdkworkDeployRequestEvent: 'owned by packages/interaction/tool-sdkwork-deploy/README.md',
-  SdkworkDeployResult: 'owned by packages/interaction/tool-sdkwork-deploy/README.md',
-  SdkworkKnowledgeRequestEvent: 'owned by packages/interaction/tool-sdkwork-knowledge/README.md',
-  SdkworkKnowledgeResult: 'owned by packages/interaction/tool-sdkwork-knowledge/README.md',
   SdkworkAppBuildStartValue: 'owned by packages/api/sdkwork-app-build-controller/README.md',
   SdkworkAppBuildFrame: 'owned by packages/api/sdkwork-app-build-controller/README.md',
   SdkworkAppBuildCancelRequest: 'owned by packages/api/sdkwork-app-build-controller/README.md',

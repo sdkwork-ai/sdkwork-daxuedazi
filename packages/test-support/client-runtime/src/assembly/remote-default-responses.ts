@@ -67,15 +67,14 @@ export const remoteDefaultResponses: RemoteTable = {
     'botharness/channels': ok({ channels: [] }),
     'botharness/rosterGet': ok({ pins: [], hidden: [], muted: [], sectionOrder: [], sections: [], topOrder: undefined }),
     'botharness/composerIdentity': ok({ hostId: 'test-host', profileId: 'test-profile', humanId: 'test-human' }),
+    // The assistant (SDKWork's `@botharness/ui`) probes the managed Git install
+    // from its memory panel at apply. A composition under test has no Git, and
+    // `missing` is one of the reasons its parser accepts.
     'botharness/gitStatus': ok({ available: false, reason: 'missing', installable: false, install: { phase: 'idle' } }),
     'botharness/developerModeSet': ok({ accepted: true }),
     'account/getNotifications': ok(null),
     'account/getNotificationContent': ok(null),
     'account/reportNotificationEvent': ok(true),
-    // The assistant (SDKWork's `@botharness/ui`) probes the managed Git install
-    // from its memory panel at apply. A composition under test has no Git, and
-    // `missing` is one of the reasons its parser accepts.
-    'botharness/gitStatus': ok({ available: false, reason: 'missing' }),
     // ui-sdkwork-experts preloads the agency team roster at apply; a default
     // composition ships no team and enables none.
     'agencyAgents/getTeams': ok({ teams: [], enabledTeams: [], enabledExperts: [], revision: 0 }),
@@ -103,8 +102,5 @@ export const remoteDefaultResponses: RemoteTable = {
     'connectorAccounts/watch': openStream([{ accounts: [] }]),
     // client-hmr browser `apply`: open without a baseline, so the page keeps the boot graph the harness composed.
     'pluginEvents/follow': openStream(),
-    // The assistant's bridge opens its placement roster at apply; a default
-    // composition has no bot, so the baseline carries no placement.
-    'botharness/followRoster': openStream([{ type: 'baseline', placements: [] }]),
   },
 }

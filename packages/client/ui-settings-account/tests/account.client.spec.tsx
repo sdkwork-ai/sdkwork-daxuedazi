@@ -754,7 +754,7 @@ it.each(['desktopOnboardingVisible', 'onboarding'] as const)('hides the notifica
   const { AccountNotices } = await import('../src/client/AccountNotices.tsx')
   const element = () => <AccountNotices {...({} as GlobalStandardProps)} {...operations}
     openSettings={openSettings} useAccount={selector => selector(snapshot)}
-    useTheme={selector => selector(operations.hooks.theme.getSnapshot())} renderSlot={renderSlot} />
+    useTheme={selector => selector(themeOf('light'))} renderSlot={renderSlot} />
   const view = render(element())
   expect(active).toBe(false)
   snapshot = { ...snapshot, [field]: false }
@@ -771,7 +771,7 @@ it('keeps notification DOM mounted across rerenders of the notice row', async ()
   const { AccountNotices } = await import('../src/client/AccountNotices.tsx')
   const element = () => <AccountNotices {...({} as GlobalStandardProps)} {...operations}
     openSettings={() => {}} useAccount={selector => selector(snapshot())}
-    useTheme={selector => selector(operations.hooks.theme.getSnapshot())} renderSlot={renderSlot} />
+    useTheme={selector => selector(themeOf('light'))} renderSlot={renderSlot} />
   const view = render(element())
   const notice = screen.getByRole('status')
   expect(view.container.contains(notice)).toBe(true)
