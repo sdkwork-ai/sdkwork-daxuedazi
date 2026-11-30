@@ -303,6 +303,15 @@ build/
 # re-recorded as a bare gitlink with no .gitmodules entry.
 /plugins/dsh-mcp-connector/
 
+# Standalone checkout of the third-party dsh-im plugin repository
+# (https://github.com/xmanrui/dsh-im). It is not a registered submodule here, so
+# committing it would record a bare gitlink with no URL to clone from.
+/plugins/dsh-im/
+
+# Scratch download directory for log tails pulled off a deployed host (prod*.log,
+# prod*.head). Diagnostics from one machine's runtime, never committed.
+/.dl/
+
 # Interpreter probe directories: scripts/primary-runtime/smoke.py creates a throwaway
 # virtualenv under its cwd when the launch environment does not export TEMP. They are
 # 10 MB each and would otherwise leave the tree dirty before the next upstream sync.
