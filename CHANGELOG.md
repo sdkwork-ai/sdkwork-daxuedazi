@@ -193,4 +193,11 @@
 * **按 fork 决策保持删除**：上游本轮复活的 16 个 `installed-update` 资质文件（5 个脚本、2 个 spec、9 个 README）依 anchor `deletedByFork` 再次移除，与上一轮删除理由一致。
 * **不误删校验**：相对 `upstream/main` 的删除项**只有**上述 16 个 fork 决策删除文件；`git ls-files -u` 为 0、全仓冲突标记 0；`git rev-list HEAD..upstream/main` 为 0（合并后无残留上游提交）。
 
+### 发布打包修复（2026-11-30，tag `sdkwork-daxuedazi-v0.2.3-alpha.3`）
+
+* **依赖策略校验修复**：`scripts/package-dependency-policy.ts` 的 `peerRequiredHostExports` 残留两条与实际用法不符的声明——`@deepseek-ai/dsh-session#SessionId`（fork 的 Experts 只做 `import type`）与 `@deepseek-ai/dsh-system-prompt#PERSONA_PREFIX_SECTION`（fork 用本地常量 `DEPLOYMENT_PERSONA_PREFIX` 避免挂载第二份 prompt service，无运行时导入）。`verify-package-dependencies` 因「lists unused」在 Release (dsh) 的 Dependency layout lane 连续失败。移除这两条后与上游策略及 spec 断言一致：177 包全部匹配，59 个相关单测通过。
+* **子模块更新**：`plugins/dsh-better-sidebar` 从 `v0.34.0-alpha.2`（`6e2d7f6d`）前移到其跟踪分支 `dev` 的最新合并 `f2fe2467`（PR #1288，提交信息生成透传 sessionId 并带 finish 失败原因），本地从源码重建 `lib/` 成功。其余子模块（`dsh-im`、`dsh-skill-market`、`dsh-ui-usage-billing`、`sdkwork-deepseekbot`）已在各自 main HEAD。
+* **兄弟仓 pin 对齐 main**：12 个 `sdkwork-*` 兄弟仓的 release pin 落后于各自已推送 `main`（均为快进 1–13 个提交，本地 checkout 已在这些版本上）。按 sdkwork-specs「本地 `../sdkwork-*` 相对路径 + `workspace:*`，release 走 `agent.workflow.json` 依赖 git checkout」的原则，把 `agent.workflow.json` 与 `scripts/sdkwork-sources.manifest.json` 的 pin 同步前移到各仓 main HEAD（两份记录 0 偏差），release 克隆代码与本地验证代码一致；`pnpm install --frozen-lockfile` 无需改锁文件，`check-dependency-list-completeness` 与 `sdkwork-dependencies` 22 项测试通过。
+* **安装期配置面复核**：端口由 `DSH_PUBLISH_HOST` / `DSH_PUBLISH_PORT` / `DSH_WEB_PORT` / `DSH_WEB_HOST` 环境变量在安装时自定义（健康检查同步读取）；数据库由 `SDKWORK_DATABASE_*`（含 `SDKWORK_DATABASE_PORT`）环境变量配置；Redis 实时特性产品上未实现（k8s configmap 与 README 已明确说明，无依赖面）。
+
 本文件只保留当前版本一节；往期条目随各自版本的提交留在 git 历史里（`git log -p CHANGELOG.md`）。Release notes 就是本节内容。
