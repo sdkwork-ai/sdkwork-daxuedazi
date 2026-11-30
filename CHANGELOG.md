@@ -198,7 +198,7 @@
 * **依赖策略校验修复**：`scripts/package-dependency-policy.ts` 的 `peerRequiredHostExports` 残留两条与实际用法不符的声明——`@deepseek-ai/dsh-session#SessionId`（fork 的 Experts 只做 `import type`）与 `@deepseek-ai/dsh-system-prompt#PERSONA_PREFIX_SECTION`（fork 用本地常量 `DEPLOYMENT_PERSONA_PREFIX` 避免挂载第二份 prompt service，无运行时导入）。`verify-package-dependencies` 因「lists unused」在 Release (dsh) 的 Dependency layout lane 连续失败。移除这两条后与上游策略及 spec 断言一致：177 包全部匹配，59 个相关单测通过。
 * **子模块更新**：`plugins/dsh-better-sidebar` 从 `v0.34.0-alpha.2`（`6e2d7f6d`）前移到其跟踪分支 `dev` 的最新合并 `f2fe2467`（PR #1288，提交信息生成透传 sessionId 并带 finish 失败原因），本地从源码重建 `lib/` 成功。其余子模块（`dsh-im`、`dsh-skill-market`、`dsh-ui-usage-billing`、`sdkwork-deepseekbot`）已在各自 main HEAD。
 * **兄弟仓 pin 对齐 main**：12 个 `sdkwork-*` 兄弟仓的 release pin 落后于各自已推送 `main`（均为快进 1–13 个提交，本地 checkout 已在这些版本上）。按 sdkwork-specs「本地 `../sdkwork-*` 相对路径 + `workspace:*`，release 走 `agent.workflow.json` 依赖 git checkout」的原则，把 `agent.workflow.json` 与 `scripts/sdkwork-sources.manifest.json` 的 pin 同步前移到各仓 main HEAD（两份记录 0 偏差），release 克隆代码与本地验证代码一致；`pnpm install --frozen-lockfile` 无需改锁文件，`check-dependency-list-completeness` 与 `sdkwork-dependencies` 22 项测试通过。
-* **安装期配置面复核**：端口由 `DSH_PUBLISH_HOST` / `DSH_PUBLISH_PORT` / `DSH_WEB_PORT` / `DSH_WEB_HOST` 环境变量在安装时自定义（健康检查同步读取）；数据库由 `SDKWORK_DATABASE_*`（含 `SDKWORK_DATABASE_PORT`）环境变量配置；Redis 实时特性产品上未实现（k8s configmap 与 README 已明确说明，无依赖面）。
+* **安装期配置面复核**：端口由 `DSH_PUBLISH_HOST` / `DSH_PUBLISH_PORT` / `DSH_WEB_PORT` / `DSH_WEB_HOST` 环境变量在安装时自定义（健康检查同步读取）；数据库为 `DSH_DATA_DIR` 下的内嵌 SQLite（无外部数据库服务）；Redis 实时特性产品上未实现（k8s configmap 与 README 已明确说明不下发 database / realtime-store 配置，无依赖面）。
 
 ### 同版本重建（2026-12-01，tag 前移到 `a861f6d28b`）
 
@@ -211,7 +211,7 @@
 * **测试与文档收口**：skillhub 注册 mock 改为 rest 参数签名、客户端测试 fixture 带上 `selectedEntryId` 与面板来源、补「按指定版本安装已装技能」用例；IAM bootstrap 文档改用最终表名 `iam_application_installation`。
 * **submodule 已在各自的远端分支头**：`plugins/dsh-better-sidebar`（`dev`）、`plugins/dsh-skill-market`（`main`）、`plugins/dsh-ui-usage-billing`（fork 自有 `main`）、`plugins/sdkwork-deepseekbot`（`main`）四个 gitlink 与 `git ls-remote` 的分支头逐一比对一致，本轮无需前移。
 * **依赖规范（17 个 sibling 前移到 main）**：本地仍走 `pnpm-workspace.yaml` 的 `../sdkwork-*` 相对路径与 `workspace:*`；release 仍按 `sdkwork-sources.manifest.json` + `agent.workflow.json` 双 pin 的 git 仓库 checkout。17 个兄弟仓的 pin 落后于各自 `main`（本地 checkout 已在这些版本上构建），两份记录一并前移并保持 0 偏差，release 克隆的代码与本地验证的代码一致；本地相对路径布局与锁文件均不变。
-* **安装期配置面复核**：端口由 `DSH_PUBLISH_HOST` / `DSH_PUBLISH_PORT` / `DSH_WEB_PORT` / `DSH_WEB_HOST` 在安装时自定义，健康检查读取同一变量；数据库为内嵌 SQLite（`DSH_DATA_DIR` 指向宿主持久化目录，`SDKWORK_DATABASE_*` 覆盖平台库连接），Redis 实时特性产品上未实现（无依赖面，Kubernetes 清单与部署文档已注明），因此安装时不需要改 Compose 文件。
+* **安装期配置面复核**：端口由 `DSH_PUBLISH_HOST` / `DSH_PUBLISH_PORT` / `DSH_WEB_PORT` / `DSH_WEB_HOST` 在安装时自定义，健康检查读取同一变量；持久化由 `DSH_DATA_DIR` / `DSH_WORKSPACE_DIR` 决定宿主机落点（`/data` 内为内嵌 SQLite，无外部数据库服务），Kubernetes chart 与部署文档明确「不下发 database / device-state / realtime-store 配置」，Redis 实时特性产品上未实现、无依赖面；因此安装时不需要改 Compose 文件。
 
 ### 本轮同步（2026-12-01，fork 自有决策）
 
