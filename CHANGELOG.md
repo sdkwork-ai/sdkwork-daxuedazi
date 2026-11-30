@@ -200,18 +200,18 @@
 * **兄弟仓 pin 对齐 main**：12 个 `sdkwork-*` 兄弟仓的 release pin 落后于各自已推送 `main`（均为快进 1–13 个提交，本地 checkout 已在这些版本上）。按 sdkwork-specs「本地 `../sdkwork-*` 相对路径 + `workspace:*`，release 走 `agent.workflow.json` 依赖 git checkout」的原则，把 `agent.workflow.json` 与 `scripts/sdkwork-sources.manifest.json` 的 pin 同步前移到各仓 main HEAD（两份记录 0 偏差），release 克隆代码与本地验证代码一致；`pnpm install --frozen-lockfile` 无需改锁文件，`check-dependency-list-completeness` 与 `sdkwork-dependencies` 22 项测试通过。
 * **安装期配置面复核**：端口由 `DSH_PUBLISH_HOST` / `DSH_PUBLISH_PORT` / `DSH_WEB_PORT` / `DSH_WEB_HOST` 环境变量在安装时自定义（健康检查同步读取）；数据库由 `SDKWORK_DATABASE_*`（含 `SDKWORK_DATABASE_PORT`）环境变量配置；Redis 实时特性产品上未实现（k8s configmap 与 README 已明确说明，无依赖面）。
 
-### 同版本重建（2026-12-01，tag 前移到 `5e89cf370f`）
+### 同版本重建（2026-12-01，tag 前移到 `a861f6d28b`）
 
-本版在 `0.2.3-alpha.3` 这个版本号内重建：`birdcoder-v0.2.3-alpha.3` 原指向 `736628f2b7`，本轮随 9 个新提交前移到 `5e89cf370f`（`chore(release): rebuild 0.2.3-alpha.3 for the expert summon line`），六个桌面目标与两个容器镜像全部重打，Release 的 31 个资产按同版本整体替换。
+本版在 `0.2.3-alpha.3` 这个版本号内重建：`sdkwork-daxuedazi-v0.2.3-alpha.3`（release 命名沿用「仓库名-版本」约定，`birdcoder-v0.2.3-alpha.3` 前缀仍可触发同一工作流）原指向 `736628f2b7`，随后前移到上游重建提交 `5e89cf370f`，本轮再随 fork 的 upstream 同步与依赖对齐前移到 `a861f6d28b`——六个桌面目标（`win-x64`/`win-arm64`/`mac-arm64`/`mac-x64`/`linux-x64`/`linux-arm64`）与两个容器镜像、Compose/Kubernetes 部署包全部重打，Release 的 31 个资产按同版本整体替换。
 
 * **专家召唤与配额**：新增专家召唤 chip 与绑定、按专家选择模型、市场页召唤动作、Token 套餐目录对比与会员购买路径、技能市场注册表加载（`feat(birdcoder2): add expert summon, per-expert model selection and membership-backed quota top-up`）。
 * **市场页台账刷新**：页面重新获得焦点或可见性变化时重读本地安装台账，卡片不再为另一个标签页或 CLI 已删除的安装做展示（`feat(markets): refresh the installed-skill ledger when the page regains focus`）。
 * **撤回内置 IM 连接器**：删除 `ui-sdkwork-im-connector` 包、`plugins/dsh-im` 子模块与其 bundle 行，出厂构建不再挂 IM 连接器栏位与第三方 IM 设置页（`refactor(birdcoder2): withdraw the built-in IM connector plugin`）；`pack-assistant-plugin` 的输入集同步移除该插件，不打已撤回的包。
 * **面板与代码面一致性**：选中主面板或打开面板浮层后侧栏回到 Code 面（两者只在代码面内渲染），需求大厅启动器可关闭承载它的任一面（`fix(ui-layout,demand-hall): keep the code surface selected when opening panels`）。
 * **测试与文档收口**：skillhub 注册 mock 改为 rest 参数签名、客户端测试 fixture 带上 `selectedEntryId` 与面板来源、补「按指定版本安装已装技能」用例；IAM bootstrap 文档改用最终表名 `iam_application_installation`。
-* **submodule 前移**：`plugins/dsh-better-sidebar` 前移到远端 `dev` 的 `f2fe2467`（在 v0.34.0-alpha.2 之上的 git 提交建议路由修复）；`dsh-skill-market`、`dsh-ui-usage-billing`、`sdkwork-deepseekbot` 已在各自远端最新不动。
-* **依赖规范**：本地仍走 `pnpm-workspace.yaml` 的 `../sdkwork-*` 相对路径与 `workspace:*`，release 仍按 `sdkwork-sources.manifest.json` + `agent.workflow.json` 双 pin 的 git 仓库依赖 checkout，遵循 sdkwork-specs；本次未前移任何 sibling pin。
-* **本地验证**：Windows x64 本地打包通过（`PACKAGE_EXIT=0`，产物 `BirdCoder-0.2.3-alpha.3-win-x64.exe` / `.zip`），运行时冒烟含 CLI 离线插件装卸、打包 Office 技能加载与 DOCX/XLSX/PPTX 转换、`dsh web` 启动均通过。
+* **submodule 已在各自的远端分支头**：`plugins/dsh-better-sidebar`（`dev`）、`plugins/dsh-skill-market`（`main`）、`plugins/dsh-ui-usage-billing`（fork 自有 `main`）、`plugins/sdkwork-deepseekbot`（`main`）四个 gitlink 与 `git ls-remote` 的分支头逐一比对一致，本轮无需前移。
+* **依赖规范（17 个 sibling 前移到 main）**：本地仍走 `pnpm-workspace.yaml` 的 `../sdkwork-*` 相对路径与 `workspace:*`；release 仍按 `sdkwork-sources.manifest.json` + `agent.workflow.json` 双 pin 的 git 仓库 checkout。17 个兄弟仓的 pin 落后于各自 `main`（本地 checkout 已在这些版本上构建），两份记录一并前移并保持 0 偏差，release 克隆的代码与本地验证的代码一致；本地相对路径布局与锁文件均不变。
+* **安装期配置面复核**：端口由 `DSH_PUBLISH_HOST` / `DSH_PUBLISH_PORT` / `DSH_WEB_PORT` / `DSH_WEB_HOST` 在安装时自定义，健康检查读取同一变量；数据库为内嵌 SQLite（`DSH_DATA_DIR` 指向宿主持久化目录，`SDKWORK_DATABASE_*` 覆盖平台库连接），Redis 实时特性产品上未实现（无依赖面，Kubernetes 清单与部署文档已注明），因此安装时不需要改 Compose 文件。
 
 ### 本轮同步（2026-12-01，fork 自有决策）
 
