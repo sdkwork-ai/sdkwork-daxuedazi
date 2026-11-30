@@ -328,6 +328,14 @@ overrides:
   '@types/react-dom@~18.3.0': '19.2.5'
   '@types/react-dom@19.2.3': '19.2.5'
   '@types/react-dom@^19.3.0': '19.2.5'
+  # csstype rides in on @types/react. The sibling checkouts install their own
+  # copy at 3.2.4, and a client program compiles those federated sources beside
+  # this repository's files (tsconfig.base.client.json), so two csstype copies
+  # at different versions make every `CSSProperties` and element prop in those
+  # sources structurally incompatible — TS2322 across ~230 sites that no
+  # in-repository change can fix. Converge on the siblings' 3.2.4 so the shared
+  # type identity matches, the same reason the react rows above exist.
+  csstype: '3.2.4'
 
 peerDependencyRules:
   allowedVersions:
