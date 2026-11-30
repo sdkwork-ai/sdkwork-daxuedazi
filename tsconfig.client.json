@@ -128,7 +128,6 @@
     // `[UNRESOLVED_ENTRY] Cannot resolve entry module lib/types/index.js` on
     // every Desktop and container lane.
     { "path": "./packages/client/ui-sdkwork-template-library" },
-    { "path": "./packages/client/ui-sdkwork-im-connector" },
     { "path": "./packages/client/ui-sdkwork-assistant" },
     { "path": "./packages/client/ui-sdkwork-im/tsconfig.client.json" },
     { "path": "./packages/client/ui-sdkwork-im-conversations/tsconfig.client.json" },

@@ -200,4 +200,26 @@
 * **兄弟仓 pin 对齐 main**：12 个 `sdkwork-*` 兄弟仓的 release pin 落后于各自已推送 `main`（均为快进 1–13 个提交，本地 checkout 已在这些版本上）。按 sdkwork-specs「本地 `../sdkwork-*` 相对路径 + `workspace:*`，release 走 `agent.workflow.json` 依赖 git checkout」的原则，把 `agent.workflow.json` 与 `scripts/sdkwork-sources.manifest.json` 的 pin 同步前移到各仓 main HEAD（两份记录 0 偏差），release 克隆代码与本地验证代码一致；`pnpm install --frozen-lockfile` 无需改锁文件，`check-dependency-list-completeness` 与 `sdkwork-dependencies` 22 项测试通过。
 * **安装期配置面复核**：端口由 `DSH_PUBLISH_HOST` / `DSH_PUBLISH_PORT` / `DSH_WEB_PORT` / `DSH_WEB_HOST` 环境变量在安装时自定义（健康检查同步读取）；数据库由 `SDKWORK_DATABASE_*`（含 `SDKWORK_DATABASE_PORT`）环境变量配置；Redis 实时特性产品上未实现（k8s configmap 与 README 已明确说明，无依赖面）。
 
+### 同版本重建（2026-12-01，tag 前移到 `5e89cf370f`）
+
+本版在 `0.2.3-alpha.3` 这个版本号内重建：`birdcoder-v0.2.3-alpha.3` 原指向 `736628f2b7`，本轮随 9 个新提交前移到 `5e89cf370f`（`chore(release): rebuild 0.2.3-alpha.3 for the expert summon line`），六个桌面目标与两个容器镜像全部重打，Release 的 31 个资产按同版本整体替换。
+
+* **专家召唤与配额**：新增专家召唤 chip 与绑定、按专家选择模型、市场页召唤动作、Token 套餐目录对比与会员购买路径、技能市场注册表加载（`feat(birdcoder2): add expert summon, per-expert model selection and membership-backed quota top-up`）。
+* **市场页台账刷新**：页面重新获得焦点或可见性变化时重读本地安装台账，卡片不再为另一个标签页或 CLI 已删除的安装做展示（`feat(markets): refresh the installed-skill ledger when the page regains focus`）。
+* **撤回内置 IM 连接器**：删除 `ui-sdkwork-im-connector` 包、`plugins/dsh-im` 子模块与其 bundle 行，出厂构建不再挂 IM 连接器栏位与第三方 IM 设置页（`refactor(birdcoder2): withdraw the built-in IM connector plugin`）；`pack-assistant-plugin` 的输入集同步移除该插件，不打已撤回的包。
+* **面板与代码面一致性**：选中主面板或打开面板浮层后侧栏回到 Code 面（两者只在代码面内渲染），需求大厅启动器可关闭承载它的任一面（`fix(ui-layout,demand-hall): keep the code surface selected when opening panels`）。
+* **测试与文档收口**：skillhub 注册 mock 改为 rest 参数签名、客户端测试 fixture 带上 `selectedEntryId` 与面板来源、补「按指定版本安装已装技能」用例；IAM bootstrap 文档改用最终表名 `iam_application_installation`。
+* **submodule 前移**：`plugins/dsh-better-sidebar` 前移到远端 `dev` 的 `f2fe2467`（在 v0.34.0-alpha.2 之上的 git 提交建议路由修复）；`dsh-skill-market`、`dsh-ui-usage-billing`、`sdkwork-deepseekbot` 已在各自远端最新不动。
+* **依赖规范**：本地仍走 `pnpm-workspace.yaml` 的 `../sdkwork-*` 相对路径与 `workspace:*`，release 仍按 `sdkwork-sources.manifest.json` + `agent.workflow.json` 双 pin 的 git 仓库依赖 checkout，遵循 sdkwork-specs；本次未前移任何 sibling pin。
+* **本地验证**：Windows x64 本地打包通过（`PACKAGE_EXIT=0`，产物 `BirdCoder-0.2.3-alpha.3-win-x64.exe` / `.zip`），运行时冒烟含 CLI 离线插件装卸、打包 Office 技能加载与 DOCX/XLSX/PPTX 转换、`dsh web` 启动均通过。
+
+### 本轮同步（2026-12-01，fork 自有决策）
+
+* **同步范围**：`sdkwork-ai/sdkwork-birdcoder2` `main` 从合并基底 `736628f2b7`（`birdcoder-v0.2.3-alpha.3`）推进到 `5e89cf370f`，共 **9 个提交、270 个文件变更（+6835 / −3302）**。真实双亲 merge commit（不带 `--squash`／`--rebase`／cherry-pick），上游提交记录、commit message 与代码注释逐字随合并进入仓库，`git rev-list HEAD..upstream/main` 合并后为 0。fork 侧同步前 `main` 与 `origin/main` 一致、工作区干净，无待提交内容。
+* **冲突处理（14 处，fork-first）**：`ui-sdkwork-markets` 的 `ExpertsCatalogPage` / `SkillsCatalogPage` 取上游写法（`(char.codePointAt(0) ?? 0)` 与新的 `selectedSource` 收窄），保留 fork 的行为不变；`ui-settings-account` 两处配额测试取上游的「充值打开应用内会员购买页」语义，文案断言保留 fork 的 `enCopy` 引用；`ui-sdkwork-experts` 依赖块按上游并入 `@deepseek-ai/dsh-subagent` 并去掉重复键；`tsconfig.client.json` 保留 fork 独有的 `ui-sdkwork-template-library` 工程引用；`ui-sdkwork-app-modes` 中英 README 保留 fork 的出厂可见性（五个固定模式、所有可隐藏模式默认隐藏），面板快捷入口改按上游写为移动端连接与消息中心。
+* **IM 连接器撤回的落地**：接受上游 `refactor(birdcoder2): withdraw the built-in IM connector plugin` 的完整撤回——`plugins/dsh-im` 子模块、`.gitmodules` 行、`ui-sdkwork-im-connector` 包、bundle 的 `xmanrui-dsh-im` 与 `ui-sdkwork-im-connector` 两行、以及 `built-in-im.spec.ts` 验收文件一并移除；fork 此前只把该插件置为 `disabled: true`，撤回后没有可再启用的对象，因此不再保留空壳行。SDKWork 自有 IM 模式（`ui-sdkwork-im` / `-im-conversations` / `-im-chat` / `-im-contacts`）不受影响，继续启用。
+* **品牌与图标保持本仓库**：上游本轮未改动品牌面，合并后复核仍为 fork 的学伴AI 橙色吉祥物——`apps/web/public/favicon.png` 为唯一栅格、`apps/desktop/build/icon.*` 与欢迎窗位图由 `generate-icons` / `generate-installer-brand` 派生、`BirdLogo` / `BirdWordmark` / `LoginPanel` 三处 fork 组件未被触碰，`FishLogo` 无新增 fork 调用点，`website/` 仍链接 `favicon.png`。标语与 OEM 身份（`brands/aidaxuesheng.*`、`~/.aidaxuesheng`、IAM 回调 scheme、产物命名）全部保留。
+* **不误删校验**：`git ls-files -u` 与全仓冲突标记均为 0；`pnpm-lock.yaml` 按合并后的清单重新生成而非手工拼接；上游删除项只有其自身撤回的 IM 连接器相关文件，fork 独有的包、文档与 OEM 表面无删除。
+* **待处理**：编译与测试错误按交付要求留到合并之后处理（锁文件重生成、家族版本收敛、受影响套件回归），不在本轮同步范围内。
+
 本文件只保留当前版本一节；往期条目随各自版本的提交留在 git 历史里（`git log -p CHANGELOG.md`）。Release notes 就是本节内容。

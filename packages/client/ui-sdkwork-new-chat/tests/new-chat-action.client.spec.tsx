@@ -36,7 +36,7 @@ const t = ((key: string) => key) as NewChatActionProps['t']
 
 /** The entry reads none of the standard hooks; supply empty kit. */
 const useResource = (() => ({ status: 'none' as const, value: undefined, failure: undefined })) as GlobalStandardProps['useResource']
-const usePanelInfo: GlobalStandardProps['usePanelInfo'] = sel => sel({ activePanelId: null })
+const usePanelInfo: GlobalStandardProps['usePanelInfo'] = sel => sel({ activePanelId: null, selectedEntryId: null })
 const standard = {
   ...allowAllAccess, ...responsiveHooks(), ...themeHooks(),
   useContextMenu: contextMenuHook(),
@@ -51,7 +51,7 @@ describe('NewChatAction', () => {
   it('renders the labeled wide row and starts a Session on click', () => {
     const startSession = vi.fn()
     const { container } = render(
-      <NewChatAction {...standard} startSession={startSession} wide={true} t={t} />,
+      <NewChatAction {...standard} startSession={startSession} wide={true} active={false} t={t} />,
     )
     const button = container.querySelector('button')!
     expect(button.getAttribute('aria-label')).toBe('action.newChat.label')
@@ -64,7 +64,7 @@ describe('NewChatAction', () => {
   it('renders the icon-only rail control when the sidebar is collapsed', () => {
     const startSession = vi.fn()
     const { container } = render(
-      <NewChatAction {...standard} startSession={startSession} wide={false} t={t} />,
+      <NewChatAction {...standard} startSession={startSession} wide={false} active={false} t={t} />,
     )
     const button = container.querySelector('button')!
     expect(button.getAttribute('aria-label')).toBe('action.newChat.label')

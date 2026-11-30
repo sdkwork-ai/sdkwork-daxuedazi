@@ -47,12 +47,13 @@ async function bench(collapsed = false, track?: TrackProductEvent) {
     panelInfo: runtime.panelInfo,
     beginNavigation: vi.fn(() => new AbortController().signal),
     toggleSidebar: vi.fn(),
-    selectPanel: vi.fn((activePanelId: MainPanelId | null) => { runtime.panelInfo.set({ activePanelId }) }),
+    selectPanel: vi.fn((activePanelId: MainPanelId | null) => { runtime.panelInfo.set({ activePanelId, selectedEntryId: null }) }),
     openRightbar: vi.fn(),
     closeRightbar: vi.fn(),
     setSidebarVisible: vi.fn(),
     setMode: vi.fn(),
     openPanel: vi.fn(),
+    selectPanelSource: vi.fn(),
     closePanel: vi.fn(),
   } satisfies ILayout
   await runtime.mount({
@@ -337,7 +338,7 @@ describe('sidebar global panels', () => {
     const beta = within(navigation).getByRole('button', { name: 'Beta panel' })
     act(() => { alpha.focus() })
     expect(document.activeElement).toBe(alpha)
-    expect(runtime.panelInfo.getSnapshot()).toEqual({ activePanelId: null })
+    expect(runtime.panelInfo.getSnapshot()).toEqual({ activePanelId: null, selectedEntryId: null })
     expect(alpha.getAttribute('aria-current')).toBeNull()
     expect(layout.selectPanel).not.toHaveBeenCalled()
     fireEvent.click(alpha)

@@ -35,7 +35,7 @@ function emptyWorkspaces() {
 const t = ((key: string) => key) as AssistantActionProps['t']
 
 const useResource = (() => ({ status: 'none' as const, value: undefined, failure: undefined })) as GlobalStandardProps['useResource']
-const usePanelInfo: GlobalStandardProps['usePanelInfo'] = selector => selector({ activePanelId: null })
+const usePanelInfo: GlobalStandardProps['usePanelInfo'] = selector => selector({ activePanelId: null, selectedEntryId: null })
 
 const standard = {
   ...allowAllAccess, ...responsiveHooks(), ...themeHooks(),
@@ -48,7 +48,7 @@ const standard = {
 
 /** Props for one row render at a given sidebar width. */
 function actionProps(wide: boolean, open = vi.fn()) {
-  return { ...standard, wide, open, startSession: vi.fn(), t }
+  return { ...standard, wide, active: false, open, startSession: vi.fn(), t }
 }
 
 describe('AssistantAction', () => {
