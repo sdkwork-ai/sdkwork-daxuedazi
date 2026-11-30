@@ -27,7 +27,8 @@
       "default": "./lib/remote.js"
     },
     "./src/*": "./src/*",
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./assets/*": "./assets/*"
   },
   "dsh": {
     "client": {
@@ -50,12 +51,11 @@
   "dependencies": {
     "@deepseek-ai/schemastery": "workspace:~",
     "@deepseek-ai/dsh-typert-protocol": "workspace:*",
-    "zod": "4.6.6"
+    "zod": "4.6.6",
+    "@deepseek-ai/dsh-brand": "workspace:*"
   },
   "peerDependencies": {
     "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/dsh-system-prompt": "workspace:*",
     "@deepseek-ai/dsh-tools": "workspace:*"
   },
   "devDependencies": {
@@ -74,7 +74,6 @@
     "@deepseek-ai/dsh-session": "workspace:*",
     "@deepseek-ai/dsh-settings": "workspace:*",
     "@deepseek-ai/dsh-subagent": "workspace:*",
-    "@deepseek-ai/dsh-system-prompt": "workspace:*",
     "@deepseek-ai/dsh-tools": "workspace:*",
     "@deepseek-ai/dsh-typert-registry": "workspace:*",
     "@tabler/icons-react": "^3.47.0",
@@ -82,12 +81,12 @@
     "react-dom": "^18.2.0"
   },
   "files": [
-    "assets/agency-agents",
-    "assets/agency-agents-zh",
     "lib/index.js",
+    "lib/client.js",
     "lib/remote.js",
     "lib/remote.d.ts",
-    "lib/client.js",
+    "assets/agency-agents",
+    "assets/agency-agents-zh",
     "lib/types/**/*.d.ts",
     "lib/types/**/*.d.ts.map",
     "lib/**/*.js.map",

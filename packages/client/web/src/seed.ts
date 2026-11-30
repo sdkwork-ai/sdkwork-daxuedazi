@@ -7,10 +7,7 @@ import * as Cordis from '@deepseek-ai/cordis'
 import * as Zod from 'zod'
 import * as ReactVirtual from '@tanstack/react-virtual'
 import * as ClientStore from '@deepseek-ai/dsh-client-store'
-import * as UiSlots from '@deepseek-ai/dsh-client-ui-slots/client'
-import * as UiPrimitives from '@deepseek-ai/dsh-client-ui-primitives/client'
 import * as UiRenderer from '@deepseek-ai/dsh-client-ui-renderer/client'
-import * as UiDockkit from '@deepseek-ai/dsh-client-ui-dockkit/client'
 import * as SdkworkGlobalTokenManager from '@deepseek-ai/dsh-client-ui-sdkwork-iam/sdkwork-global-token-manager'
 import * as SdkworkIcons from '@deepseek-ai/dsh-client-ui-sdkwork-settings-menu/sdkwork-icons'
 import * as SdkworkRailTooltip from '@deepseek-ai/dsh-client-ui-sdkwork-app-modes/sdkwork-rail-tooltip'
@@ -50,25 +47,19 @@ export function getStaticModules(): readonly DshClientModuleManifest[] {
     'zod': platform('zod', Zod),
     '@tanstack/react-virtual': platform('@tanstack/react-virtual', ReactVirtual),
     '@deepseek-ai/dsh-client-store': compiledModule('@deepseek-ai/dsh-client-store', ClientStore),
-    // FORK DIVERGENCE: the web shell aliases these packages to their TypeScript
-    // sources (apps/web/vite-source-aliases.ts), so no staticLinked manifest
-    // exists in the browser graph; seed the evaluated namespaces instead.
-    //
-    // The seed key is the bare package name because that name is both the
-    // module-table row and the Loader row the boot manifest creates for the
-    // plugin: a bare key makes that row resolve to this namespace, and a
-    // bundle's `require('<package>/client')` reaches the same row through
-    // `stripClientSuffix`. Seeding a `/client` key would leave the bare row
-    // unseeded and load a second, private copy of the package.
-    '@deepseek-ai/dsh-client-ui-slots': platform('@deepseek-ai/dsh-client-ui-slots', UiSlots),
-    '@deepseek-ai/dsh-client-ui-primitives': platform('@deepseek-ai/dsh-client-ui-primitives', UiPrimitives),
+    // FORK DIVERGENCE: the web shell aliases this package to its TypeScript
+    // source (apps/web/vite-source-aliases.ts), so no `staticLinked` manifest
+    // exists in the browser graph; seed the evaluated source namespace instead.
+    // `ui-slots`, `ui-primitives` and `ui-dockkit` are deliberately absent: they
+    // are `immediately` dynamic rows whose `lib/client.js` registers its own
+    // package name, and seeding that name here would both shadow the row and
+    // fail the second registration with "duplicate factory registration".
     '@deepseek-ai/dsh-client-ui-renderer/client': platform('@deepseek-ai/dsh-client-ui-renderer/client', UiRenderer),
-    '@deepseek-ai/dsh-client-ui-dockkit': platform('@deepseek-ai/dsh-client-ui-dockkit', UiDockkit),
     '@deepseek-ai/dsh-client-ui-sdkwork-iam/sdkwork-global-token-manager':
       platform('@deepseek-ai/dsh-client-ui-sdkwork-iam/sdkwork-global-token-manager', SdkworkGlobalTokenManager),
     '@deepseek-ai/dsh-client-ui-sdkwork-settings-menu/sdkwork-icons':
       platform('@deepseek-ai/dsh-client-ui-sdkwork-settings-menu/sdkwork-icons', SdkworkIcons),
     '@deepseek-ai/dsh-client-ui-sdkwork-app-modes/sdkwork-rail-tooltip':
       platform('@deepseek-ai/dsh-client-ui-sdkwork-app-modes/sdkwork-rail-tooltip', SdkworkRailTooltip),
-  } satisfies Record<PlatformModule, DshClientModuleManifest>)
+  } satisfies Partial<Record<PlatformModule, DshClientModuleManifest>>)
 }

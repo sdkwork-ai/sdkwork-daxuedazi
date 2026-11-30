@@ -121,6 +121,7 @@ function writeWindowsInstallerInclude(targetRoot) {
  * @param {NodeJS.Platform} hostPlatform - Build-host platform used when no explicit target is present.
  * @param {string} hostArch - Build-host architecture used when no explicit target is present.
  * @param {string | undefined} preparedRuntime - Optional isolated dsh runtime directory; omitted uses the target tree.
+ * @param {string | undefined} preparedRuntimeVersion - Version the packaged runtime declares; omitted uses the product version.
  * @returns {object} electron-builder configuration.
  * FORK DIVERGENCE: the fork ships the BirdCoder brand (name, icons, artifact
  * spelling), packages six targets including unsigned macOS/Linux release lanes,
@@ -131,6 +132,7 @@ export function createElectronBuilderConfig(
   hostPlatform = process.platform,
   hostArch = process.arch,
   preparedRuntime = undefined,
+  preparedRuntimeVersion = undefined,
 ) {
   // FORK DIVERGENCE: shipped BirdCoder brand icons, one per packaged platform,
   // generated from the canonical `apps/web/public/favicon.png` raster by
@@ -336,7 +338,6 @@ export function createElectronBuilderConfig(
       // product name has to travel here as well as in `productName` below.
       productName: brand.desktop.productName,
       dshDesktopAppId: appId,
-      dshDesktopUpdateChannel: update?.channel ?? 'nightly',
       // Deployments distribution: the update configuration endpoint and the
       // feed hosts this build may follow. Absent values keep the packaged
       // `app-update.yml` as the only update source.
@@ -526,7 +527,6 @@ export function createElectronBuilderConfig(
       // release, and a rewritten one for installed-update qualification.
       await verifyDesktopRuntime(buildPaths.dsh,
         preparedRuntimeVersion ?? productVersion, { platform: resolvedPlatform, arch: resolvedArch })
-      await verifyDesktopRuntime(buildPaths.dsh, productVersion, { platform: resolvedPlatform, arch: resolvedArch })
       // Unsigned Windows builds skip electron-builder's afterSign hook.
       if (packagesWindows && unsigned) await verifyWindowsAsarUnpack(buildPaths.dsh, resourcesDir, windowsCode)
     },

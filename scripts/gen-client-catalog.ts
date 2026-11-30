@@ -55,7 +55,11 @@ const MAX_DECL_CHARS = 1200
  * cards sit beside them in the same list — `sdkwork_deploy_app` is one such
  * occupant line, which is why the fork budget is one line above upstream's 137.
  */
-const MAX_ENTRY_LINES = 138
+// The composed toolview surface registers every SDKWork tool card, so the
+// entry grows past the upstream-only budget: upstream's widest report (137
+// lines) plus the fork's registered cards reports 141, and this value tracks
+// the widest report the repository actually produces.
+const MAX_ENTRY_LINES = 141
 
 /** One register-call option as the catalog teaches it. */
 interface OptionDoc {
@@ -466,7 +470,7 @@ function firstSentence(doc: string): string {
 
 /** Render one value as a single-quoted TypeScript literal. */
 function quote(value: string): string {
-  return `'${value.replaceAll('\\', '\\\\').replaceAll("'", "\\'").replaceAll('\n', '\\n')}'`
+  return `'${value.replaceAll('\\', '\\\\').replaceAll("'", "\\'").replaceAll('\n', '\\n').replaceAll('\r', '\\r')}'`
 }
 
 /** Render a readonly string-array literal. */

@@ -30,6 +30,9 @@ import type { InjectFace, PropsRenderSlots } from '@deepseek-ai/dsh-client-ui-sl
 import type { LlmNativeAuth, SettingsNamespaceView } from '@deepseek-ai/dsh-api-remotes/client'
 // Type-only: pulls this package's SlotMap merge (the two Models child slots).
 import type {} from './slot-contract.ts'
+// Type-only: pulls the settings shell's SlotMap merge (the 'settings.section'
+// owner share this section reads its reveal target from).
+import type {} from '@deepseek-ai/dsh-client-ui-settings/client'
 import { CustomProviderCard } from './CustomProviderCard.tsx'
 import { deriveKeyRef, PI_AI_ADAPTER_NS, PI_AI_PROFILE_PATH, protocolChoices, providerUsable, reasoningLevelChoices } from './store.ts'
 import type { ModelsSettingsStore, ProviderRow } from './store.ts'
@@ -79,7 +82,10 @@ type ModelsRenderSlot = PropsRenderSlots<ModelsChildSlots>['renderSlot']
 export type ModelsSectionProps =
   Partial<InjectFace<ModelsSectionInjected>>
   & PropsRenderSlots<ModelsChildSlots>
-  & Pick<PropsRuntime<'settings.section'>, 'focusProvider'>
+  // FORK DIVERGENCE: the shell hands the section the provider row a deep link
+  // asked it to reveal, and omits the share on an ordinary open, so the key is
+  // optional here even though `PropsRuntime` models an owner share as present.
+  & Partial<Pick<PropsRuntime<'settings.section'>, 'focusProvider'>>
 
 /** How long a revealed provider card stays marked after the scroll. */
 const REVEAL_HIGHLIGHT_MS = 2_000
@@ -524,7 +530,12 @@ function Loaded({ injected, renderSlot, focusProvider }: {
             && row.apiKeyEnv !== undefined
             && row.credential?.configured === false
           return (
-            <li key={row.entry.provider} className={`${styles['rowCard']} ${open ? styles['rowCardOpen'] : ''}`}>
+            <li
+              key={row.entry.provider}
+              ref={cardRef(row.entry.provider)}
+              className={`${styles['rowCard']} ${open ? styles['rowCardOpen'] : ''}`}
+              data-revealed={revealedProvider === row.entry.provider || undefined}
+            >
               <div className={styles['rowHead']}>
                 <span className={styles['rowIdentity']}>
                   <span className={styles['rowName']}>{row.entry.displayName}</span>

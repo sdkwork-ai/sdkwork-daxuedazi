@@ -37,7 +37,7 @@
  * the row's Session identity; a Session binding would activate and retain
  * every listed Session.
  */
-import type {} from '@deepseek-ai/dsh-client-ui-context-menu/client'
+import type { ContextMenuTarget } from '@deepseek-ai/dsh-client-ui-context-menu/client'
 import type {
   FactoryComponentPropsOf, HostObservable, InjectFace, PropsHooks, PropsLocale, PropsRenderFactories, PropsRenderSlots,
   PropsRuntime, PropsStore, SlotHookFactory,
@@ -324,6 +324,13 @@ export type WorkspaceBrowserInjected = {
     workspaceActionRequest: HostObservable<WorkspaceActionRequest | null>
     /** Instance id of the element that opened the shared context menu. */
     contextMenuOpener: HostObservable<string | null>
+    /**
+     * Target the shared context menu captured. The fork's rowMenus seam reads
+     * it to stand the hover card down while a row menu is up: a plugin renderer
+     * replaces the context-menu container wholesale, so it cannot report an
+     * opener id and the captured target is the only shared signal.
+     */
+    contextMenuTarget: HostObservable<ContextMenuTarget | null>
     /**
      * Fixed Host facts, reached through a hook rather than injected as values:
      * the renderer memoizes an entry's inject result for the registration's

@@ -113,10 +113,10 @@ export interface ClientPackageFacts {
   readonly packages: readonly ClientPackage[]
   readonly declarations: readonly ClientDeclaration[]
   readonly staticLinkedPackages: ReadonlySet<string>
+  /** `find` patterns of the web shell's source aliases; a seeded specifier matching one is compiled by the shell. */
+  readonly webSourceAliases: readonly RegExp[]
   readonly platformModules: readonly string[]
   readonly preloadedExternals: readonly string[]
-  /** `find` patterns of the shell web source aliases ({@link readWebSourceAliases}). */
-  readonly webSourceAliases: readonly RegExp[]
   readonly parserPreloadIds: readonly string[]
   /** Workspace packages whose root `types` export is their `./client` declarations ({@link reusesClientTypes}). */
   readonly clientTypedRoots: ReadonlySet<string>
@@ -400,9 +400,13 @@ function collectModeViolations(facts: ClientPackageFacts): string[] {
     // A dynamic row answers its package name in the module table once the immediately tier has loaded.
     const row = facts.declarations.find(entry => entry.dynamic && entry.name === specifier)
     if (row?.immediately === true) continue
-    if (facts.webSourceAliases.some(pattern => pattern.test(specifier))) continue
 
     // drift (ui-renderer/client, ui-attachment, sdkwork token-manager / icons).
+    // The web shell compiles a seeded dynamic-package source directly when its
+    // Vite alias table maps the specifier to a src entry — the same static
+    // inclusion the staticLinked roster provides, so it is not a module-edge
+    // drift (ui-renderer/client, ui-attachment, sdkwork token-manager / icons).
+    if (facts.webSourceAliases.some(pattern => pattern.test(specifier))) continue
     violations.push(
       PLATFORM_SOURCE + ': workspace platform module ' + JSON.stringify(specifier)
       + ' belongs to ' + owner + ', whose build does not use the staticLinked preset,'
@@ -718,6 +722,7 @@ function stringArray(
 }
 
 /**
+ * The web shell's source-alias find patterns (apps/web/vite-source-aliases.ts).
  * A seeded specifier matching one of these is compiled to its src entry by the
  * shell itself, which is the dynamic-package counterpart of the staticLinked
  * roster. Imported like {@link readStaticLinkedRoster} so the alias table stays
@@ -941,10 +946,10 @@ async function readFacts(root: string): Promise<ClientPackageFacts> {
     packages,
     declarations,
     staticLinkedPackages,
+    webSourceAliases,
     platformModules: readStringLiteralArray(root, PLATFORM_SOURCE, 'PLATFORM_MODULES'),
     preloadedExternals: readStringLiteralArray(root, PLATFORM_SOURCE, 'PRELOADED_CLIENT_EXTERNALS'),
     parserPreloadIds: readStringLiteralArray(root, PARSER_PRELOAD_SOURCE, 'PARSER_PRELOAD_IDS'),
-    webSourceAliases,
     clientTypedRoots,
     clientTypedRootReferences: readPackageReferences(root, clientTypedRoots),
     malformed,

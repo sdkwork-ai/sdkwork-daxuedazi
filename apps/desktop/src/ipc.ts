@@ -116,7 +116,7 @@ export interface DshDesktopProductApi {
   /**
    * The product sign-in page: the welcome window a signed-out workspace shows
    * when a surface needs an account. The workspace starts the IAM browser login
-   * itself after `'login'`, so the page never holds tokens.
+   * itself after 'login', so the page never holds tokens.
    */
   readonly auth: {
     /**
@@ -125,8 +125,9 @@ export interface DshDesktopProductApi {
      */
     openSignIn(): Promise<DesktopSignInOutcome>
     /**
-     * Tell the shell the IAM surface signed the account out.
-     * @returns once the main process has recorded the signed-out state.
+     * Report that the workspace ended the signed-in IAM session on the user's
+     * confirmation. The shell returns to the welcome entry only when no
+     * independently stored API key keeps the workspace usable.
      */
     signedOut(): Promise<void>
   }

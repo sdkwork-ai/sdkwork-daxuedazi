@@ -225,11 +225,9 @@ export function InspectorTable({ title, flash, reducedMotion, showTime, modeSele
     seen.current = next
     return next
   }, [allRows])
+  const keyOf = useCallback((index: number) => layout.items[index].key, [layout])
+  const sizeOf = useCallback((index: number) => layout.items[index].size, [layout])
   const virtualRef = useRef<Virtualizer<HTMLDivElement, HTMLTableRowElement> | undefined>(undefined)
-  // oxlint-disable-next-line typescript/no-non-null-assertion -- Virtualizer indexes are bounded by this layout's item count.
-  const keyOf = useCallback((index: number) => layout.items[index]!.key, [layout])
-  // oxlint-disable-next-line typescript/no-non-null-assertion -- Virtualizer indexes are bounded by this layout's item count.
-  const sizeOf = useCallback((index: number) => layout.items[index]!.size, [layout])
   const extractRange = useCallback((range: Range) => {
     // oxlint-disable-next-line typescript/no-non-null-assertion -- The enabled Virtualizer initializes its offset before range extraction.
     const offset = anchoredOffset ?? virtualRef.current!.scrollOffset!

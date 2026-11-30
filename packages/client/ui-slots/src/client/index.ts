@@ -13,7 +13,7 @@
  * in THIS compilation unit (so the intersection reads as `never`), but every
  * consumer merges keys in and the intersection is what keeps them string-typed.
  * The rule fires on the empty-map view, not on real redundancy. */
-import type { FunctionComponent, ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import type {
   BoundActions, HandleOf, PropsStore, SnapshotSelectorHook, StoreDecl,
 } from '@deepseek-ai/dsh-client-store'
@@ -443,8 +443,6 @@ export type PropsRenderSlots<S extends keyof SlotMap & string> = {
  * components), while react's own `ReactNode` only admits
  * `Promise<AwaitedReactNode>` — without the extra branch an `FC` no longer
  * satisfies this constraint.
- * covariant noise rejecting legitimate narrowings). The return type is React's
- * function-component return type, so `FC`-annotated components are accepted.
  */
 export type SlotComponent<P> = (props: P) => ReactNode | Promise<ReactNode>
 

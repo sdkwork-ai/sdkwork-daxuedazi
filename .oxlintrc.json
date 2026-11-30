@@ -231,6 +231,22 @@
     },
     {
       "files": [
+        "packages/client/**/tests/**/*.{ts,tsx}",
+        "apps/web/tests/**/*.{ts,tsx}"
+      ],
+      "rules": {
+        // The Client test programs relax noUncheckedIndexedAccess and
+        // exactOptionalPropertyTypes for the federated ../sdkwork-* sources
+        // (tsconfig.base.client.json), so an assertion upstream needs reads as
+        // unnecessary here. Host tests keep the rule.
+        "typescript/no-unnecessary-type-assertion": "off"
+      },
+      "plugins": [
+        "typescript"
+      ]
+    },
+    {
+      "files": [
         "packages/**/*.{ts,tsx}",
         "apps/**/*.{ts,tsx}",
         "examples/**/*.{ts,tsx}",

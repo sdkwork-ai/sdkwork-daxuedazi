@@ -50,8 +50,8 @@ import { defineTool } from '@deepseek-ai/dsh-tools'
 import type { ToolRunContext } from '@deepseek-ai/dsh-tools'
 import type { ContentBlock } from '@deepseek-ai/dsh-llm'
 import type { SubagentRun, SubagentStartRequest } from '@deepseek-ai/dsh-subagent'
-import { SessionId } from '@deepseek-ai/dsh-session'
-import { PERSONA_PREFIX_SECTION } from '@deepseek-ai/dsh-system-prompt'
+import { brandString } from '@deepseek-ai/dsh-brand'
+import type { SessionId } from '@deepseek-ai/dsh-session'
 import { randomUUID } from 'node:crypto'
 import { open, readdir, readFile, stat } from 'node:fs/promises'
 import { join, relative, resolve } from 'node:path'
@@ -67,6 +67,14 @@ import { createSdkworkCatalogSync, SDKWORK_CATALOG_SYNC_SERVICE } from './sdkwor
 
 export const name = 'sdkwork-experts'
 export const inject = ['tools', 'subagents', 'systemPrompt', 'settings', 'webServer']
+
+/**
+ * Section name the host reserves for a deployment persona prefix.
+ * It is the value of the host's `PERSONA_PREFIX_SECTION`; importing that
+ * constant would mount a second copy of the prompt service, so the fork names
+ * the section it overrides instead.
+ */
+const DEPLOYMENT_PERSONA_PREFIX = 'deployment:persona-prefix'
 
 export const DEFAULT_DIVISIONS = [
   'academic',
@@ -224,7 +232,12 @@ export interface Config {
   divisions: string[]
   /** 可选的正整数绝对子代理深度上限；未设置时沿用 provider 的默认行为。 */
   maxDepth?: number
+  /** 专家入口所在的界面位置；未设置时沿用入口注册的默认位置。 */
+  entryLocation?: string
+  /** 是否在侧边栏显示专家入口；未设置时沿用入口注册的默认行为。 */
   sidebarEntry?: boolean
+  /** 是否在输入框上方给出专家推荐；未设置时不给出推荐。 */
+  composerRecommend?: boolean
   /** 单条专家召唤任务的 Unicode 码点上限。默认 3000，超出 200–4000 安全区间时会被自动钳制。 */
   summonTaskMaxChars?: number
 }
@@ -725,7 +738,7 @@ export function apply(ctx: Context, config: Config): void {
     // 队友的人设已完整嵌入首条任务 Prompt 中，Native 队友不再重复注入易失的 systemPrompt.section
     if (childCtx?.systemPrompt && config.persona && !isTeammate) {
       childCtx.systemPrompt.section({
-        name: PERSONA_PREFIX_SECTION,
+        name: DEPLOYMENT_PERSONA_PREFIX,
         order: childCtx.systemPrompt.getSectionOrder('DEPLOYMENT_PERSONA_PREFIX'),
         text: config.persona,
       })
@@ -1037,7 +1050,7 @@ export function apply(ctx: Context, config: Config): void {
       provider: string
       label: string
       name?: string
-      childId?: ReturnType<typeof SessionId>
+      childId?: SessionId
       signal: AbortSignal
       delivery: 'parent' | 'caller'
     }
@@ -1047,7 +1060,7 @@ export function apply(ctx: Context, config: Config): void {
     const runSignal = signal ?? new AbortController().signal
     // DSH 0.2.2-rc.2+: 统一通过 startActivation 按 FlatActivationSpec 调用，由持久注册表守护首次启动与后续冷恢复
     if (typeof service.startActivation === 'function') {
-      const childId = SessionId(randomUUID())
+      const childId = brandString<SessionId>(randomUUID())
       recordSubagentConfig(childId, { slug, persona, toolFilter }, ctx)
       const spec: FlatActivationSpec = {
         provider: providerName,
