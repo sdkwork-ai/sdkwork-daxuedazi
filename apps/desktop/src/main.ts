@@ -1276,10 +1276,11 @@ async function main(): Promise<void> {
 
   // RFC 8252 loopback redirect: the renderer presents a per-process
   // `http://127.0.0.1:<port>/auth/callback` to the hosted authorize page, so a
-  // login always returns to the process that started it. Enabled in a
-  // development launch by default; a packaged build opts in with
-  // `DSH_DESKTOP_IAM_LOOPBACK=1` once its IAM client allows loopback redirects.
-  // The custom-scheme bridge above stays in place as the fallback.
+  // login always returns to the process that started it. Opt-in, because the
+  // loopback URI has to be registered on the IAM OAuth client first: the OEM
+  // profile's `sdkwork.iamLoopbackRedirect` enables it, and
+  // `DSH_DESKTOP_IAM_LOOPBACK` overrides that either way. The custom-scheme
+  // bridge above stays in place as the fallback.
   const loopbackEnabled = (): boolean => loopbackLoginEnabled({
     env: process.env,
     oemEnabled: oem().sdkwork.iamLoopbackRedirect,
@@ -1294,7 +1295,12 @@ async function main(): Promise<void> {
   })
   ipcMain.handle(IAM_LOOPBACK_BRIDGE.start, async (event) => {
     assertProductSender(event)
-    if (!loopbackEnabled()) throw new Error('loopback login is disabled')
+    // A launch that keeps loopback off still advertises the port, because this
+    // call is the renderer's only way to learn the answer. Answer `null` rather
+    // than rejecting: the renderer reads a missing URI as "no loopback listener"
+    // and falls back to the registered callback, while a rejection printed an
+    // expected configuration as an error in Electron's log on every page load.
+    if (!loopbackEnabled()) return null
     return iamLoopback.start()
   })
   // A reloaded page adopts the carrier the previous page started, and takes a
