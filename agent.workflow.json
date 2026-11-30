@@ -151,7 +151,7 @@
     {
       "id": "sdkwork-agents",
       "repository": "sdkwork-ai/sdkwork-agents",
-      "ref": "c86bcd38ce770616c6a84677e94c1178a61521ac",
+      "ref": "d037cc352496feca68e026776cc7bf904e6e343d",
       "refInput": "SDKWORK_AGENTS_REF",
       "tokenSecret": "SDKWORK_RELEASE_TOKEN"
     },
@@ -172,7 +172,7 @@
     {
       "id": "sdkwork-appstore",
       "repository": "sdkwork-ai/sdkwork-appstore",
-      "ref": "e4e5614d7b0b8e740fe28fcaeb06b66956a323c3",
+      "ref": "d44af0d81c8954e88c672757b8ab6bd3736c248b",
       "refInput": "SDKWORK_APPSTORE_REF",
       "tokenSecret": "SDKWORK_RELEASE_TOKEN"
     },
@@ -186,7 +186,7 @@
     {
       "id": "sdkwork-cloudrouter",
       "repository": "sdkwork-ai/sdkwork-cloudrouter",
-      "ref": "fa92e0c48f966184e0f118e9808ec81467bd8175",
+      "ref": "39738022980127c9a9235319d3c76c76647c1caf",
       "refInput": "SDKWORK_CLOUDROUTER_REF",
       "tokenSecret": "SDKWORK_RELEASE_TOKEN"
     },
@@ -228,14 +228,14 @@
     {
       "id": "sdkwork-database",
       "repository": "sdkwork-ai/sdkwork-database",
-      "ref": "5105b77f859e1b3c9bf4390af9796bf80e98d3ca",
+      "ref": "8e97e9d6262f263a6d80773e1bfb1f288c2682a7",
       "refInput": "SDKWORK_DATABASE_REF",
       "tokenSecret": "SDKWORK_RELEASE_TOKEN"
     },
     {
       "id": "sdkwork-deployments",
       "repository": "sdkwork-ai/sdkwork-deployments",
-      "ref": "f22631eb38875d71c256981278c079ec376a5d98",
+      "ref": "092d89e813bebdc16a6014633c80c025a5eb7753",
       "refInput": "SDKWORK_DEPLOYMENTS_REF",
       "tokenSecret": "SDKWORK_RELEASE_TOKEN"
     },
@@ -277,7 +277,7 @@
     {
       "id": "sdkwork-iam",
       "repository": "sdkwork-ai/sdkwork-iam",
-      "ref": "2529dd65fbd1740622454f18ae98f4d8534b7693",
+      "ref": "3bbf25076f58db763155b5214083ac639a26db72",
       "refInput": "SDKWORK_IAM_REF",
       "tokenSecret": "SDKWORK_RELEASE_TOKEN"
     },
@@ -291,21 +291,21 @@
     {
       "id": "sdkwork-mcp",
       "repository": "sdkwork-ai/sdkwork-mcp",
-      "ref": "acb6251a27d781f9977a721a0ace64e486c63e07",
+      "ref": "7875b5453c2ee465102b5c9aefe6c75062780f00",
       "refInput": "SDKWORK_MCP_REF",
       "tokenSecret": "SDKWORK_RELEASE_TOKEN"
     },
     {
       "id": "sdkwork-plugins",
       "repository": "sdkwork-ai/sdkwork-plugins",
-      "ref": "b96353b535c0129857c7f8ab10820adbf3af44cc",
+      "ref": "e27119d4dfffe665665be99a4ef83e48ac9a5179",
       "refInput": "SDKWORK_PLUGINS_REF",
       "tokenSecret": "SDKWORK_RELEASE_TOKEN"
     },
     {
       "id": "sdkwork-membership",
       "repository": "sdkwork-ai/sdkwork-membership",
-      "ref": "cf34c0187f56ed832afd8f4e084fc690eb829453",
+      "ref": "9867b6c77c28fc5cfe4f25f05eae6adb5daf6f56",
       "refInput": "SDKWORK_MEMBERSHIP_REF",
       "tokenSecret": "SDKWORK_RELEASE_TOKEN"
     },
@@ -326,14 +326,14 @@
     {
       "id": "sdkwork-order",
       "repository": "sdkwork-ai/sdkwork-order",
-      "ref": "32121d137f0b1b9bc3bc47a0ddd70885c41f9380",
+      "ref": "ecd442cf233f3428216c8ee7501aec099a281c15",
       "refInput": "SDKWORK_ORDER_REF",
       "tokenSecret": "SDKWORK_RELEASE_TOKEN"
     },
     {
       "id": "sdkwork-promotion",
       "repository": "sdkwork-ai/sdkwork-promotion",
-      "ref": "9c952fb225799f7e75cfa21c9a7373f9a737a563",
+      "ref": "852a9303835c72359aea8497b85de2827a12248c",
       "refInput": "SDKWORK_PROMOTION_REF",
       "tokenSecret": "SDKWORK_RELEASE_TOKEN"
     },
@@ -354,7 +354,7 @@
     {
       "id": "sdkwork-skills",
       "repository": "sdkwork-ai/sdkwork-skills",
-      "ref": "b809643c6bf4d52288000778976b1e51df088099",
+      "ref": "665c0bbd13ed1093cd4a6b3bfe3626ffee91f896",
       "refInput": "SDKWORK_SKILLS_REF",
       "tokenSecret": "SDKWORK_RELEASE_TOKEN"
     },
@@ -368,7 +368,7 @@
     {
       "id": "sdkwork-utils",
       "repository": "sdkwork-ai/sdkwork-utils",
-      "ref": "9a65afb9f7c7a50ed0ed7368fbdbd23a7a086f62",
+      "ref": "16265e27813721c03bf103a9a27b7c5f6c38b52f",
       "refInput": "SDKWORK_UTILS_REF",
       "tokenSecret": "SDKWORK_RELEASE_TOKEN"
     },
@@ -382,14 +382,14 @@
     {
       "id": "sdkwork-web-framework",
       "repository": "sdkwork-ai/sdkwork-web-framework",
-      "ref": "622dae8ab81ee43ed8853984f2c0ca5b32fd8007",
+      "ref": "03318e3baec26aab860d71985dabf010672d285a",
       "refInput": "SDKWORK_WEB_FRAMEWORK_REF",
       "tokenSecret": "SDKWORK_RELEASE_TOKEN"
     },
     {
       "id": "sdkwork-account",
       "repository": "sdkwork-ai/sdkwork-account",
-      "ref": "019e45d7921f518be7adfd1f2e61b752389b239a",
+      "ref": "bac0fb123c5b7d2941aa7de6553e4ec0901c7045",
       "refInput": "SDKWORK_ACCOUNT_REF",
       "tokenSecret": "SDKWORK_RELEASE_TOKEN"
     },
@@ -403,14 +403,14 @@
     {
       "id": "sdkwork-partner",
       "repository": "sdkwork-ai/sdkwork-partner",
-      "ref": "ac8907db465c2e6775329a275ca0802c638ba931",
+      "ref": "b330996bd9b9fd4105397ccb81e11e098198ad4b",
       "refInput": "SDKWORK_PARTNER_REF",
       "tokenSecret": "SDKWORK_RELEASE_TOKEN"
     },
     {
       "id": "sdkwork-payment",
       "repository": "sdkwork-ai/sdkwork-payment",
-      "ref": "6ff54488eab99f1a571b5597766de3ecc375583c",
+      "ref": "724014d9b5f5f7c4d84089f91d06eb5e7c3af35f",
       "refInput": "SDKWORK_PAYMENT_REF",
       "tokenSecret": "SDKWORK_RELEASE_TOKEN"
     },
