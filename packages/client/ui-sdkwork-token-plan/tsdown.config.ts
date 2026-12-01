@@ -11,6 +11,44 @@ const tailwindResolver = tailwindResolvers(import.meta.url)
 const base = clientBundle('@deepseek-ai/dsh-client-ui-sdkwork-token-plan', ['lib/types/index.js'])
 const PACKAGE_ROOT = fileURLToPath(new URL('./', import.meta.url))
 const TOKEN_PLAN_CSS = resolvePath(PACKAGE_ROOT, 'src/client/tokenPlan.css')
+
+/**
+ * Component rules appended after the Tailwind build.
+ *
+ * Tailwind re-emits `@layer base` from its own reset only, so hand-written
+ * rules placed there never reach the bundle. These pin the shared team
+ * surface's layout on this catalog: the plan row stays three across like the
+ * personal plan row above it, and the team heading centres rather than
+ * splitting title and billing switch to the two edges of the page.
+ */
+const TOKEN_PLAN_COMPONENT_RULES = `
+[data-token-plan-catalog] :where(.grid:has([data-team-plan-card])) {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+}
+
+@media (max-width: 47.99rem) {
+  [data-token-plan-catalog] :where(.grid:has([data-team-plan-card])) {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+
+[data-token-plan-catalog] [data-team-plan-cards] > :first-child {
+  align-items: center;
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+}
+
+[data-token-plan-catalog] [data-team-plan-cards] > :first-child > * {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+[data-token-plan-catalog] [data-team-plan-cards] > :first-child p {
+  margin-inline: auto;
+}
+`
 const SPACE_ROOT = fileURLToPath(new URL('../../../../', import.meta.url))
 const TAILWIND_PREFIX = '\0dsh-token-plan-tailwind:'
 const BROWSER_BUILTIN_PREFIX = '\0dsh-token-plan-browser-builtin:'
@@ -128,7 +166,11 @@ const withRealSdkwork: BuildFaceConfig = (env) => base(env).map(config => ({
         ]
         const scanner = new Scanner({ sources })
         const candidates = scanner.scan()
-        const compiled = optimize(compiler.build(candidates), { minify: true }).code
+        // Rules Tailwind's compiler does not own — the team surface's layout and
+        // heading alignment — are appended verbatim. `@layer base` blocks in the
+        // source are re-emitted only for the reset Tailwind itself generates, so
+        // hand-written component rules pasted there disappear from the build.
+        const compiled = optimize(compiler.build(candidates), { minify: true }).code + TOKEN_PLAN_COMPONENT_RULES
         for (const file of scanner.files) dependencies.add(file)
         for (const glob of scanner.globs) dependencies.add(glob.base)
         for (const entry of sources) dependencies.add(entry.base)

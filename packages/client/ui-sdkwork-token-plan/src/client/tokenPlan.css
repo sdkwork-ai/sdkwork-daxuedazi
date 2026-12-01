@@ -82,6 +82,40 @@
     color: inherit;
     text-decoration: inherit;
   }
+
+  /* Team plan cards: three across, mirroring the personal catalog row, with a
+   * single column in a narrow window. The shared team surface asks for this
+   * with `md:grid-cols-3`, a breakpoint the shell and three sibling plugin
+   * sheets each re-declare, so the track is pinned here instead. */
+  [data-token-plan-catalog] :where(.grid:has([data-team-plan-card])) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  @media (max-width: 47.99rem) {
+    [data-token-plan-catalog] :where(.grid:has([data-team-plan-card])) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  /* Team plan heading: centered like the personal catalog hero above it. The
+   * shared surface lays the title and the billing-cycle switch out as a split
+   * row, which reads as a toolbar rather than a page heading. */
+  [data-token-plan-catalog] [data-team-plan-cards] > :first-child {
+    align-items: center;
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+  }
+
+  [data-token-plan-catalog] [data-team-plan-cards] > :first-child > * {
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+
+  [data-token-plan-catalog] [data-team-plan-cards] > :first-child p {
+    margin-inline: auto;
+  }
 }
 
 /* Keep the legacy BirdCoder token-plan catalog width and scrolling behavior. */
