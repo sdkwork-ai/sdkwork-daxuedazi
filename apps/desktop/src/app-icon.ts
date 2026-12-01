@@ -1,7 +1,7 @@
 /**
  * Fork-owned startup and window icon for the desktop shell.
  *
- * The product mark is the 学伴AI orange mascot, never the upstream DeepSeek
+ * The product mark is the AI学伴 orange mascot, never the upstream DeepSeek
  * fish (see AGENTS.md → "BirdCoder brand assets" and "OEM startup icon").
  * `build/icon.png` is generated from the canonical `apps/web/public/favicon.png`
  * by `scripts/generate-icons.mjs` and is the only icon this shell passes to

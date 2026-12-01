@@ -19,12 +19,12 @@ The repository root `agent.app.config.json` governs the primary application mani
 | desktop-host | app | yes | desktop-host app application root. | `desktop-host/` |
 | desktop-publisher | library | no | Desktop publication and staged-rollout helper shared with the Desktop packaging workflows (not a client application root) | [README](desktop-publisher/README.md) |
 | plugin-market-generator | app | yes | Plugin market index generator | [README](plugin-market-generator/README.md) |
-| sdkwork-birdcoder2-common | common | no | Cross-architecture shared package family for 学伴AI (not a runnable client surface) | [README](sdkwork-birdcoder2-common/README.md) |
-| sdkwork-birdcoder2-flutter-mobile | flutter-mobile | yes | 学伴AI Flutter Mobile flutter-mobile application root. | [README](sdkwork-birdcoder2-flutter-mobile/README.md) |
-| sdkwork-birdcoder2-h5 | h5 | yes | 学伴AI H5 h5 application root. | [README](sdkwork-birdcoder2-h5/README.md) |
-| sdkwork-birdcoder2-mini-program | mini-program | yes | 学伴AI WeChat Mini Program mini-program application root. | [README](sdkwork-birdcoder2-mini-program/README.md) |
-| sdkwork-birdcoder2-pad | pad | yes | 学伴AI Pad pad application root. | [README](sdkwork-birdcoder2-pad/README.md) |
-| sdkwork-birdcoder2-pc | pc | yes | 学伴AI PC pc application root. | [README](sdkwork-birdcoder2-pc/README.md) |
+| sdkwork-birdcoder2-common | common | no | Cross-architecture shared package family for AI学伴 (not a runnable client surface) | [README](sdkwork-birdcoder2-common/README.md) |
+| sdkwork-birdcoder2-flutter-mobile | flutter-mobile | yes | AI学伴 Flutter Mobile flutter-mobile application root. | [README](sdkwork-birdcoder2-flutter-mobile/README.md) |
+| sdkwork-birdcoder2-h5 | h5 | yes | AI学伴 H5 h5 application root. | [README](sdkwork-birdcoder2-h5/README.md) |
+| sdkwork-birdcoder2-mini-program | mini-program | yes | AI学伴 WeChat Mini Program mini-program application root. | [README](sdkwork-birdcoder2-mini-program/README.md) |
+| sdkwork-birdcoder2-pad | pad | yes | AI学伴 Pad pad application root. | [README](sdkwork-birdcoder2-pad/README.md) |
+| sdkwork-birdcoder2-pc | pc | yes | AI学伴 PC pc application root. | [README](sdkwork-birdcoder2-pc/README.md) |
 | web | app | yes | web app application root. | `web/` |
 
 ## Allowed Content

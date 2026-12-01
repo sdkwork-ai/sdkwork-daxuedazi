@@ -13,9 +13,9 @@ export const OEM_BOOT_GLOBAL = '__DSH_OEM__'
 /** Page global carrying the brand manifest's per-locale installed application names. */
 export const APP_NAMES_BOOT_GLOBAL = '__DSH_APP_NAMES__'
 /** Brand rendered when the page carries no OEM projection. Keep in step with the Host's `DEFAULT_BRAND_NAME`. */
-export const DEFAULT_BRAND_NAME = '学伴AI'
+export const DEFAULT_BRAND_NAME = 'AI学伴'
 /** Vendor rendered on surfaces that name the publisher when the page carries no OEM projection. */
-export const DEFAULT_COMPANY_NAME = 'SDKWork'
+export const DEFAULT_COMPANY_NAME = 'AI学伴'
 /** SDKWork IAM app-api origin shipped when the page carries no OEM projection. */
 export const DEFAULT_IAM_BASE_URL = 'https://api.aidaxuesheng.com'
 /** Hosted SDKWork IAM authorization origin shipped when the page carries no OEM projection. */

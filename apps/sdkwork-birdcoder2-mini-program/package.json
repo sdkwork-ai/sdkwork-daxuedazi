@@ -3,7 +3,7 @@
   "version": "0.2.3-alpha.3",
   "private": true,
   "type": "module",
-  "description": "学伴AI native WeChat mini program application root.",
+  "description": "AI学伴 native WeChat mini program application root.",
   "scripts": {
     "dev": "pnpm dev:standalone",
     "dev:standalone": "node scripts/build-mini-program.mjs --deployment-profile standalone --environment development --watch",

@@ -41,8 +41,8 @@ it exists. At runtime the shell reads `resources/brand.json`; a source checkout
 | Field | Meaning | Example |
 |---|---|---|
 | `key` | Lower-case brand key; names the file and appears in logs | `daxuedazi` |
-| `displayName` | Locale-independent fallback product name | `学伴AI` |
-| `displayNames` | Installed application name per shipped locale (`en`, `zh-CN`, `ja`, `es`, `fr`, `de`, `ru`, `pt`) plus `default`; display copy only, never an identity or a path. A missing locale falls back to `default`, then `displayName` | `学伴AI` |
+| `displayName` | Locale-independent fallback product name | `AI学伴` |
+| `displayNames` | Installed application name per shipped locale (`en`, `zh-CN`, `ja`, `es`, `fr`, `de`, `ru`, `pt`) plus `default`; display copy only, never an identity or a path. A missing locale falls back to `default`, then `displayName` | `AI学伴` |
 | `companyName` | Vendor name for packaging metadata | `SDKWork` |
 | `home.dirName` | Harness home directory under the user's home; dot-prefixed and lower case so two brands cannot collide on a case-insensitive filesystem | `.daxuedazi` |
 | `desktop.appId` | Reverse-DNS identifier; owns the Windows installer GUID, and with it the install directory the next installer upgrades, the uninstall registration and the macOS bundle identifier | `com.sdkwork.daxuedazi` |
@@ -188,7 +188,7 @@ Everything listed here is OEM content: upstream owns the surrounding code, this 
 | `packages/client/ui-sdkwork-app-modes` | The scene-pill seat, the two skill-strip seats, the submission observer, and the General scene-switch row are registered only when the OEM flags allow them | Keep the `readOemSceneSwitcher` / `readOemSkillTags` gates; an unconditional registration is a merge defect |
 | `packages/client/ui-sdkwork-skills` | The Skills page omits the strip master switch when `ui.skillTags` is off; per-skill suggestion switches stay | Keep the `readOemSkillTags` gate on the strip switch only |
 | `packages/client/ui-sdkwork-sidebar` | The sidebar layout preference ships `sdkwork-appstore`, `sdkwork-template-library`, and `sdkwork-demand-hall` hidden through `shippedHiddenEntryIds()`; it stores the ids the user explicitly hid and the ids the user explicitly showed, so the Settings → Sidebar switches stay effective | Keep the three id/reader pairs and the explicit-show list; a merge that drops either shows the storefronts to every shipped user or re-hides a row the user turned on |
-| Startup icon: `apps/desktop/src/app-icon.ts`, `apps/desktop/src/main.ts`, `apps/desktop/src/welcome-window.ts`, `apps/desktop/build/icon.{png,ico,icns}`, `apps/desktop/resources/icon*.png`, `resources/tray-windows.ico`, `renderer/assets/welcome-bird.png` and `renderer/assets/welcome-bird-2x.png`, `apps/desktop/scripts/electron-builder-config.mjs` | The 学伴AI mascot every launch surface shows: Dock image, Windows taskbar identity, Welcome and main windows, tray, installer and packaged targets | Keep the canonical raster and every wiring point; no profile or brand field may select another image (`brand.icon` / `ui.icon` are rejected), and a merge that drops `resolveApplicationIcon` / `resolveWindowIcon` or the builder's `brandIcon(...)` entries is a defect |
+| Startup icon: `apps/desktop/src/app-icon.ts`, `apps/desktop/src/main.ts`, `apps/desktop/src/welcome-window.ts`, `apps/desktop/build/icon.{png,ico,icns}`, `apps/desktop/resources/icon*.png`, `resources/tray-windows.ico`, `renderer/assets/welcome-bird.png` and `renderer/assets/welcome-bird-2x.png`, `apps/desktop/scripts/electron-builder-config.mjs` | The AI学伴 mascot every launch surface shows: Dock image, Windows taskbar identity, Welcome and main windows, tray, installer and packaged targets | Keep the canonical raster and every wiring point; no profile or brand field may select another image (`brand.icon` / `ui.icon` are rejected), and a merge that drops `resolveApplicationIcon` / `resolveWindowIcon` or the builder's `brandIcon(...)` entries is a defect |
 | `packages/client/ui-sdkwork-appstore` | The App Store rail entry, keyed page, sidebar quick entry, and SDKWork host adapter, all mounted so the sidebar row and its Settings switch stay reachable | Keep the plugin mounted; the sidebar preference, not the plugin, hides the row by default |
 | `packages/client/ui-sdkwork-template-library` | The template-library quick entry, keyed page, and SDKWork host adapter, all mounted so the sidebar row and its Settings switch stay reachable | Keep the plugin mounted; the sidebar preference, not the plugin, hides the row by default |
 | `packages/client/ui-sdkwork-demand-hall` | The demand-hall quick entry, keyed page, SDKWork host adapter, and demand-to-project port, all mounted so the sidebar row and its Settings switch stay reachable | Keep the plugin mounted; the sidebar preference, not the plugin, hides the row by default |
@@ -229,6 +229,6 @@ pnpm exec vitest run apps/desktop/tests/brand-manifest.spec.ts apps/desktop/test
 - The Desktop command-management copy in `apps/desktop/src/locale.ts` still names
   the shipped `daxuedazi` command, so a build of another brand must re-spell those
   strings.
-- Icon and artifact artwork is generated from the canonical 学伴AI raster.
+- Icon and artifact artwork is generated from the canonical AI学伴 raster.
 - `desktop.executableName` names the installed binary; an OEM build must ship a
   binary of that name, which electron-builder derives from the same field.

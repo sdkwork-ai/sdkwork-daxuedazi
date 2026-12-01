@@ -3,7 +3,7 @@
   "version": "0.2.3-alpha.3",
   "private": true,
   "type": "module",
-  "description": "学伴AI Flutter mobile application root orchestration entrypoint.",
+  "description": "AI学伴 Flutter mobile application root orchestration entrypoint.",
   "scripts": {
     "workflow:materialize-client-env": "node ../../../sdkwork-specs/tools/materialize-client-env.mjs --root ../../..",
     "check:client-env": "node ../../../sdkwork-specs/tools/materialize-client-env.mjs --root ../../.. --check",

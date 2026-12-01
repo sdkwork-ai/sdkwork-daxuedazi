@@ -20,7 +20,7 @@
 
 ## dsh-im — IM 渠道
 
-[`dsh-im`](https://github.com/xmanrui/dsh-im) 把 IM 机器人（飞书、微信、企业微信、钉钉、QQ、Slack、Telegram、Discord、WhatsApp、iMessage、Matrix）接入 harness，并新增一个 `设置 → IM机器人` 设置页。它由 `packages/bundle/web-app/cordis.patch.yml` 以 `xmanrui-dsh-im` 行组合进插件树，但该行带 `disabled: true`：**学伴AI 默认不启用这个插件**。桌面层（`dsh-sdkwork-desktop-app`）继承这个被禁用的行，因此无论 Web / 桌面运行时、cloud / standalone 部署，出厂构建都不提供该表面，也不会启动任何渠道连接。
+[`dsh-im`](https://github.com/xmanrui/dsh-im) 把 IM 机器人（飞书、微信、企业微信、钉钉、QQ、Slack、Telegram、Discord、WhatsApp、iMessage、Matrix）接入 harness，并新增一个 `设置 → IM机器人` 设置页。它由 `packages/bundle/web-app/cordis.patch.yml` 以 `xmanrui-dsh-im` 行组合进插件树，但该行带 `disabled: true`：**AI学伴 默认不启用这个插件**。桌面层（`dsh-sdkwork-desktop-app`）继承这个被禁用的行，因此无论 Web / 桌面运行时、cloud / standalone 部署，出厂构建都不提供该表面，也不会启动任何渠道连接。
 
 **Pin。** gitlink 为 `fc2ceab2`，即上游 `main` 的顶端：`v5.10.0` 之后 41 个提交，每个都重建了已提交的 `lib/`。pin 必须选在上游已提交的 `lib/index.js`、`lib/client.js` 与其源码一致的修订上，这一点很重要，因为本仓库直接按交付形态运行这些产物而不重新构建。
 

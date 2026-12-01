@@ -1,6 +1,6 @@
 [
   {
-    "label": "About 学伴AI"
+    "label": "About AI学伴"
   },
   {
     "type": "separator"
@@ -31,7 +31,7 @@
   },
   {
     "role": "hide",
-    "label": "Hide 学伴AI"
+    "label": "Hide AI学伴"
   },
   {
     "role": "hideOthers",
@@ -46,6 +46,6 @@
   },
   {
     "role": "quit",
-    "label": "Quit 学伴AI"
+    "label": "Quit AI学伴"
   }
 ]

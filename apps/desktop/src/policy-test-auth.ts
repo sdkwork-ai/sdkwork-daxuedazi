@@ -73,7 +73,7 @@ export class DesktopPolicyTestAuth {
     const result = Promise.withResolvers<DesktopPolicyLoginResult>()
     const parent = this.parent()
     const window = new BrowserWindow({ width: 720, height: 760, ...(parent === undefined ? {} : { parent }),
-      // Every shell window carries the 学伴AI raster; without this a source
+      // Every shell window carries the AI学伴 raster; without this a source
       // launch inherits Electron's default icon for the policy login window.
       ...(this.icon === undefined ? {} : { icon: this.icon }),
       title: this.locale.messages.policyLoginTitle, autoHideMenuBar: true,

@@ -85,7 +85,7 @@ scripts/sync-upstream.sh anchor     # 记录新的上游 tip，随合并一起�
 | 品牌资产、sdkwork 组件/插件/路由/vendor、fork 独有文件 | 保留本仓库版本 |
 | 命中 [OEM 自有内容清单](brands/README.zh.md#oem-owned-surfaces) 的文件 | 取上游结构，再把 OEM 字段重新落回去；丢失字段的文件属于合并缺陷 |
 | 控制 OEM 产品表面（`ui.sceneSwitcher` / `ui.skillTags` 场景外观，`ui.appStore` / `ui.templateLibrary` / `ui.demandHall` 商店行默认可见性）的文件 | 保留配置门禁：出厂构建既不挂载英雄区场景胶囊与输入框下方技能标签条，也隐藏应用商店、模板库与需求大厅的侧栏行，同时保留设置里的开关；无条件挂载、删除商店插件，或在侧栏偏好之外隐藏行，属于合并缺陷 |
-| 承载启动图标（Dock、Windows 任务栏身份、欢迎/主窗口、托盘、安装器）的文件 | 保留学伴AI 规范位图与每个接线点：`brand.icon` / `ui.icon` 会被拒绝，合并把显式图标换成 Electron 默认值即属缺陷 |
+| 承载启动图标（Dock、Windows 任务栏身份、欢迎/主窗口、托盘、安装器）的文件 | 保留 AI学伴 规范位图与每个接线点：`brand.icon` / `ui.icon` 会被拒绝，合并把显式图标换成 Electron 默认值即属缺陷 |
 | 上游核心功能代码 | 采上游版本 |
 | 两边都改过同一表面 | 两边行为都保留，以上游结构为基线 |
 | 上游删除了本 fork 改过的文件 | 逐文件判断，并把结论写进报告 |

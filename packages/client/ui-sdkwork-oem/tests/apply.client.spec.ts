@@ -52,9 +52,9 @@ describe('ui-sdkwork-oem client plugin', () => {
 
   it('keeps the shipped brand without a page projection', async () => {
     const { ctx, t } = await bench()
-    expect(t('brand')).toBe('学伴AI')
-    expect(t('welcome')).toBe('Welcome to 学伴AI')
-    expect(document.title).toBe('学伴AI')
+    expect(t('brand')).toBe('AI学伴')
+    expect(t('welcome')).toBe('Welcome to AI学伴')
+    expect(document.title).toBe('AI学伴')
     await ctx.fiber.dispose()
   })
 
@@ -67,21 +67,21 @@ describe('ui-sdkwork-oem client plugin', () => {
   })
 
   it('follows the interface language through the manifest name map', async () => {
-    Reflect.set(globalThis, APP_NAMES_BOOT_GLOBAL, { default: 'Xueban AI', en: 'Xueban AI', 'zh-CN': '学伴AI' })
+    Reflect.set(globalThis, APP_NAMES_BOOT_GLOBAL, { default: 'Xueban AI', en: 'Xueban AI', 'zh-CN': 'AI学伴' })
     const { ctx, locale } = await bench()
     locale.register('oem-test-zh', 'zh', { brand: 'BirdCoder', welcome: '欢迎使用 BirdCoder' })
     expect(locale.brandNameFor('en')).toBe('Xueban AI')
     // `zh` resolves through the manifest's `zh-CN` entry.
-    expect(locale.brandNameFor('zh')).toBe('学伴AI')
+    expect(locale.brandNameFor('zh')).toBe('AI学伴')
     locale.setLocale('zh')
-    expect(locale.bind('oem-test-zh')('welcome')).toBe('欢迎使用 学伴AI')
-    expect(document.title).toBe('学伴AI')
+    expect(locale.bind('oem-test-zh')('welcome')).toBe('欢迎使用 AI学伴')
+    expect(document.title).toBe('AI学伴')
     await ctx.fiber.dispose()
   })
 
   it('lets an OEM profile override the manifest map in every language', async () => {
     Reflect.set(globalThis, OEM_BOOT_GLOBAL, BOOT)
-    Reflect.set(globalThis, APP_NAMES_BOOT_GLOBAL, { default: 'Xueban AI', en: 'Xueban AI', 'zh-CN': '学伴AI' })
+    Reflect.set(globalThis, APP_NAMES_BOOT_GLOBAL, { default: 'Xueban AI', en: 'Xueban AI', 'zh-CN': 'AI学伴' })
     const { ctx, locale } = await bench()
     expect(locale.brandNameFor('zh')).toBe('Acme Coder')
     expect(locale.brandNameFor('en')).toBe('Acme Coder')

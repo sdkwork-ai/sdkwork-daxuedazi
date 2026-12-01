@@ -3,7 +3,7 @@
   "kind": "sdkwork.component.spec",
   "component": {
     "name": "@sdkwork/birdcoder2-pc-shell",
-    "displayName": "学伴AI PC shell",
+    "displayName": "AI学伴 PC shell",
     "version": "0.1.0",
     "type": "typescript-package",
     "root": ".",

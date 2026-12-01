@@ -1,6 +1,6 @@
 {
-  "name": "学伴AI",
-  "short_name": "学伴AI",
+  "name": "AI学伴",
+  "short_name": "AI学伴",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

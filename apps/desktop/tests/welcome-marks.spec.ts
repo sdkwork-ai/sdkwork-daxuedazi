@@ -8,7 +8,7 @@ import { WELCOME_MARKS, renderProductMark } from '../scripts/product-mark.mjs'
 /**
  * The welcome window's two rasters are renderings of the canonical product mark,
  * not separately maintained artwork: a stale hand-added hero once shipped the
- * old BirdCoder bird beside the 学伴AI lockup mark. Re-render from
+ * old BirdCoder bird beside the AI学伴 lockup mark. Re-render from
  * `apps/web/public/favicon.png` and compare pixels so a merge, a manual edit, or
  * an OEM build cannot make the sign-in surface disagree with the app icon.
  */

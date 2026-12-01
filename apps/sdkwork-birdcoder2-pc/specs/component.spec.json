@@ -3,7 +3,7 @@
   "kind": "sdkwork.component.spec",
   "component": {
     "name": "sdkwork-birdcoder2-pc",
-    "displayName": "学伴AI PC",
+    "displayName": "AI学伴 PC",
     "version": "0.1.0",
     "type": "app-root",
     "root": ".",

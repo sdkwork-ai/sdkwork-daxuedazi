@@ -13,12 +13,12 @@ it('ships install metadata with the built web application', async () => {
   // No `id`: a browser resolves an explicit `id` against the start URL's origin,
   // so only an absent `id`, which defaults to the resolved `start_url`, gives
   // each mount its own identity. `public-mount.e2e.ts` reads the resolved form.
-  // The product name and raster mark are the 学伴AI brand (AGENTS.md, "BirdCoder
+  // The product name and raster mark are the AI学伴 brand (AGENTS.md, "BirdCoder
   // brand assets"): the manifest must never regress to the upstream name or an
   // SVG mark.
   expect(manifest).toEqual({
-    name: '学伴AI',
-    short_name: '学伴AI',
+    name: 'AI学伴',
+    short_name: 'AI学伴',
     start_url: './',
     scope: './',
     // Upstream switched fullscreen to standalone: a chat surface needs the
@@ -35,7 +35,7 @@ it('ships install metadata with the built web application', async () => {
   })
 })
 
-it('ships the canonical 学伴AI raster as the document favicon', async () => {
+it('ships the canonical AI学伴 raster as the document favicon', async () => {
   const index = await readFile(join(DIST_ROOT, 'index.html'), 'utf8')
   expect(index).toContain('<link rel="icon" type="image/png" href="./favicon.png" />')
   // The canonical raster is apps/web/public/favicon.png; dist carries it

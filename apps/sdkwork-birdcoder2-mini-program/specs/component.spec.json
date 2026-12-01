@@ -3,7 +3,7 @@
   "kind": "sdkwork.component.spec",
   "component": {
     "name": "sdkwork-birdcoder2-mini-program",
-    "displayName": "学伴AI Mini Program",
+    "displayName": "AI学伴 Mini Program",
     "version": "0.1.0",
     "type": "app-root",
     "root": ".",

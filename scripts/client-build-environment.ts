@@ -24,7 +24,7 @@ const OFFICIAL_CLIENT_BUILD_ENVIRONMENT = {
   // `client-build-environment.client.spec.ts` guards the two. This value becomes
   // the document title of the startup page, so an upstream merge that restores
   // the old literal would rename the app before any plugin can rebrand it.
-  DSH_CLIENT_TITLE: '学伴AI',
+  DSH_CLIENT_TITLE: 'AI学伴',
 } as const
 
 /** Public variable carrying the source commit embedded in client artifacts. */

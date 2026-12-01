@@ -18,7 +18,7 @@ import css from './boot-brand.module.css'
  * `apps/web/vite.config.ts` publishes the selected brand manifest's names into
  * the document instead, and this literal is only the last resort.
  */
-const FALLBACK_PRODUCT_NAME = '学伴AI'
+const FALLBACK_PRODUCT_NAME = 'AI学伴'
 
 /**
  * Page global carrying the per-locale installed application names. Keep in step

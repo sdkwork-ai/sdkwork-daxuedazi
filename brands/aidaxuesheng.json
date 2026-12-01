@@ -1,17 +1,17 @@
 {
   "schemaVersion": 1,
   "key": "aidaxuesheng",
-  "displayName": "学伴AI",
+  "displayName": "AI学伴",
   "displayNames": {
-    "default": "学伴AI",
-    "zh-CN": "学伴AI",
-    "en": "学伴AI",
-    "ja": "学伴AI",
-    "es": "学伴AI",
-    "fr": "学伴AI",
-    "de": "学伴AI",
-    "ru": "学伴AI",
-    "pt": "学伴AI"
+    "default": "AI学伴",
+    "zh-CN": "AI学伴",
+    "en": "AI学伴",
+    "ja": "AI学伴",
+    "es": "AI学伴",
+    "fr": "AI学伴",
+    "de": "AI学伴",
+    "ru": "AI学伴",
+    "pt": "AI学伴"
   },
   "companyName": "SDKWork",
   "links": {

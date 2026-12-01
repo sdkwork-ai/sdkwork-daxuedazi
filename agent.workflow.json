@@ -4,7 +4,7 @@
   "workflowRole": "fork-upstream",
   "app": {
     "id": "sdkwork-birdcoder2",
-    "name": "学伴AI",
+    "name": "AI学伴",
     "repository": "sdkwork-ai/sdkwork-daxuedazi",
     "sourcePath": ".",
     "configPath": "agent.app.config.json"

@@ -34,7 +34,7 @@ export const BRAND_PROTOCOL_ENV = 'DSH_BRAND_PROTOCOL'
  */
 export const BRAND_APP_ID_ENV = 'DSH_BRAND_APP_ID'
 /** Brand shipped without an OEM profile. */
-export const DEFAULT_BRAND_NAME = '学伴AI'
+export const DEFAULT_BRAND_NAME = 'AI学伴'
 /** Company shipped without an OEM profile. */
 export const DEFAULT_COMPANY_NAME = 'SDKWork'
 /** Official browser login origin a deployment can explicitly restore; the shipped profile uses BirdCoder. */

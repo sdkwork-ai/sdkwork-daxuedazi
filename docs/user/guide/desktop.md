@@ -56,7 +56,7 @@ Release candidates are unsigned. Windows SmartScreen, macOS Gatekeeper, or a Lin
 
 On Windows, run the `.exe` for an assisted installation that installs for every user of the computer, or extract the `.zip` and launch `daxuedazi.exe` without installing it.
 
-On macOS, open the `.dmg` and move 学伴AI to Applications, or extract the `.zip`. An unsigned candidate may require opening the verified application from Finder's context menu.
+On macOS, open the `.dmg` and move AI学伴 to Applications, or extract the `.zip`. An unsigned candidate may require opening the verified application from Finder's context menu.
 
 On Debian or Ubuntu, install the `.deb` package:
 

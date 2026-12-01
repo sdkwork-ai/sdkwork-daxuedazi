@@ -4,7 +4,7 @@
  * to the locale registry (every shipped dictionary string that spells
  * `BirdCoder` renders the deployment's name from then on), and titles the
  * document with the name of the active interface language. Without an OEM
- * profile the projection is absent and everything stays on the shipped 学伴AI.
+ * profile the projection is absent and everything stays on the shipped AI学伴.
  */
 import type { Context as ClientContext } from '@deepseek-ai/cordis'
 import {

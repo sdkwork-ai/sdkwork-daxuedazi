@@ -3,9 +3,9 @@
   "kind": "agent.app",
   "app": {
     "key": "sdkwork-birdcoder2",
-    "name": "学伴AI",
-    "displayName": "学伴AI",
-    "description": "学伴AI desktop application.",
+    "name": "AI学伴",
+    "displayName": "AI学伴",
+    "description": "AI学伴 desktop application.",
     "vendor": "SDKWork",
     "officialWebsiteUrl": "https://sdkwork.com/apps/sdkwork-birdcoder2",
     "supportUrl": "https://sdkwork.com/support",
@@ -126,12 +126,12 @@
         "format": "PNG",
         "fileSizeBytes": 1048576,
         "alphaChannel": false,
-        "caption": "学伴AI product screenshot.",
+        "caption": "AI学伴 product screenshot.",
         "sortOrder": 0,
         "enabled": true,
         "metadata": {
           "generatedPlaceholder": true,
-          "altText": "学伴AI app screenshot."
+          "altText": "AI学伴 app screenshot."
         }
       }
     ],
@@ -148,12 +148,12 @@
         "format": "PNG",
         "fileSizeBytes": 786432,
         "alphaChannel": false,
-        "caption": "学伴AI preview.",
+        "caption": "AI学伴 preview.",
         "sortOrder": 0,
         "enabled": true,
         "metadata": {
           "generatedPlaceholder": true,
-          "altText": "学伴AI preview cover."
+          "altText": "AI学伴 preview cover."
         }
       }
     ],
@@ -245,9 +245,9 @@
       {
         "version": "0.1.0",
         "releaseChannel": "STABLE",
-        "title": "学伴AI 0.1.0",
-        "summary": "学伴AI initialized standard release.",
-        "content": "Initial SDKWork App Standard v3 manifest for 学伴AI.",
+        "title": "AI学伴 0.1.0",
+        "summary": "AI学伴 initialized standard release.",
+        "content": "Initial SDKWork App Standard v3 manifest for AI学伴.",
         "highlights": [
           "SDKWork App Standard v3 configuration initialized",
           "platform_app projection metadata standardized",
@@ -281,7 +281,7 @@
       },
       "birdcoder": {
         "appId": "0186a58e-00bc-460e-8a3f-2f442b9b9795",
-        "appName": "学伴AI",
+        "appName": "AI学伴",
         "appSlug": "ai",
         "appKey": "sdkwork-birdcoder2",
         "sourceDirectory": "D:\\sdkwork-space\\sdkwork-daxuedazi",

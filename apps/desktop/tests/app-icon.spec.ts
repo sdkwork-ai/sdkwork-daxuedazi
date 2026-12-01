@@ -93,7 +93,7 @@ describe('desktop About-panel rasters', () => {
     expect(pngSize(raster)).toEqual({ width: ABOUT_SIZE, height: ABOUT_SIZE })
   })
 
-  it('draws the canonical 学伴AI mark, not the monochrome upstream glyph', async () => {
+  it('draws the canonical AI学伴 mark, not the monochrome upstream glyph', async () => {
     // Upstream shipped its whale here and no packaging option could rebrand it,
     // so the guard measures the artwork itself: the fork mark is colourful, and
     // the upstream glyph was a near-black silhouette on a light plate.
@@ -128,7 +128,7 @@ describe('desktop packaging icon wiring', () => {
     vi.unstubAllEnvs()
   })
 
-  it('names the 学伴AI rasters for every packaged platform instead of relying on defaults', async () => {
+  it('names the AI学伴 rasters for every packaged platform instead of relying on defaults', async () => {
     const { createElectronBuilderConfig } = await import('../electron-builder.config.mjs')
     const config = createElectronBuilderConfig(RELEASE_ENVIRONMENT, 'darwin', 'arm64')
     expect(config.directories.buildResources).toBe('build')

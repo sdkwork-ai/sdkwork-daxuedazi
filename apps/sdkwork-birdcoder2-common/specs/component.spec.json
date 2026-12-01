@@ -3,7 +3,7 @@
   "kind": "sdkwork.component.spec",
   "component": {
     "name": "sdkwork-birdcoder2-common",
-    "displayName": "学伴AI Common",
+    "displayName": "AI学伴 Common",
     "version": "0.1.0",
     "type": "shared-package-family",
     "root": ".",

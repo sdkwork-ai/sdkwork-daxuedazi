@@ -5,7 +5,7 @@ import { BootPage } from '../src/boot-page.ts'
 afterEach(() => { document.body.innerHTML = '' })
 
 /** The installed application name the shipped brand manifest publishes for every language. */
-const SHIPPED_NAME = '学伴AI'
+const SHIPPED_NAME = 'AI学伴'
 
 function mount() {
   const el = document.createElement('div')
@@ -79,14 +79,14 @@ describe('BootPage', () => {
   it('renders the name the document published for the browser language', () => {
     // The build injects the brand manifest's map before any plugin loads; the
     // very first frame must already carry the localized name.
-    Reflect.set(globalThis, '__DSH_APP_NAMES__', { default: 'Xueban AI', en: 'Xueban AI', 'zh-CN': '学伴AI' })
+    Reflect.set(globalThis, '__DSH_APP_NAMES__', { default: 'Xueban AI', en: 'Xueban AI', 'zh-CN': 'AI学伴' })
     const language = Object.getOwnPropertyDescriptor(window.navigator, 'language')
     const languages = Object.getOwnPropertyDescriptor(window.navigator, 'languages')
     Object.defineProperty(window.navigator, 'language', { configurable: true, value: 'zh-CN' })
     Object.defineProperty(window.navigator, 'languages', { configurable: true, value: ['zh-CN'] })
     try {
       const { el } = mount()
-      expect(el.textContent).toContain('学伴AI')
+      expect(el.textContent).toContain('AI学伴')
       expect(el.textContent).not.toContain('Xueban AI')
     } finally {
       Reflect.deleteProperty(globalThis, '__DSH_APP_NAMES__')
@@ -98,13 +98,13 @@ describe('BootPage', () => {
   })
 
   it('falls back to the manifest default for an untranslated browser language', () => {
-    Reflect.set(globalThis, '__DSH_APP_NAMES__', { default: '学伴AI', en: 'Xueban AI' })
+    Reflect.set(globalThis, '__DSH_APP_NAMES__', { default: 'AI学伴', en: 'Xueban AI' })
     const language = Object.getOwnPropertyDescriptor(window.navigator, 'language')
     const languages = Object.getOwnPropertyDescriptor(window.navigator, 'languages')
     Object.defineProperty(window.navigator, 'language', { configurable: true, value: 'fr-FR' })
     Object.defineProperty(window.navigator, 'languages', { configurable: true, value: ['fr-FR'] })
     try {
-      expect(mount().el.textContent).toContain('学伴AI')
+      expect(mount().el.textContent).toContain('AI学伴')
     } finally {
       Reflect.deleteProperty(globalThis, '__DSH_APP_NAMES__')
       if (language === undefined) Reflect.deleteProperty(window.navigator, 'language')

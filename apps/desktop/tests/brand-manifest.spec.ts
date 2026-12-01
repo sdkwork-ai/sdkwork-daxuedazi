@@ -181,10 +181,10 @@ it('packages a second brand with its own identity and ships its manifest', async
 describe('localized installed application name', () => {
   it('ships a complete, per-locale name map without touching the identity that owns userData', () => {
     const brand = shippedBrand()
-    expect(brand.displayName).toBe('学伴AI')
-    expect(brand.displayNames.default).toBe('学伴AI')
+    expect(brand.displayName).toBe('AI学伴')
+    expect(brand.displayNames.default).toBe('AI学伴')
     for (const locale of BRAND_DISPLAY_LOCALES) {
-      expect(brand.displayNames[locale]).toBe('学伴AI')
+      expect(brand.displayNames[locale]).toBe('AI学伴')
     }
     // The visible name and the ASCII Electron identity must stay separate:
     // productName is app.name, which derives userData, logs and the single-instance lock.
@@ -195,20 +195,20 @@ describe('localized installed application name', () => {
   it('resolves OS, Electron and installer locale tags to the same name', () => {
     const brand = shippedBrand()
     for (const tag of ['zh-CN', 'zh', 'zh_CN', 'zh-Hans', 'en-US', 'en_US', 'ja_JP', 'pt-BR', 'fr_FR', 'xx-XX', undefined]) {
-      expect(resolveBrandDisplayName(brand, tag)).toBe('学伴AI')
+      expect(resolveBrandDisplayName(brand, tag)).toBe('AI学伴')
     }
-    expect(resolveBrandDisplayName(brand.displayNames, 'ja')).toBe('学伴AI')
+    expect(resolveBrandDisplayName(brand.displayNames, 'ja')).toBe('AI学伴')
   })
 
   it('fills omitted locales from default and rejects malformed name maps', () => {
-    expect(parseBrandDisplayNames(undefined, '学伴AI')).toEqual(
-      Object.fromEntries([['default', '学伴AI'], ...BRAND_DISPLAY_LOCALES.map(locale => [locale, '学伴AI'])]),
+    expect(parseBrandDisplayNames(undefined, 'AI学伴')).toEqual(
+      Object.fromEntries([['default', 'AI学伴'], ...BRAND_DISPLAY_LOCALES.map(locale => [locale, 'AI学伴'])]),
     )
-    expect(parseBrandDisplayNames({ en: 'Xueban AI' }, '学伴AI').en).toBe('Xueban AI')
-    expect(parseBrandDisplayNames({ en: 'Xueban AI' }, '学伴AI')['zh-CN']).toBe('学伴AI')
-    expect(() => parseBrandDisplayNames({ 'zh_CN': '学伴AI' }, '学伴AI')).toThrow(/not a shipped locale/u)
-    expect(() => parseBrandDisplayNames({ en: '' }, '学伴AI')).toThrow(/must not be empty/u)
-    expect(() => parseBrandDisplayNames([], '学伴AI')).toThrow(/must be a JSON object/u)
+    expect(parseBrandDisplayNames({ en: 'Xueban AI' }, 'AI学伴').en).toBe('Xueban AI')
+    expect(parseBrandDisplayNames({ en: 'Xueban AI' }, 'AI学伴')['zh-CN']).toBe('AI学伴')
+    expect(() => parseBrandDisplayNames({ 'zh_CN': 'AI学伴' }, 'AI学伴')).toThrow(/not a shipped locale/u)
+    expect(() => parseBrandDisplayNames({ en: '' }, 'AI学伴')).toThrow(/must not be empty/u)
+    expect(() => parseBrandDisplayNames([], 'AI学伴')).toThrow(/must be a JSON object/u)
     const manifest = acme()
     manifest.displayNames = { en: 'Acme EN' }
     expect(parseBrandManifest(manifest).displayNames['zh-CN']).toBe('Acme Harness')

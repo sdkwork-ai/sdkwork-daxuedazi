@@ -32,8 +32,8 @@
 | 字段 | 含义 | 示例 |
 |---|---|---|
 | `key` | 小写品牌键；决定文件名并出现在日志中 | `daxuedazi` |
-| `displayName` | 与语言无关的产品名回退值 | `学伴AI` |
-| `displayNames` | 各发行语言（`en`、`zh-CN`、`ja`、`es`、`fr`、`de`、`ru`、`pt`）及 `default` 对应的已安装应用显示名；仅用于显示，不作为标识或路径。未声明的语言回退到 `default`，再回退到 `displayName` | `学伴AI` |
+| `displayName` | 与语言无关的产品名回退值 | `AI学伴` |
+| `displayNames` | 各发行语言（`en`、`zh-CN`、`ja`、`es`、`fr`、`de`、`ru`、`pt`）及 `default` 对应的已安装应用显示名；仅用于显示，不作为标识或路径。未声明的语言回退到 `default`，再回退到 `displayName` | `AI学伴` |
 | `companyName` | 打包元数据中的厂商名 | `SDKWork` |
 | `home.dirName` | 用户主目录下的 Harness home 目录名；带点且小写，避免在大小写不敏感的文件系统上互相冲突 | `.daxuedazi` |
 | `desktop.appId` | 反向域名标识；拥有 Windows 安装器 GUID，因而决定下一次安装要升级的目录、卸载登记与 macOS bundle id | `com.sdkwork.daxuedazi` |
@@ -121,7 +121,7 @@
 | `packages/client/ui-sdkwork-app-modes` | 只有在 OEM 开关允许时才注册场景胶囊座位、两个技能标签条座位、提交观察者与通用设置中的场景切换行 | 保留 `readOemSceneSwitcher` / `readOemSkillTags` 门禁；无条件注册属于合并缺陷 |
 | `packages/client/ui-sdkwork-skills` | `ui.skillTags` 关闭时技能页不显示标签条总开关；逐技能的推荐开关保留 | 只在标签条总开关上保留 `readOemSkillTags` 门禁 |
 | `packages/client/ui-sdkwork-sidebar` | 侧栏布局偏好通过 `shippedHiddenEntryIds()` 出厂隐藏 `sdkwork-appstore`、`sdkwork-template-library`、`sdkwork-demand-hall` 三行；它分别保存用户显式隐藏与显式显示的 id，因此设置 → 侧栏里的开关始终有效 | 保留三组 id/读取器映射与显式显示列表；合并丢掉任一项都会让商店行重新出现在出厂侧栏，或把用户已打开的行重新隐藏 |
-| 启动图标：`apps/desktop/src/app-icon.ts`、`apps/desktop/src/main.ts`、`apps/desktop/src/welcome-window.ts`、`apps/desktop/build/icon.{png,ico,icns}`、`apps/desktop/resources/icon*.png`、`resources/tray-windows.ico`、`renderer/assets/welcome-bird.png`、`renderer/assets/welcome-bird-2x.png`、`apps/desktop/scripts/electron-builder-config.mjs` | 每个启动表面显示的学伴AI 吉祥物：Dock 图像、Windows 任务栏身份、欢迎窗口与主窗口、托盘、安装器与各打包目标 | 保留规范位图与每个接线点；任何 profile 或品牌字段都不得选择另一张图片（`brand.icon` / `ui.icon` 会被拒绝），合并丢掉 `resolveApplicationIcon` / `resolveWindowIcon` 或打包器的 `brandIcon(...)` 条目即属缺陷 |
+| 启动图标：`apps/desktop/src/app-icon.ts`、`apps/desktop/src/main.ts`、`apps/desktop/src/welcome-window.ts`、`apps/desktop/build/icon.{png,ico,icns}`、`apps/desktop/resources/icon*.png`、`resources/tray-windows.ico`、`renderer/assets/welcome-bird.png`、`renderer/assets/welcome-bird-2x.png`、`apps/desktop/scripts/electron-builder-config.mjs` | 每个启动表面显示的 AI学伴 吉祥物：Dock 图像、Windows 任务栏身份、欢迎窗口与主窗口、托盘、安装器与各打包目标 | 保留规范位图与每个接线点；任何 profile 或品牌字段都不得选择另一张图片（`brand.icon` / `ui.icon` 会被拒绝），合并丢掉 `resolveApplicationIcon` / `resolveWindowIcon` 或打包器的 `brandIcon(...)` 条目即属缺陷 |
 | `packages/client/ui-sdkwork-appstore` | 应用商店的模式栏入口、键控页面、侧栏快捷入口与 SDKWork 宿主适配器全部挂载，保证侧栏行与设置开关可达 | 保持插件挂载；隐藏默认值属于侧栏偏好，不属于插件 |
 | `packages/client/ui-sdkwork-template-library` | 模板库的快捷入口、键控页面与 SDKWork 宿主适配器全部挂载，保证侧栏行与设置开关可达 | 保持插件挂载；隐藏默认值属于侧栏偏好，不属于插件 |
 | `packages/client/ui-sdkwork-demand-hall` | 需求大厅的快捷入口、键控页面、SDKWork 宿主适配器与需求转项目端口全部挂载，保证侧栏行与设置开关可达 | 保持插件挂载；隐藏默认值属于侧栏偏好，不属于插件 |
@@ -160,5 +160,5 @@ pnpm exec vitest run apps/desktop/tests/brand-manifest.spec.ts apps/desktop/test
 ## 尚未按品牌配置
 
 - `apps/desktop/src/locale.ts` 中的桌面命令管理文案仍写的是出厂 `daxuedazi` 命令，构建其他品牌时必须重新拼写这些字符串。
-- 图标与产物美术由学伴AI 的规范位图生成。
+- 图标与产物美术由 AI学伴 的规范位图生成。
 - `desktop.executableName` 决定已安装的二进制名；OEM 构建必须提供同名二进制，electron-builder 由同一字段派生它。

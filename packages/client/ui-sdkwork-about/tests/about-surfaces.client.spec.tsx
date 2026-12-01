@@ -29,7 +29,7 @@ const APPLICATION = {
   deploymentMode: 'saas',
   product: {
     name: 'Birdcoder',
-    vendor: 'SDKWork',
+    vendor: 'AI学伴',
     appKey: 'birdcoder',
     iconUrl: 'https://cdn.aidaxuesheng.com/icon.png',
     websiteUrl: 'https://aidaxuesheng.com/apps/sdkwork-birdcoder',

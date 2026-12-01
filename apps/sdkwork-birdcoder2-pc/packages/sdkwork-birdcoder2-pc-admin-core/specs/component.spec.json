@@ -3,7 +3,7 @@
   "kind": "sdkwork.component.spec",
   "component": {
     "name": "@sdkwork/birdcoder2-pc-admin-core",
-    "displayName": "学伴AI PC admin core",
+    "displayName": "AI学伴 PC admin core",
     "version": "0.1.0",
     "type": "typescript-package",
     "root": ".",

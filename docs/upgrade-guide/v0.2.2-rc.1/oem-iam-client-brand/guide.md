@@ -8,7 +8,7 @@ English | [中文](guide.zh.md)
 
 ## Change
 
-The hosted SDKWork IAM browser login now sends `client_id` = the shipped brand's URL scheme, and derives it from `sdkwork.iamRedirectUri` whenever the OEM profile does not declare `sdkwork.iamClientId`. The shipped 学伴AI profile therefore presents `daxuedazi` and returns through `daxuedazi://auth/callback`, where it used to present `birdcoder` with a `daxuedazi://` callback.
+The hosted SDKWork IAM browser login now sends `client_id` = the shipped brand's URL scheme, and derives it from `sdkwork.iamRedirectUri` whenever the OEM profile does not declare `sdkwork.iamClientId`. The shipped AI学伴 profile therefore presents `daxuedazi` and returns through `daxuedazi://auth/callback`, where it used to present `birdcoder` with a `daxuedazi://` callback.
 
 The two identities stay independent of the API tenant: `ui-sdkwork-env`'s app id still identifies API requests, and only the OAuth client plus its registered callback move.
 

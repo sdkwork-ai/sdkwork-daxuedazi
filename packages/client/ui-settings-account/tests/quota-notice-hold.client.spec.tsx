@@ -29,11 +29,11 @@ import { en, zh } from '../src/client/locales.ts'
 
 // FORK DIVERGENCE (AGENTS.md, "OEM profile"): the dictionaries spell the
 // `BirdCoder` token, and the locale runtime substitutes the shipped brand's
-// display name (学伴AI) at render time, so accessible names under test are the
+// display name (AI学伴) at render time, so accessible names under test are the
 // substituted copies.
 const enCopy = {
   ...en,
-  backToHarness: en.backToHarness.replaceAll('BirdCoder', '学伴AI'),
+  backToHarness: en.backToHarness.replaceAll('BirdCoder', 'AI学伴'),
 }
 
 usePinnedBrowserLanguages('en')

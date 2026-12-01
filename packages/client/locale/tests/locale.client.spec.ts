@@ -76,7 +76,7 @@ describe('LocaleRuntime', () => {
     const t = svc.bind('oem')
     // The shipped display name is the fallback before any OEM projection; the
     // token in the dictionary is substituted, not rendered.
-    expect(t('welcome')).toBe('Welcome to 学伴AI')
+    expect(t('welcome')).toBe('Welcome to AI学伴')
     svc.setBrand('Acme')
     expect(t('brand')).toBe('Acme')
     expect(t('welcome')).toBe('Welcome to Acme')
@@ -98,7 +98,7 @@ describe('LocaleRuntime', () => {
     })
     const t = svc.bind('oem')
     // The shipped build substitutes its display brand for every shipped spelling.
-    expect(t('upstream')).toBe('Restart 学伴AI to apply.')
+    expect(t('upstream')).toBe('Restart AI学伴 to apply.')
     svc.setBrand('Acme')
     expect(t('upstream')).toBe('Restart Acme to apply.')
     expect(t('acronym')).toBe('Acme is still starting.')

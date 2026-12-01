@@ -9,11 +9,11 @@ kind: "package-reference"
 
 ## 摘要
 
-OEM 部署保留 DeepSeek 官方登录验证流程，只替换其运行的域名。本包在启动时解析一个 JSON 配置，作为 `ctx.oem` 提供，并通过 Web 索引注入发布显示品牌与产品外观开关（`__DSH_OEM__`）。账号行从该服务读取 `platformOrigin` 与 `inferenceOrigin`；账号路由与 Web 搜索行读取各自的接口基址。无配置时使用出厂 aidaxuesheng.com 域名与品牌；未挂载本配置的组合保持自身的官方默认值。没有配置时所有行解析为 aidaxuesheng.com 域名与学伴AI 品牌，上游构建行为不变。
+OEM 部署保留 DeepSeek 官方登录验证流程，只替换其运行的域名。本包在启动时解析一个 JSON 配置，作为 `ctx.oem` 提供，并通过 Web 索引注入发布显示品牌与产品外观开关（`__DSH_OEM__`）。账号行从该服务读取 `platformOrigin` 与 `inferenceOrigin`；账号路由与 Web 搜索行读取各自的接口基址。无配置时使用出厂 aidaxuesheng.com 域名与品牌；未挂载本配置的组合保持自身的官方默认值。没有配置时所有行解析为 aidaxuesheng.com 域名与 AI学伴 品牌，上游构建行为不变。
 
 ## 品牌标识
 
-本仓库交付的应用显示品牌是 **学伴AI**；Logo 是学伴AI 橙色吉祥物（`apps/web/public/favicon.png`，桌面、欢迎页与安装器图标均由它派生），发布文件按品牌清单的 `desktop.artifactPrefix` 拼写（`daxuedazi-<version>-<os>-<arch>`），API 服务域名为 aidaxuesheng.com 域名族。OEM profile 的默认 `brand.name` 是 **学伴AI**，因此没有 OEM 配置的构建仍然呈现学伴AI。
+本仓库交付的应用显示品牌是 **AI学伴**；Logo 是 AI学伴 橙色吉祥物（`apps/web/public/favicon.png`，桌面、欢迎页与安装器图标均由它派生），发布文件按品牌清单的 `desktop.artifactPrefix` 拼写（`daxuedazi-<version>-<os>-<arch>`），API 服务域名为 aidaxuesheng.com 域名族。OEM profile 的默认 `brand.name` 是 **AI学伴**，因此没有 OEM 配置的构建仍然呈现 AI学伴。
 
 部署方可以把 `brand.name` 设为其他名称，客户端与 Desktop 的显示文案会在渲染时跟随。但这只改变显示名称：今后若 OEM 采用其他品牌，必须在同一次构建中同时替换构建期 Logo 位图——应用图标、安装器品牌图，以及 `apps/desktop/renderer/assets/welcome-bird.png` / `welcome-bird-2x.png`。`oem.json` 不会替换图片资源。
 
@@ -65,7 +65,7 @@ SDKWork IAM 客户端保持生成的 `/app/v3/api/...` PC 登录路径、参数�
 
 | 字段 | 默认值 | 含义 |
 |---|---|---|
-| `brand.name` | `学伴AI` | 客户端文案、侧栏字标、文档标题与 Desktop 原生文案使用的显示名 |
+| `brand.name` | `AI学伴` | 客户端文案、侧栏字标、文档标题与 Desktop 原生文案使用的显示名 |
 | `brand.companyName` | `SDKWork` | 需要厂商名的界面 |
 | `brand.showApiKeyEntry` | `false` | 是否在桌面欢迎窗口、SDKWork IAM 登录入口与 Web 账号弹窗的“登录”旁显示“添加 API Key”备用入口。该入口配置的是 DeepSeek 官方提供方密钥；产品入口是 SDKWork 账号登录，因此默认隐藏，只有部署显式开启时才显示 |
 | `ui.sceneSwitcher` | `false` | 是否渲染新建会话英雄区的代码 / 媒体 / 文档场景切换器。出厂配置隐藏它：学生产品不是开发工作台，这些胶囊宣传的场景也未必由部署提供。渲染出厂配置但把该字段设为 true 的页面会恢复通用设置里的“显示场景切换”偏好 |

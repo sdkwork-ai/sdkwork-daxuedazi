@@ -101,7 +101,7 @@ describe('MessageCenterView', () => {
   it('explains the missing configuration', () => {
     renderView({ status: 'unconfigured', items: [], unreadCount: 0, hasMore: false, failure: null })
     expect(screen.getByText('Message service not configured')).toBeTruthy()
-    expect(screen.getByText(/no SDKWork service address/u)).toBeTruthy()
+    expect(screen.getByText(/no AI学伴 service address/u)).toBeTruthy()
   })
 
   it('offers sign-in only when the composition can raise it', () => {
@@ -118,7 +118,7 @@ describe('MessageCenterView', () => {
   })
 
   it.each([
-    ['unauthorized', 'Sign in with your SDKWork account to view account messages.'],
+    ['unauthorized', 'Sign in with your AI学伴 account to view account messages.'],
     ['unavailable', 'The message service is unreachable. Try again later.'],
     ['unknown', 'Messages could not be loaded. Try again later.'],
     [null, 'Messages could not be loaded. Try again later.'],

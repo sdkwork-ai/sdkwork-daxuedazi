@@ -77,18 +77,18 @@ describe('desktop locale dictionaries', () => {
   })
 
   it('resolves a per-locale application name against the selected dictionary', () => {
-    const names = { default: '学伴AI', en: 'Xueban AI', 'zh-CN': '学伴AI', ja: '学伴AI' }
+    const names = { default: 'AI学伴', en: 'Xueban AI', 'zh-CN': 'AI学伴', ja: 'AI学伴' }
     const english = resolveDesktopLocale('en-US', names)
     expect(english.brand).toBe('Xueban AI')
     expect(english.messages.aboutMenu).toBe('About Xueban AI')
     const chinese = resolveDesktopLocale('zh_CN', names)
-    expect(chinese.brand).toBe('学伴AI')
-    expect(chinese.messages.aboutMenu).toBe('关于 学伴AI')
-    expect(resolveDesktopStartupLocale(null, ['ja-JP'], names).brand).toBe('学伴AI')
+    expect(chinese.brand).toBe('AI学伴')
+    expect(chinese.messages.aboutMenu).toBe('关于 AI学伴')
+    expect(resolveDesktopStartupLocale(null, ['ja-JP'], names).brand).toBe('AI学伴')
     // An untranslated locale falls back to `default`, never to the dictionary token.
     const german = resolveDesktopLocale('de-DE', names)
-    expect(german.brand).toBe('学伴AI')
-    expect(german.messages.aboutProduct).toBe('学伴AI')
+    expect(german.brand).toBe('AI学伴')
+    expect(german.messages.aboutProduct).toBe('AI学伴')
     // A single OEM name still overrides every language.
     expect(resolveDesktopLocale('ja', 'Acme Coder').messages.aboutProduct).toBe('Acme Coder')
   })

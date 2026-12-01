@@ -3,7 +3,7 @@
 // its platform icons from). Rendered square from its native ratio.
 //
 // FORK-OWNED FILE: this package only exists in the SDKWork fork; upstream
-// merges never touch it, so the 学伴AI brand cannot be reverted by a
+// merges never touch it, so the AI学伴 brand cannot be reverted by a
 // sync. Upstream's fish `FishLogo` stays in place for upstream consumers —
 // fork surfaces must render `BirdLogo` instead (see AGENTS.md,
 // "BirdCoder brand assets", the section that owns the mark's merge rules).

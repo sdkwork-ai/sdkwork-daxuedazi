@@ -119,9 +119,9 @@ export const DEFAULT_BRAND_NAME = 'BirdCoder'
  * Brand rendered before the OEM projection arrives. The dictionaries spell the
  * `BirdCoder` token, which the runtime substitutes with this shipped display
  * name (AGENTS.md, "BirdCoder brand assets"); an OEM profile replaces it at
- * render time. A page rendered without the projection must still show 学伴AI.
+ * render time. A page rendered without the projection must still show AI学伴.
  */
-const SHIPPED_BRAND_NAME = '学伴AI'
+const SHIPPED_BRAND_NAME = 'AI学伴'
 /** Upstream product name some patches still spell; an OEM brand replaces it too. */
 const UPSTREAM_BRAND_NAME = 'DeepSeek Harness'
 /** Mis-cased spelling of the shipped name, never acceptable on display copy. */
@@ -601,7 +601,7 @@ export class LocaleRuntime {
    */
   private branded(template: string): string {
     // Resolve the name for the active interface language: the brand manifest
-    // publishes one name per locale, so a Chinese page must spell 学伴AI while
+    // publishes one name per locale, so a Chinese page must spell AI学伴 while
     // an English page uses the English name. Using the single fallback here
     // silently rebranded every language with the default map entry.
     const brand = this.brandNameFor(this.snapshot.active)

@@ -95,7 +95,7 @@ Decide per file, never per tree:
 | Brand assets, sdkwork components/plugins/routing/vendor, fork-only files | keep this repository's version |
 | A file on the [OEM-owned surface inventory](brands/README.md#oem-owned-surfaces) | take upstream's structure, re-apply the OEM fields; a file that lost them is a merge defect |
 | A file that gates an OEM product surface (`ui.sceneSwitcher` / `ui.skillTags` scene chrome, `ui.appStore` / `ui.templateLibrary` / `ui.demandHall` storefront defaults) | keep the profile gate: the shipped build mounts neither the hero scene pills nor the composer skill strip, and hides the App Store, template library, and demand hall sidebar rows while keeping their Settings switches; an unconditional mount, a removed storefront plugin, or a row hidden outside the sidebar preference is a merge defect |
-| A file that carries the startup icon (Dock, Windows taskbar identity, Welcome/main window, tray, installer) | keep the canonical 学伴AI raster and every wiring point: `brand.icon` / `ui.icon` are rejected, and a merge that drops the explicit icon for an Electron default is a defect |
+| A file that carries the startup icon (Dock, Windows taskbar identity, Welcome/main window, tray, installer) | keep the canonical AI学伴 raster and every wiring point: `brand.icon` / `ui.icon` are rejected, and a merge that drops the explicit icon for an Electron default is a defect |
 | Upstream core behavior | take upstream |
 | Both sides changed the same surface | merge both behaviors, upstream structure as the baseline |
 | Upstream deleted a file this fork modified | decide per file, and record the outcome in the report |

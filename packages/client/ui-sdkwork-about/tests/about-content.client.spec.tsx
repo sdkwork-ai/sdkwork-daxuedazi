@@ -41,7 +41,7 @@ const APPLICATION: AboutInstallationFacts = {
   deploymentMode: 'saas',
   product: {
     name: 'Birdcoder',
-    vendor: 'SDKWork',
+    vendor: 'AI学伴',
     appKey: 'birdcoder',
     iconUrl: 'https://cdn.aidaxuesheng.com/apps/sdkwork-birdcoder/assets/icon-1024.png',
     websiteUrl: 'https://www.aidaxuesheng.com',
@@ -93,7 +93,7 @@ describe('AboutContent', () => {
     expect(screen.getByText('应用方式')).not.toBeNull()
     expect(screen.getByText('网页应用')).not.toBeNull()
     expect(screen.getByText('birdcoder')).not.toBeNull()
-    expect(screen.getByText('SDKWork')).not.toBeNull()
+    expect(screen.getByText('AI学伴')).not.toBeNull()
     const website = screen.getByRole('link', { name: /官网/ })
     expect(website.getAttribute('href')).toBe(APPLICATION.product.websiteUrl)
     expect(website.getAttribute('target')).toBe('_blank')
@@ -107,8 +107,8 @@ describe('AboutContent', () => {
     expect(screen.queryByText('382429273778032640')).toBeNull()
     // The release environment keeps the deployment card off the surface.
     expect(screen.queryByText('部署信息')).toBeNull()
-    // The publisher falls back to the page's OEM projection (shipped: SDKWork).
-    expect(screen.getByText('SDKWork')).not.toBeNull()
+    // The publisher falls back to the page's OEM projection (shipped: AI学伴).
+    expect(screen.getByText('AI学伴')).not.toBeNull()
     expect(screen.getByText('birdcoder')).not.toBeNull()
     expect(document.querySelectorAll('[aria-busy="true"]').length).toBeGreaterThanOrEqual(1)
   })

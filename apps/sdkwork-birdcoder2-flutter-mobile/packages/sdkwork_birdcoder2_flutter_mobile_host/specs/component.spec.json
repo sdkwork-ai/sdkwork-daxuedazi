@@ -3,7 +3,7 @@
   "kind": "sdkwork.component.spec",
   "component": {
     "name": "sdkwork_birdcoder2_flutter_mobile_host",
-    "displayName": "学伴AI Flutter host",
+    "displayName": "AI学伴 Flutter host",
     "version": "0.1.0",
     "type": "flutter-package",
     "root": ".",

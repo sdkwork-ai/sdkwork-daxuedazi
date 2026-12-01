@@ -8,7 +8,7 @@ description: "桌面浏览器登录改用当前安装品牌自己的 OAuth 客�
 
 ## 变更
 
-托管 SDKWork IAM 浏览器登录现在发送 `client_id` = 出厂品牌的 URL scheme；OEM profile 未声明 `sdkwork.iamClientId` 时由 `sdkwork.iamRedirectUri` 派生。因此学伴AI profile 发送 `daxuedazi` 并通过 `daxuedazi://auth/callback` 返回，而不是过去用 `birdcoder` 搭配 `daxuedazi://` 回调。
+托管 SDKWork IAM 浏览器登录现在发送 `client_id` = 出厂品牌的 URL scheme；OEM profile 未声明 `sdkwork.iamClientId` 时由 `sdkwork.iamRedirectUri` 派生。因此 AI学伴 profile 发送 `daxuedazi` 并通过 `daxuedazi://auth/callback` 返回，而不是过去用 `birdcoder` 搭配 `daxuedazi://` 回调。
 
 这两个标识仍与 API 租户相互独立：`ui-sdkwork-env` 的 app id 依旧标识 API 请求，只有 OAuth 客户端及其已注册回调发生变化。
 

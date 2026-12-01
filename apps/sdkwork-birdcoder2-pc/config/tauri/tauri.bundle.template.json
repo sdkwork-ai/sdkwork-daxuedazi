@@ -1,5 +1,5 @@
 {
-  "productName": "学伴AI",
+  "productName": "AI学伴",
   "identifier": "com.sdkwork.birdcoder2.desktop",
   "bundle": {
     "targets": "all",
@@ -13,7 +13,7 @@
   "app": {
     "windows": [
       {
-        "title": "学伴AI",
+        "title": "AI学伴",
         "width": 1440,
         "height": 900,
         "minWidth": 1024,

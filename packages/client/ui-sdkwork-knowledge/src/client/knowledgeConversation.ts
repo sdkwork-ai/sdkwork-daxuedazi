@@ -162,7 +162,7 @@ export async function runKnowledgeConversation(
   request: SdkworkKnowledgeRequestEvent,
 ): Promise<SdkworkKnowledgeResult> {
   if (!ports.isSignedIn()) {
-    return failed(request.action, 'signedOut', 'SIGNED_OUT', 'Sign in to SDKWork in this app first; the account this app is signed in to owns the knowledge base write and the media account configuration.')
+    return failed(request.action, 'signedOut', 'SIGNED_OUT', 'Sign in to AI学伴 in this app first; the account this app is signed in to owns the knowledge base write and the media account configuration.')
   }
   try {
     switch (request.action) {

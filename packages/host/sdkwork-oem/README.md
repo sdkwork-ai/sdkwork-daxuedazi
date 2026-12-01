@@ -13,7 +13,7 @@ An OEM deployment keeps the official DeepSeek verification flow and moves only t
 
 ## Brand identity
 
-The application shipped by this repository presents the display brand **学伴AI**; the logo is the 学伴AI orange mascot (`apps/web/public/favicon.png`, from which the desktop, welcome, and installer marks derive), the release files are spelled from the brand manifest's `desktop.artifactPrefix` (`daxuedazi-<version>-<os>-<arch>`), and the API service origins are the aidaxuesheng.com family. The OEM profile's default `brand.name` is **学伴AI**, so an OEM build with no profile still presents 学伴AI.
+The application shipped by this repository presents the display brand **AI学伴**; the logo is the AI学伴 orange mascot (`apps/web/public/favicon.png`, from which the desktop, welcome, and installer marks derive), the release files are spelled from the brand manifest's `desktop.artifactPrefix` (`daxuedazi-<version>-<os>-<arch>`), and the API service origins are the aidaxuesheng.com family. The OEM profile's default `brand.name` is **AI学伴**, so an OEM build with no profile still presents AI学伴.
 
 A deployment may set another `brand.name`; every client and Desktop display string then follows at render time. That is a display-name change only: a future OEM that adopts another brand must also replace the build-time logo rasters — app icons, installer brand images, and `apps/desktop/renderer/assets/welcome-bird.png` / `welcome-bird-2x.png` — in the same build. `oem.json` never swaps image assets.
 
@@ -65,7 +65,7 @@ The profile path is `DSH_OEM_CONFIG`, then `$DSH_HOME/oem.json`. A missing file 
 
 | Field | Default | Meaning |
 |---|---|---|
-| `brand.name` | `学伴AI` | Display name substituted into the client locale copy, the sidebar wordmark, the document title, and every Desktop native string |
+| `brand.name` | `AI学伴` | Display name substituted into the client locale copy, the sidebar wordmark, the document title, and every Desktop native string |
 | `brand.companyName` | `SDKWork` | Vendor name for surfaces that need one |
 | `brand.showApiKeyEntry` | `false` | Offer the "Add API Key" fallback next to Sign in on the desktop welcome window, the SDKWork IAM sign-in entry, and the web account dialog. That fallback configures the official DeepSeek provider key; the SDKWork account login is the product's entry, so it stays hidden unless a deployment opts in |
 | `ui.sceneSwitcher` | `false` | Render the new-session hero's Code/Media/Document scene switcher. The shipped profile hides it: the student product is not the developer workbench, and the pills advertise scenes whose surfaces a deployment may not offer. A page that renders the shipped profile but sets this true gets the General "Show scene switcher" preference back |
