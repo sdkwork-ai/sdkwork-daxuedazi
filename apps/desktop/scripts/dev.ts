@@ -473,7 +473,9 @@ async function launchDevelopment(
       }
     }
     assertLaneWebBuild(lane)
-    if (online) {
+    if (lane === 'online') {
+      // The fork's launchDevelopment takes a lane name where upstream takes an
+      // `online` boolean; the online lane is the one that must bake production.
       // The renderer's endpoints come from the built page, not from the launch
       // environment. Refuse a development build — or a stale `--skip-build`
       // artifact — instead of silently debugging against the development

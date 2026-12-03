@@ -56,7 +56,7 @@ export const remoteDefaultResponses: RemoteTable = {
     // assembly mounts the settings sections at boot, so the read is boot-time.
     'skills/list': ok({ skills: [] }),
     // ui-settings-account bonus notice read and acknowledgement at signing in.
-    'account/getUnnotifiedBonuses': ok(null)
+    'account/getUnnotifiedBonuses': ok(null),
     'account/ackBonusNotified': ok(true),
     'account/getNotifications': ok(null),
     'account/getNotificationContent': ok(null),
