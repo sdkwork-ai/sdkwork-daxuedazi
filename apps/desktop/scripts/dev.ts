@@ -41,6 +41,7 @@ import {
 } from './development-lane-instance.ts'
 import { buildNativePackage, nativeBuildEnvironment, nativePackageBuildAt, type NativePackageBuild } from './native-package-builds.mjs'
 import { INSECURE_TLS_ELECTRON_SWITCH, ONLINE_REQUEST_LOG_VARIABLE, PRODUCTION_GATEWAY_URL, PRODUCTION_PROFILE_ID, insecureTlsLaunchEnvironment, onlineBuildEnvironment, onlineLaunchEnvironment } from './online-debug-launch.ts'
+import { assertOnlinePageBakesProduction } from './online-page-guard.ts'
 
 const APP_ROOT = resolve(import.meta.dirname, '..')
 const REPOSITORY_ROOT = resolve(APP_ROOT, '..', '..')
@@ -472,6 +473,16 @@ async function launchDevelopment(
       }
     }
     assertLaneWebBuild(lane)
+    if (online) {
+      // The renderer's endpoints come from the built page, not from the launch
+      // environment. Refuse a development build — or a stale `--skip-build`
+      // artifact — instead of silently debugging against the development
+      // gateway while the Host talks to production.
+      assertOnlinePageBakesProduction({
+        html: readFileSync(join(REPOSITORY_ROOT, 'apps', 'web', 'dist', 'index.html'), 'utf8'),
+        expectedGateway: PRODUCTION_GATEWAY_URL,
+      })
+    }
     // Serve a snapshot of the page this launch verified: a later build for another
     // lane rewrites the shared `apps/web/dist`, and a running shell must keep the
     // document its own deployment produced.

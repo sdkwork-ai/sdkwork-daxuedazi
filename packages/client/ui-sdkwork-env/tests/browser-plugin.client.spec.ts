@@ -65,6 +65,8 @@ describe('ui-sdkwork-env client plugin', () => {
     const { ctx } = await bench({
       environment: 'testing',
       testing: { apiBaseUrl: 'https://api-test.aidaxuesheng.com', imApiBaseUrl: 'https://api-test.aidaxuesheng.com', appId: 'app-test', appKey: 'key-test', accessToken: 'tok-test', imEmbedUrl: '', cloudRouterUrl: 'https://router-test.aidaxuesheng.com', officialAccountServerIps: '' },
+||||||| 5e89cf370f
+      testing: { apiBaseUrl: 'https://api-test.birdcoder.com', imApiBaseUrl: 'https://api-test.birdcoder.com', appId: 'app-test', appKey: 'key-test', accessToken: 'tok-test', imEmbedUrl: '', cloudRouterUrl: 'https://router-test.sdkwork.com', officialAccountServerIps: '' },
     })
     const env = ctx.get('env') as EnvService
     expect(env.currentEnvironment()).toBe('testing')

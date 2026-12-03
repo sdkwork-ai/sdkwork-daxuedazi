@@ -14,6 +14,8 @@ English | [中文](README.zh.md)
 ## Table of Contents
 
 - [Runtime requirements](#runtime-requirements)
+- [Runtime invariants](#runtime-invariants)
+- [Understand the implementation](#understand-the-implementation)
 - [Model Experience](#model-experience)
 - [Known Limitations and Deferred Work](#known-limitations-and-deferred-work)
 - [Dev Note](#dev-note)
@@ -67,5 +69,11 @@ None; this package neither assembles nor sends provider requests.
 <summary>Working context for maintainers — click to expand</summary>
 
 IAM session tokens are the checkout credentials; the static environment token only fills Access-Token when the IAM session omits it and is the anonymous catalog credential when signed out, while Membership checkout requires both Access-Token and authToken. The page fails loud on a missing API base URL rather than implicitly selecting another deployment.
+
+The team catalog is public; the team account is not. The page always hands the shared catalog its team port (the `team` prop) and adds `signedIn`, so a guest sees the same plan cards, per-seat prices, discount labels, seat steppers, and totals a signed-in buyer sees — those come from the public `packages` and `package_groups` reads. The surface never requests `team/subscription` or the IAM membership list for a guest (both answer 401), and a guest's purchase hands off to the sign-in surface instead of the order service, because an order needs an owner. The plan button reads `登录后订阅` in that state.
+
+The dictionary names every team-surface string the shared package asks for by key, in both locales: an unlisted key fell back to the package's Chinese default, so an English host rendered a Chinese team page. A client spec rejects any `token_plan.team.*` value whose English text still contains CJK.
+
+The catalog's sign-in handoff uses `openSignInOverlay`, not the settings-menu `openSignIn` gesture: that gesture can be configured to present a full account page, which unmounts the catalog and drops the plan a guest had chosen. The overlay keeps the catalog mounted, so a guest returns to the team page with their choice intact.
 
 </details>

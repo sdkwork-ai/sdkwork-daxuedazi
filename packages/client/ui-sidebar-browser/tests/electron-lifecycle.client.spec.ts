@@ -131,8 +131,7 @@ it('recreates the guest after physical remount or crash without resolving Worksp
   expect(h.frame.getSnapshot().error).toBeDefined()
 })
 
-it('contains acquisition, native command and release failures and keeps retry available', async () => {
-  const h = fixture()
+it('contains acquisition, native command and release failures and keeps retry available', async () => {  const h = fixture()
   const error = vi.spyOn(console, 'error').mockImplementation(() => {})
   h.bridge.acquire.mockRejectedValueOnce(new Error('acquire failed'))
   h.mount()
@@ -148,12 +147,42 @@ it('contains acquisition, native command and release failures and keeps retry av
   expect(h.frame.getSnapshot().error).toBeDefined()
   h.frame.reload()
   expect(h.frame.getSnapshot().error).toBeUndefined()
+  // A native read that throws on a live page is not a browser failure: a real
+  // site can settle while the guest tears down, and the reader must keep the
+  // page instead of losing it to a phantom error.
   guest.getURL.mockImplementationOnce(() => { throw new Error('observation failed') })
   guest.emit('did-navigate')
-  expect(h.frame.getSnapshot().error).toBeDefined()
+  expect(h.frame.getSnapshot().error).toBeUndefined()
+  expect(h.frame.getSnapshot().target?.url).toBe(target.url)
   h.bridge.release.mockRejectedValueOnce(new Error('release failed'))
   await h.frame.dispose()
   expect(error.mock.calls.some(call => call[0] === 'Desktop browser guest release failed')).toBe(true)
+})
+
+it('keeps the page when a guest event handler itself throws', async () => {
+  const h = fixture()
+  const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+  h.mount()
+  h.frame.loadUrl(target)
+  const guest = await h.guest()
+  guest.state.url = target.url
+  guest.emit('dom-ready')
+  // A live site settles in combinations the carrier does not control: a
+  // listener that throws must be reported, and the loaded page must survive.
+  guest.emit('did-navigate')
+  const loaded = h.frame.getSnapshot()
+  expect(loaded.target?.url).toBe(target.url)
+  const failing = ['did-navigate-in-page', 'did-stop-loading', 'page-title-updated', 'did-navigate']
+  for (const name of failing) {
+    guest.getTitle.mockImplementationOnce(() => { throw new Error('throw inside the observer') })
+    guest.emit(name, { isMainFrame: true })
+  }
+  expect(h.frame.getSnapshot().error).toBeUndefined()
+  expect(h.frame.getSnapshot().target?.url).toBe(target.url)
+  // The page survived; the observer's failure is reported, never fatal.
+  expect(h.frame.getSnapshot().loading).toBe(true)
+  expect(error.mock.calls.every(call => String(call[0]).startsWith('Desktop browser'))).toBe(true)
+  await h.frame.dispose()
 })
 
 it('ignores superseded and aborted load promises, but publishes an active navigation rejection', async () => {
@@ -177,4 +206,81 @@ it('ignores superseded and aborted load promises, but publishes an active naviga
   h.frame.loadUrl(target)
   await vi.waitFor(() => { expect(h.frame.getSnapshot().error).toBeDefined() })
   expect(error).toHaveBeenCalledOnce()
+})
+
+it('touches guest-only chrome commands only once the guest is ready', async () => {
+  const h = fixture()
+  const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+  h.mount()
+  h.frame.loadUrl(target)
+  // Zoom and mute belong to the chrome, so a reader can set them before the
+  // document is ready; Electron refuses both commands on an unattached guest.
+  h.frame.controls.setZoom?.(150)
+  h.frame.controls.setMuted?.(true)
+  const guest = await h.guest()
+  // Creating the tag must not reach for a guest-only command: Electron throws
+  // before `dom-ready`, and the throw used to fail the tab instead of opening it.
+  expect(guest.setZoomFactor).not.toHaveBeenCalled()
+  expect(guest.setAudioMuted).not.toHaveBeenCalled()
+  // The find panel closes the same way, from a guest that is still attaching.
+  expect(() => { h.frame.controls.stopFind?.() }).not.toThrow()
+  expect(error).toHaveBeenCalled()
+  guest.emit('dom-ready')
+  expect(guest.setZoomFactor).toHaveBeenLastCalledWith(1.5)
+  expect(guest.setAudioMuted).toHaveBeenLastCalledWith(true)
+  expect(h.frame.getSnapshot().zoomPercent).toBe(150)
+  // A guest that refuses the command after it was ready costs the zoom change,
+  // never the page the reader is looking at.
+  guest.setZoomFactor.mockImplementationOnce(() => { throw new Error('guest went away') })
+  h.frame.controls.setZoom?.(125)
+  expect(h.frame.getSnapshot().zoomPercent).toBe(125)
+  expect(h.frame.getSnapshot().error).toBeUndefined()
+})
+
+it('carries the document icon and drops it when the next document starts', async () => {
+  const h = fixture()
+  h.mount()
+  h.frame.loadUrl(target)
+  const guest = await h.guest()
+  guest.emit('dom-ready')
+  const deliver = [...h.favicons][0]!
+  deliver('https://example.test/icon.png')
+  expect(h.frame.getSnapshot().favicon).toBe('https://example.test/icon.png')
+  // A new main-frame document brings its own icon; the old one must not label it.
+  guest.emit('did-start-navigation', { isMainFrame: true })
+  expect(h.frame.getSnapshot().favicon).toBeUndefined()
+  guest.emit('did-start-navigation', { isMainFrame: false })
+  await h.frame.dispose()
+  expect(h.favicons.size).toBe(0)
+})
+
+it('reads the guest’s own history and shows one of its entries', async () => {
+  const h = fixture()
+  h.mount()
+  h.frame.loadUrl(target)
+  const guest = await h.guest()
+  guest.emit('dom-ready')
+  const history = await h.frame.controls.history?.()
+  expect(history).toEqual({
+    entries: [{ url: 'https://first.example/', title: 'First' }, { url: 'https://second.example/', title: 'Second' }],
+    active: 1,
+  })
+  h.frame.controls.goToHistory?.(0)
+  expect(h.bridge.goToHistoryEntry).toHaveBeenCalledWith(h.reservation.lease, 0)
+})
+
+it('hands a chord pressed inside the page to the chrome', async () => {
+  const shortcut = vi.fn()
+  const h = electronFixture(undefined, { shortcut })
+  fixtures.push(h)
+  h.mount()
+  h.frame.loadUrl(target)
+  const guest = await h.guest()
+  guest.emit('dom-ready')
+  const deliver = [...h.shortcuts][0]!
+  deliver('reload')
+  expect(shortcut).toHaveBeenCalledExactlyOnceWith('reload')
+  await h.frame.dispose()
+  // The subscription belongs to the guest's lifetime, not the page's.
+  expect(h.shortcuts.size).toBe(0)
 })

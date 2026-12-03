@@ -89,6 +89,7 @@ let configured = false
 let signedIn = false
 let serviceListener: (() => void) | undefined
 const openSignIn = vi.fn()
+const openSignInInPlace = vi.fn()
 const teamPort = { kind: 'token-plan-team-port' }
 const readTeamSubscriptionPort = vi.fn(() => teamPort)
 const readComputeAccount = vi.fn()
@@ -103,6 +104,7 @@ vi.mock('../src/client/token-plan-service.ts', () => ({
   TokenPlanService: class {
     isConfigured(): boolean { return configured }
     openSignIn(): void { openSignIn() }
+    openSignInInPlace(): void { openSignInInPlace() }
     readCommerce(): { checkout: object; membership: object } { return { checkout: {}, membership: {} } }
     readComputeAccount(): Promise<unknown> { return readComputeAccount() }
     readTeamSubscriptionPort(): object { return readTeamSubscriptionPort() }
@@ -177,6 +179,7 @@ describe('TokenPlanPage host chrome', () => {
     capturedTeam = undefined
     capturedCommerceOptions = undefined
     openSignIn.mockClear()
+    openSignInInPlace.mockClear()
     readTeamSubscriptionPort.mockClear()
     readComputeAccount.mockReset()
     readComputeAccount.mockResolvedValue(undefined)
@@ -211,9 +214,77 @@ describe('TokenPlanPage host chrome', () => {
     expect(css).toContain('repeat(4, minmax(0, 1fr))')
   })
 
+  it('keeps the Tailwind entry structure the catalog utilities compile against', () => {
+    const css = readFileSync(resolve(process.cwd(), 'packages/client/ui-sdkwork-token-plan/src/client/tokenPlan.css'), 'utf8')
+    // The catalog and the embedded SDKWork surfaces draw with spacing, radius,
+    // and breakpoint utilities that all resolve through Tailwind's theme
+    // variables. An earlier attempt to fold every source into one
+    // `source(none)` import dropped the theme variables from the compiled
+    // sheet, and the whole catalog collapsed: cards lost their padding and
+    // four-across rows packed together. Pin the entry shape that compiles them.
+    expect(css).toContain('@import "tailwindcss/theme.css" layer(theme);')
+    expect(css).toContain('@import "tailwindcss/utilities.css" layer(utilities);')
+    expect(css).not.toContain('source(none)')
+    // The team plan row keeps the personal grid's pinned track on both sides of
+    // the md breakpoint, because several plugin sheets own that breakpoint.
+    expect(css).toContain(':where(.grid:has([data-team-plan-card]))')
+    expect(css).toContain('repeat(3, minmax(0, 1fr)) !important')
+    for (const source of [
+      'sdkwork-membership-pc-subscription/src',
+      'sdkwork-order-pc-checkout/src',
+      'sdkwork-order-pc-recharge/src',
+      'sdkwork-ui-pc-react/src',
+    ]) {
+      expect(css).toContain(source)
+    }
+  })
+  it('sends the catalog sign-in request through the in-place overlay', async () => {
+    configured = true
+    signedIn = false
+    const view = renderPage('light')
+    await waitFor(() => { expect(view.getByTestId('token-plan-catalog')).toBeTruthy() })
+    // A guest who buys must come back to this catalog with the choice the
+    // team surface kept, so the handoff may not switch the shell to a full
+    // account page.
+    fireEvent.click(view.getByText('login'))
+    expect(openSignInInPlace).toHaveBeenCalledTimes(1)
+    expect(openSignIn).not.toHaveBeenCalled()
+  })
+  it('publishes the team catalog to a guest and marks the viewer signed out', async () => {
+    configured = true
+    signedIn = false
+    const view = renderPage('light')
+    await waitFor(() => {
+      expect(view.getByTestId('token-plan-catalog')).toBeTruthy()
+    })
+    // The team catalog is public: a guest prices plans and picks seats exactly
+    // like a signed-in buyer, and the surface decides which reads it may make
+    // from this flag.
+    expect(view.getByTestId('token-plan-team-port')).toBeTruthy()
+    expect(capturedTeam?.port).toBe(teamPort)
+    expect(capturedTeam?.signedIn).toBe(false)
+  })
+
+  it('marks a signed-in viewer on the team catalog', async () => {
+    configured = true
+    signedIn = true
+    readComputeAccount.mockResolvedValue({
+      assetType: 'token_bank',
+      available: 1,
+      frozen: 0,
+      pending: 0,
+    })
+    const view = renderPage('light')
+    await waitFor(() => {
+      expect(capturedTeam?.signedIn).toBe(true)
+    })
+    expect(view.getByTestId('token-plan-team-port')).toBeTruthy()
+  })
+
   it('applies the dark class and mounts checkout after sign-in and payment completion', async () => {
     vi.useFakeTimers()
     configured = true
+    signedIn = true
     const scheme = { current: 'dark' as 'light' | 'dark' }
     const view = renderPage('dark', scheme)
     const surface = view.container.querySelector('[data-token-plan-surface="sdkwork"]')!
@@ -229,7 +300,8 @@ describe('TokenPlanPage host chrome', () => {
     expect(readTeamSubscriptionPort).toHaveBeenCalled()
     act(() => { serviceListener?.() })
     fireEvent.click(view.getByText('login'))
-    expect(openSignIn).toHaveBeenCalled()
+    // The catalog's own sign-in handoff stays in place so the buyer returns to it.
+    expect(openSignInInPlace).toHaveBeenCalled()
     await act(async () => { await capturedOnCompleted?.() })
     fireEvent.click(view.getByText('notify-success'))
     expect(view.getByRole('status').textContent).toContain('paid')

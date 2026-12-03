@@ -23,6 +23,7 @@ function scopeOf(initial: SdkworkEnvProjection = {}): {
     ...declared,
     development: { ...DEFAULT_UI_ENV_SETTINGS.development, ...declared.development },
     testing: { ...DEFAULT_UI_ENV_SETTINGS.testing, ...declared.testing },
+    demo: { ...DEFAULT_UI_ENV_SETTINGS.demo, ...declared.demo },
     production: { ...DEFAULT_UI_ENV_SETTINGS.production, ...declared.production },
   })
   const listeners = new Set<() => void>()
@@ -181,6 +182,10 @@ describe('EnvService', () => {
       apiBaseUrl: 'https://api.aidaxuesheng.com', imApiBaseUrl: 'https://api.aidaxuesheng.com',
       appId: 'sdkwork-birdcoder2', appKey: 'sdkwork-birdcoder2', accessToken: 'boot-token', imEmbedUrl: '',
       cloudRouterUrl: 'https://router.aidaxuesheng.com', officialAccountServerIps: '',
+||||||| 5e89cf370f
+      apiBaseUrl: 'https://api.birdcoder.com', imApiBaseUrl: 'https://api.birdcoder.com',
+      appId: 'sdkwork-birdcoder', appKey: 'sdkwork-birdcoder', accessToken: 'boot-token', imEmbedUrl: '',
+      cloudRouterUrl: 'https://router.sdkwork.com', officialAccountServerIps: '',
     })
   })
 

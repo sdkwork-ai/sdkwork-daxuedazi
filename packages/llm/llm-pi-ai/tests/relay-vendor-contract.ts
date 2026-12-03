@@ -5,7 +5,7 @@
 // cannot drift into two different stories.
 import { streamSimple } from '@earendil-works/pi-ai/api/openai-completions'
 import { normalizeContext } from '@earendil-works/pi-ai/utils/transcript'
-import type { Api, Model, ThinkingLevel } from '@earendil-works/pi-ai'
+import type { Api, Message, Model, ThinkingLevel } from '@earendil-works/pi-ai'
 
 /** One vendor's published contract on the OpenAI-compatible Chat Completions door. */
 export interface VendorContract {
@@ -68,6 +68,25 @@ export interface CapturedPayload {
   readonly error?: string
 }
 
+/** One message of a probe conversation, in the shape `normalizeContext` takes. */
+export interface ProbeMessage {
+  readonly role: 'user' | 'assistant' | 'toolResult'
+  readonly content: unknown
+  readonly timestamp?: number
+  readonly toolCalls?: readonly unknown[]
+  readonly toolCallId?: string
+  readonly toolName?: string
+  readonly isError?: boolean
+  /** Token accounting pi-ai reads to estimate the remaining context. */
+  readonly usage?: {
+    readonly input: number
+    readonly output: number
+    readonly cacheRead: number
+    readonly cacheWrite: number
+    readonly totalTokens: number
+  }
+}
+
 /**
  * Run one relay model through pi-ai's OpenAI transport and return the exact
  * request body it built. `reasoning` is the option `streamSimple` actually
@@ -75,12 +94,14 @@ export interface CapturedPayload {
  * @param model - the resolved model to probe.
  * @param thinking - the thinking level to request, or `undefined` to request none.
  * @param maxTokens - the output cap to request.
+ * @param messages - conversation history to send instead of the default probe prompt.
  * @returns the built body, plus any transport error the probe swallowed.
  */
 export async function capturePayload(
   model: Model<Api>,
   thinking: string | undefined,
   maxTokens = 4096,
+  messages?: readonly ProbeMessage[],
 ): Promise<CapturedPayload> {
   let body: Record<string, unknown> | undefined
   let error: string | undefined
@@ -88,7 +109,11 @@ export async function capturePayload(
     // Every model this helper probes was resolved on its OpenAI-compatible
     // face, so narrowing to that transport is what the relay actually dials.
     for await (const _event of streamSimple(model as Model<'openai-completions'>, normalizeContext({
-      messages: [{ role: 'user', content: 'hi', timestamp: Date.now() }],
+      // The probe carries the fields pi-ai actually reads (role, content, usage,
+      // tool ids) instead of the strict `Message` union, whose assistant arm also
+      // demands api/provider/model that a vendor fixture has no reason to name;
+      // hand the normalizer a mutable copy of that shape, not the readonly list.
+      messages: [...messages ?? [{ role: 'user', content: 'hi', timestamp: Date.now() }]] as Message[],
     }), {
       apiKey: 'probe',
       maxTokens,
@@ -99,7 +124,7 @@ export async function capturePayload(
       },
     })) { /* the request never completes; onPayload is the observation */ }
   } catch (failure) {
-    error = String(failure)
+    error = failure instanceof Error ? `${failure.message}\n${failure.stack ?? ''}` : String(failure)
   }
   return { body: body ?? {}, ...error === undefined ? {} : { error } }
 }

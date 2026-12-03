@@ -131,6 +131,11 @@ export function TokenPlanPage({ mode, env, iam, theme, clearPointsPurchase, useP
       openSignIn: () => { service.openSignIn() },
       t,
     })
+  const isSignedIn = account.status !== 'signed-out'
+  // The team catalog is public: a guest prices plans and picks seats exactly
+  // like a signed-in buyer, and `signedIn` tells the shared surface which reads
+  // it may make. Only the purchase and the organization-scoped overview need an
+  // owner, so the surface hands a guest's purchase to the sign-in overlay.
   // One port per gateway origin: the service caches it, so the shared team
   // surface re-bootstraps only when the deployment itself changes, not on a
   // locale or theme render.
@@ -149,8 +154,10 @@ export function TokenPlanPage({ mode, env, iam, theme, clearPointsPurchase, useP
     [t],
   )
   const team = useMemo<SdkworkSubscriptionCatalogTeamProps | undefined>(
-    () => (teamPort === undefined ? undefined : { port: teamPort, translate: teamTranslate }),
-    [teamPort, teamTranslate],
+    () => (teamPort === undefined
+      ? undefined
+      : { port: teamPort, signedIn: isSignedIn, translate: teamTranslate }),
+    [isSignedIn, teamPort, teamTranslate],
   )
   // A guest has no Token Bank balance to show; a signed-in account forwards its
   // settled figure (or a stale one while a refresh is failing) to the dialogs.
@@ -184,7 +191,11 @@ export function TokenPlanPage({ mode, env, iam, theme, clearPointsPurchase, useP
                   components={{ ...commerceComponents, ...PAGE_CATALOG_COMPONENTS }}
                   currentPoints={currentPoints}
                   notifyOutlet={NotifyOutlet}
-                  onLoginRequired={() => { service.openSignIn() }}
+                  // In-place: a guest who picks a team plan and is sent to sign
+                  // in comes back to the same catalog, with the choice the team
+                  // surface kept. The settings-menu gesture can be configured to
+                  // render a full account page, which would unmount it.
+                  onLoginRequired={() => { service.openSignInInPlace() }}
                   onNotify={onNotify}
                   team={team}
                 />

@@ -53,6 +53,9 @@
 /birdcoder-desktop/package:
   en: 73ffb6790f30f320
   zh: c0b754c98aa2bb2c
+/birdcoder-desktop/package/bundled-openmausbot-application:
+  en: e356e0fbe9239cfa
+  zh: 1b2570ac708e886d
 /birdcoder-desktop/windows-installer-interface:
   en: 8a95f7c97b880ef1
   zh: 100336da61c0870a

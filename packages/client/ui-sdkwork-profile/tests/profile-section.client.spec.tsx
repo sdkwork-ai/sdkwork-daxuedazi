@@ -22,6 +22,8 @@ const PERSONAL: IamProfileSnapshot = {
   appId: 'sdkwork-birdcoder',
   environment: 'production',
   managementCenterUrl: 'https://router.aidaxuesheng.com',
+||||||| 5e89cf370f
+  managementCenterUrl: 'https://router.sdkwork.com',
   signOutAvailable: true,
   signOutUrl: 'https://platform.aidaxuesheng.com/oauth/sign-out',
 }
@@ -66,9 +68,11 @@ describe('ProfileSection', () => {
     expect(screen.getByText('user-1')).not.toBeNull()
     expect(screen.getByText('production')).not.toBeNull()
     expect(screen.getByText('BirdCoder')).not.toBeNull()
-    expect(screen.getByText('Cloud Router')).not.toBeNull()
+    expect(screen.getByText('平台')).not.toBeNull()
     fireEvent.click(screen.getByRole('button', { name: /前往管理中心/ }))
     expect(openExternal).toHaveBeenCalledWith('https://router.aidaxuesheng.com')
+||||||| 5e89cf370f
+    expect(openExternal).toHaveBeenCalledWith('https://router.sdkwork.com')
   })
 
   it('switches to the enterprise tab and explains the personal empty state', () => {
@@ -103,7 +107,7 @@ describe('ProfileSection', () => {
   it('omits the management-center actions without a configured origin', () => {
     section({ profile: { ...PERSONAL, managementCenterUrl: undefined } })
     expect(screen.queryByRole('button', { name: /前往管理中心/ })).toBeNull()
-    expect(screen.queryByText('Cloud Router')).toBeNull()
+    expect(screen.queryByText('平台')).toBeNull()
   })
 })
 

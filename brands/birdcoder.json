@@ -21,6 +21,12 @@
     "registryKey": "BirdCoder",
     "updaterCacheDirName": "birdcoder-updater",
     "artifactPrefix": "BirdCoder",
-    "webPort": 19387
+    "webPort": 19387,
+    "updateProductKey": "birdcoder-desktop",
+    "updateConfigUrl": "https://api.birdcoder.com/app/v3/api/updates/config",
+    "updateAllowedHosts": [
+      "api.birdcoder.com",
+      "download.deepseek.com"
+    ]
   }
 }

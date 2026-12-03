@@ -6,7 +6,7 @@ import { titleKeyForMode, type WindowTitleMode } from '../src/client/mode-titles
 import { en, zh } from '../src/client/locales.ts'
 
 const TITLES: Record<Exclude<WindowTitleMode, 'drive'>, string> = {
-  assistant: '助理',
+  bot: 'Bot',
   chat: '聊天',
   contacts: '通讯录',
   work: '工作',
@@ -22,6 +22,7 @@ const TITLES: Record<Exclude<WindowTitleMode, 'drive'>, string> = {
   markets: '插件·专家·技能·链接器',
   im: 'IM链接器',
   assets: '资产',
+  browser: '浏览器',
   search: '搜索',
   account: '账号',
   'token-plan': '会员套餐',
@@ -30,7 +31,7 @@ const TITLES: Record<Exclude<WindowTitleMode, 'drive'>, string> = {
 
 /** The complete mode-to-key roster the seat resolves against. */
 const MODE_KEYS: Record<WindowTitleMode, string> = {
-  assistant: 'mode.assistant',
+  bot: 'mode.bot',
   chat: 'mode.chat',
   contacts: 'mode.contacts',
   work: 'mode.work',
@@ -47,6 +48,7 @@ const MODE_KEYS: Record<WindowTitleMode, string> = {
   markets: 'mode.markets',
   im: 'mode.im',
   assets: 'mode.assets',
+  browser: 'mode.browser',
   search: 'mode.search',
   account: 'mode.account',
   'token-plan': 'mode.tokenPlan',

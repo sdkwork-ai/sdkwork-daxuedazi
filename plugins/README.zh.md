@@ -14,9 +14,9 @@
 
 这里的任何内容都不做 rescope 或编辑。本地修复属于上游，随后提升 pin；[命名契约](../AGENTS.md#sdkwork-fork-naming-contract)只适用于 fork 自有的包，这些插件刻意保留上游名称，以便 `git submodule update` 始终是快进操作。
 
-**fork 自有例外。** `dsh-ui-usage-billing`、`sdkwork-deepseekbot` 与 `sdkwork-dsh-agents` 是其 `url` 指向 SDKWork 自有仓库的条目。那个仓库*就是*插件的上游：源码在那里编辑、在那里构建、在这里 pin，因此上述冻结只读规则与「去上游修」的流程描述的是其余条目，而不是这三个（[用量计费](../.agents/notes/implemented/architecture/2026-11-08-forked-usage-billing-settings-card.zh.md)，[助理](../.agents/notes/implemented/architecture/2026-11-08-deepseekbot-assistant-surface.zh.md)）。
+**fork 自有例外。** `dsh-ui-usage-billing` 与 `sdkwork-dsh-agents` 是其 `url` 指向 SDKWork 自有仓库的条目。那个仓库*就是*插件的上游：源码在那里编辑、在那里构建、在这里 pin，因此上述冻结只读规则与「去上游修」的流程描述的是其余条目，而不是这两个（[用量计费](../.agents/notes/implemented/architecture/2026-11-08-forked-usage-billing-settings-card.zh.md)）。`sdkwork-deepseekbot` 曾是第三个，现已整体移除（见下文）。
 
-`plugins/*` 在 tsdown 的构建 glob（`vendor/*`、`packages/*/*`）之外：每个插件自带构建，其产物由上游提交，而不是由本仓库的构建生成——除了 `sdkwork-deepseekbot`：其上游把产物 gitignore 掉，由本仓库在安装时构建（见下文助理一节）。
+`plugins/*` 在 tsdown 的构建 glob（`vendor/*`、`packages/*/*`）之外：每个插件自带构建，其产物由上游提交，而不是由本仓库的构建生成（`sdkwork-deepseekbot` 曾是唯一的例外，其产物由本仓库在安装时构建；该插件现已整体移除。）
 
 ## dsh-im — IM 渠道
 
@@ -210,31 +210,16 @@ pnpm exec vitest run packages/test-support/client-runtime/tests
 
 **关闭它。** 在更上层的 patch 中禁用该行（`- id: ui-usage-billing` 加 `disabled: true`），或从 web-app patch 中删除该行。看板、其设置页、其输入框 chip、`/usage` 命令与每条 `/api/billing/*` 路由随之移除；已写入 `$DSH_HOME` 下的账本、快照、对账与任务队列文件保留在磁盘上，只是不再被读取。
 
-## sdkwork-deepseekbot — 助理 / Assistant
+## sdkwork-deepseekbot — 已移除
 
-[`sdkwork-deepseekbot`](https://github.com/sdkwork-ai/sdkwork-deepseekbot) 是本 fork 作为助理呈现的 BotHarness 人设机器人层。助理栏格与侧栏快捷入口打开其 `botharness` 主面板，该面板拥有机器人名录、渠道、记忆、右侧 Dock 面板标签与助理（机器人）设置。它是 fork 自有条目，也是唯一由本仓库产出产物的条目：上游 `.gitignore` 排除 `lib/` 与 `dist/`，因此 `scripts/build-deepseekbot.mjs` 在 `pnpm install` 之后以及作为 `build:artifacts` 门禁运行子模块自己的 `tsdown` 工具链。
+`sdkwork-deepseekbot`（[镜像](https://github.com/sdkwork-ai/sdkwork-deepseekbot)）曾是本 fork 作为助理呈现的 BotHarness 人设机器人层：机器人名录、渠道、记忆、右侧 Dock 面板标签与其主面板背后的机器人设置。该实现的全部痕迹均已移除——第三方子模块、`cordis.patch.yml` 中的三行、workspace 依赖与成员、带 `build:artifacts` 门禁与 `postinstall` 步骤的产物构建、维护命令、验收 spec、测试运行时为其桥接携带的远程 stub，以及只有其安装闭包才触达的披露行。
 
-**Pin。** gitlink 跟随镜像的 `main`。pin 提升对产品而言也是一次插件变更：助理命名、Dock 面板标签与助理设置改名都从该检出交付，因此请一并审阅插件自己的 changelog 与 ADR（0304、0305）。
+**留下什么。** `packages/client/ui-sdkwork-bot` 现在完整拥有该表面：它注册 `bot` 主面板（内嵌 OpenMausBot 的 web UI），以及选中它的模式栏格与侧栏快捷入口。没有任何东西再等待一个已不存在的插件。被移除插件的数据目录保留在主目录下的磁盘上，只是不再被读取。
 
-**更新。** gitlink 跟踪 `main`，因此推进到插件的最新提交只需一条命令——它移动 pin、重链 workspace、重建产物并运行组合的验收 spec：
+**不要只重新加入子模块**——那需要一并恢复 bundle 行、workspace 成员与产物构建：裸 gitlink 交付不了任何 bundle 能挂载的东西，`pnpm install` 会在孤立的 `workspace:*` 范围上失败。
 
-```sh
-pnpm run update:deepseekbot
-```
+## sdkwork-OpenMausBot — 应用仓库，而非插件
 
-然后连同 `pnpm-lock.yaml` 一起提交新 gitlink（插件自己的改动已在其仓库中审阅）。手动等价写法是：
+[`sdkwork-OpenMausBot`](https://github.com/sdkwork-ai/sdkwork-OpenMausBot) 是 [`milind-soni/OpenMausBot`](https://github.com/milind-soni/OpenMausBot) 的忠实 fork（Apache-2.0）：一个独立的 Electron + React 桌面聊天应用，运行一组 agent，而不是 DeepSeek Harness 插件。它不携带 `dsh.bundle.patch`、cordis 插件清单或 `@deepseek-ai/dsh` 依赖，而是消费 DSH 而非扩展它——其 `server/drivers/acp/` 把 Harness 作为外部 ACP 引擎驱动，并把所需的审批插件生成为字符串写入（`server/drivers/acp/dsh-approval-plugin.ts` 中的 `DSH_APPROVAL_PLUGIN`）。
 
-```sh
-git submodule update --init --remote plugins/sdkwork-deepseekbot
-pnpm install
-pnpm run build:deepseekbot
-pnpm exec vitest run packages/bundle/web-app/tests/built-in-assistant.spec.ts
-```
-
-`postinstall` 也会构建该插件，并在从未初始化子模块的检出中带消息跳过（仅 lint 与策略作业不会加载它）。
-
-**组合。** 三个运行时包（`@botharness/core`、`@botharness/ui`、`deepseekbot`）是 pnpm workspace 成员，web-app bundle 以 `workspace:*` 声明它们；插件自己的 `dsh.bundle.patch` 不进 profile 的 bundle 列表，因为 `cordis.patch.yml` 把 `botharness-core`、`botharness-client` 与 `preset-deepseekbot` 作为唯一挂载。子模块根只为构建工具链而作为成员；`puppeteer`（由其文档工具链拉入）在 `allowBuilds` 中被拒绝。
-
-**发布输入。** `scripts/release/pack-assistant-plugin.ts` 把三个运行时包与 dsh 家族一起打包，因此 Desktop 包集闭包与 `release:verify-packed-install` 能解析打包后 web-app 清单携带的 `0.0.0` 依赖。`sdkwork-deepseekbot` 自己的 tarball 会重新打包，其清单列出两个挂载的包，而不是它的 `link:` 兄弟源。不向任何注册表发布。打包还会拒绝这样的浏览器 bundle：其裸 `require()` 命名了 Web 模块表之外的模块（平台种子加上 bundle 声明的 `dsh.client.external`），因此过期的 bundle 会让发布失败，而不是在已安装应用中丢掉该插件。
-
-**关闭它。** 在更上层的 patch 中禁用这三行（或从 web-app patch 中删除它们），并从组合中移除 `packages/client/ui-sdkwork-assistant`；助理栏格与侧栏入口随面板消失，插件自己的 `sidebar.panellist` 行回归。插件在 `$DSH_HOME/botharness` 下的数据保留在磁盘上。
+**它在这里被 pin，并作为 Desktop 载荷交付，从不作为插件挂载。** 没有 `packages/bundle/*` 行命名它，也没有 bundle 清单依赖它。

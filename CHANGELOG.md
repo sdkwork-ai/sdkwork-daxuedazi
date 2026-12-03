@@ -49,6 +49,7 @@
 * **专家与技能目录页**：`ui-sdkwork-markets` 新增 `ExpertsCatalogPage`、`SkillsCatalogPage`、`expertUsage`、`skillsInstaller`，专家市场改为一方目录；`MarketsPage` 的搜索改由页头统一持有（header-owned search），插件面板、连接器主题与安装 toast 对齐；旧的 `ExpertMarketSurface` / `expertMarketPanel` 探针随之退役。
 * **桌面多开发实例**：`feat(desktop): add per-lane development instances ...` 为各开发通道提供独立实例，并打磨市场页与移动端连接体验。
 * **类型与门禁维护**：`tsconfig.base.json` / `tsconfig.host.json` / `tsconfig.client.ts` 与 workspace、lockfile 随新包同步；`client-runtime` 包清单与装配名册测试对齐。
+* **助理插件移除、OpenMausBot 入场**：按产品要求把助理（助理 / Assistant）的第三方 persona-bot 插件 `sdkwork-deepseekbot` 整体移除——子模块、它在 cordis 组合里的三行、它的 workspace 依赖与成员、其产物构建及 `postinstall`／`build:artifacts` 门、维护命令、验收测试，以及测试运行时为它桥接的两条 boot 期远程默认响应一并删除；发布侧把 `release:pack:assistant` 收敛为 `release:pack:fork-plugins`（只打包 registry 不服务版本的 `dsh-ui-usage-billing`、`sdkwork-mcp-connector`）。新的 `plugins/sdkwork-OpenMausBot` 是 `milind-soni/OpenMausBot` 的逐字 fork——独立 Electron 桌面应用、DSH 的 ACP 消费方而非插件，因此只固定 gitlink、不挂载任何行，并因自带 `pnpm-workspace.yaml` 与 `packageManager` 固定版本而从本工作区显式排除（`!plugins/sdkwork-OpenMausBot`），Desktop 打包器同样跳过。原 `packages/client/ui-sdkwork-assistant` 更名为 `ui-sdkwork-bot`（目录、npm 包名、cordis 行 id、包内文件与符号、locale 命名空间、host 侧 mode id `assistant` → `bot` 与「助理」→「Bot」）后不再只是导航：它自己注册 `bot` 主面板，以 iframe 内嵌 OpenMausBot 的 Web 宿主界面（端口 8799/18799/28799 依次探测），模式栏与侧栏布局保持不变、仅内容区切换；已存模式栏布局里的旧 `assistant` id 失效并回退默认顺序。决策与回归条件见 [Agent Note](.agents/notes/implemented/simplification/2026-12-02-openmausbot-replaces-the-persona-bot-plugin.md)。
 
 ### 合并保真与注意事项
 
@@ -56,7 +57,7 @@
 * **回归验证（第二轮，打包前全量对齐）**：
   * **并集重复清零**：AST 扫描全仓 10,558 个 `.ts/.tsx`，捕获并修正 5 类重复——跨 `import` 声明的重复绑定 4 个文件（`ui-model-selection/src/client/index.ts` 的 `TranslateNS`/`IconDataOutlineRegular`/`ModelDirectoryState`，`ui-renderer`、`ui-settings-account`、`ui-sidebar` 三个 spec 的 vitest/testing-library/ui-slots 绑定）、`ui-conversation/src/client/index.ts` 导出清单里重复的三个 header Props、`apps/desktop/scripts/electron-builder-config.mjs` 里重复的 `dshDesktopUpdateChannel` 键（保留上游 `resolveDesktopUpdateChannel` 语义）、`apps/desktop/electron-builder.config.d.mts` 重复的 `artifactName` 成员、`ui-model-selection/tests/browser-plugin.client.spec.ts` 里被并集留下又覆盖的三组桩键（`setProjected`/`address`/`setGroups`，`addressed` 已是 `Map` 而旧桩用 `Set.add`，属真实运行期缺陷）。剩余 18 处为重载签名与 class/namespace 声明合并，合法。
   * **生成物门禁全绿**：19 个 `verify-*`（tsconfig paths、cli help、cordis 三套目录、workflow guest、tool catalog、plugin packages、dependency catalog、doc graphs、persistence catalog、session format、third-party notices、official bundle、provider data、skill package、config catalog、client catalog、module graph）由红转绿；`docs/config-catalog*` 重生成时补回此前缺失的 fork 包章节（`ui-sdkwork-experts`、`ui-sdkwork-message-center`），并消掉 `llm-pi-ai` 的重复 `source` 行。
-  * **fork 偏离写进门禁**：`gen-doc-graphs.ts` 服务角色表删掉 fork 已移除的 `ctx.sessions`、补上 `apiProxy` 与 7 个 SDKWork 服务（oem、app-build、git、scaffold-install 及其 controller）；`gen-cordis-inspect-catalog.ts` 的客户端服务白名单改为 fork 实例真实暴露的方法（`sessions`：`refresh`/`refreshSubagents`/`search`/`fork`/`scope`/`binding`；`slots` 去掉以属性形式存在的 `registerFactory`；`workspaces` 无 `unarchiveSession`），并由此重生成 `api-catalog.ts`；`gen-third-party-notices.ts` 把 `@botharness/*` 记为一方包、把 `@resvg/resvg-js`（MPL-2.0，未修改分发）登记为已复核的 fork 运行时依赖——`THIRD_PARTY_NOTICES.md` 因此补入 171 条此前缺失的浏览器运行时依赖（radix-ui、monaco、olm、noble 等）。
+  * **fork 偏离写进门禁**：`gen-doc-graphs.ts` 服务角色表删掉 fork 已移除的 `ctx.sessions`、补上 `apiProxy` 与 7 个 SDKWork 服务（oem、app-build、git、scaffold-install 及其 controller）；`gen-cordis-inspect-catalog.ts` 的客户端服务白名单改为 fork 实例真实暴露的方法（`sessions`：`refresh`/`refreshSubagents`/`search`/`fork`/`scope`/`binding`；`slots` 去掉以属性形式存在的 `registerFactory`；`workspaces` 无 `unarchiveSession`），并由此重生成 `api-catalog.ts`；`gen-third-party-notices.ts` 把已移除的一方插件包记为一方包、把 `@resvg/resvg-js`（MPL-2.0，未修改分发）登记为已复核的 fork 运行时依赖——`THIRD_PARTY_NOTICES.md` 因此补入 171 条此前缺失的浏览器运行时依赖（radix-ui、monaco、olm、noble 等）。
   * **磁盘与清单**：删除上游改名后遗留的三个孤儿构建目录（`packages/core/tool-executor-native`、`packages/core/tool-executor-ptc`、`packages/document/tool-office`，只剩 `lib/`，会成为 `verify-tool-catalog` 的假缺失）；`tsconfig.base.json` 补 `@deepseek-ai/dsh-client-ui-sdkwork-mobile-connect` 与其 `/client` 的手写别名；`pnpm-lock.yaml` 的 `ui-workspace` importer 与清单对齐（`react` 回到 `devDependencies`、按 override 记 `19.2.8`），`pnpm install --frozen-lockfile` 通过。
 * BirdCoder 品牌在合并后复核：`Brand.tsx` 仍渲染 `BirdLogo` / `BirdWordmark`，官方名称槽未回退上游 `BrandWordmark`；`EmptyHero` 保留静态鸟标；`WelcomePage` 与 `SignInDialog` 仍渲染共享 `LoginPanel`；启动页 `createBootBrand()` 保持在位——图标、标语与登录面全部采用当前仓库版本。
 * SDKWork 自有包、connector、skillhub、专家/技能市场、desktop carrier/app、fork tsconfig 引用与打包/CI 配置均取 fork 行为，上游新增功能在其旁并集；生成物与 lockfile 取 fork 侧内容。
@@ -171,7 +172,7 @@
 打包前按「本地 Windows 打包 → tag 发布」顺序又做了三轮取证，修复项如下（每项均在当前 tag 内有效）：
 
 * **上游断言回补**：新增的 `cosmetic-diff-audit` 发现 fork 历史（`cc2b8fcf6d`）在 **152 个文件**里抹掉了上游的 `as` / `!` / `=== true`——这类差异不删行、只删 token，行级审计看不见。全部按上游原样恢复（643 行）；其中 `=== true` 是真实语义变更（`state.visibleByIndex[i] === true` 被抹成直接赋值后缺项得 `undefined` 而非 `false`，`ui-chat` 的 Turn rail 投影因此少发变更通知）。
-* **客户端测试运行时补齐 bundle 形态**：`packages/test-support/client-runtime` 此前无法为 bundle 形式的一方可卸载插件（`@botharness/ui`）解析 `/client`，导致所有 `createClientTest({roster: webApp})` 的 spec 在 `start()` 前挂死。补依赖声明与 lockfile importer 行、让模块表同时接受裸名与 `<pkg>/client` 两种拼写、`require` 改为「种子优先 → 已注册 roster 行 → 按需惰性物化」，并为助理/专家插件补 boot 期 RPC 默认响应（`botharness/followRoster`、`botharness/gitStatus`、`agencyAgents/getTeams`）。
+* **客户端测试运行时补齐 bundle 形态**：`packages/test-support/client-runtime` 此前无法为 bundle 形式的一方可卸载插件解析 `/client`，导致所有 `createClientTest({roster: webApp})` 的 spec 在 `start()` 前挂死。补依赖声明与 lockfile importer 行、让模块表同时接受裸名与 `<pkg>/client` 两种拼写、`require` 改为「种子优先 → 已注册 roster 行 → 按需惰性物化」，并为已移除的助理插件与专家插件补 boot 期 RPC 默认响应（`agencyAgents/getTeams` 保留，助理插件的两条随其移除而删除）。
 * **市场登录门**：`ui-sdkwork-markets` 的技能目录与专家目录页签出统一登录门，未登录时渲染共享 `LoginPanel` 入口而不请求云端目录，登录态经 `marketsAuth` 会话传递；相应测试与读屏文案同步。
 * **依赖清单完整性**：`sdkwork-id`（cargo-only 兄弟仓）补入 `scripts/sdkwork-sources.manifest.json` 的 `rustRepositories` 与 `agent.workflow.json` 的 `dependencies`，两份 pin 指向同一提交；`check-dependency-list-completeness`、`verify-sdkwork-dependencies` 均通过，release 的 Dependency layout 不再报未登记依赖。
 * **会话部署登录面补齐**：`ui-sdkwork-deploy` 的会话部署流程在会话被拒时调用 `host.startSignIn?.()`，但 `DeployHost` 类上没有该方法，实际永远是 `undefined` ——被拒后不会弹出登录面。`DeployHost` 现委托 IAM 控制器实现 `startSignIn()`（宿主没有登录面时是空操作），`deploy-conversation` 的测试桩随之通过类型门禁。
@@ -222,5 +223,46 @@
 * **品牌与图标保持本仓库**：上游本轮未改动品牌面，合并后复核仍为 fork 的 AI学伴 橙色吉祥物——`apps/web/public/favicon.png` 为唯一栅格、`apps/desktop/build/icon.*` 与欢迎窗位图由 `generate-icons` / `generate-installer-brand` 派生、`BirdLogo` / `BirdWordmark` / `LoginPanel` 三处 fork 组件未被触碰，`FishLogo` 无新增 fork 调用点，`website/` 仍链接 `favicon.png`。标语与 OEM 身份（`brands/aidaxuesheng.*`、`~/.aidaxuesheng`、IAM 回调 scheme、产物命名）全部保留。
 * **不误删校验**：`git ls-files -u` 与全仓冲突标记均为 0；`pnpm-lock.yaml` 按合并后的清单重新生成而非手工拼接；上游删除项只有其自身撤回的 IM 连接器相关文件，fork 独有的包、文档与 OEM 表面无删除。
 * **待处理**：编译与测试错误按交付要求留到合并之后处理（锁文件重生成、家族版本收敛、受影响套件回归），不在本轮同步范围内。
+### 同版本重建（2026-12-02，tag 前移到 `0d6a840ae3`）
+
+本版仍在 `0.2.3-alpha.3` 这个版本号内重建：`birdcoder-v0.2.3-alpha.3` 原指向 `5e89cf370f`，本轮随 14 个新提交与两条打包前收口修复（`5c08276942` 依赖策略、`0d6a840ae3` 类型门禁）前移到 `0d6a840ae3`，六个桌面目标与两个容器镜像全部重打，Release 的 31 个资产按同版本整体替换；`11-30` 那批（专家召唤线 8 提交）仍包含在同版本内，见上一段。
+
+
+* **Token 套餐团队目录**（5 个提交）：游客可先看到团队套餐卡片、席位步进与合计，账号作用域读取一律跳过，购买交给登录浮层；登录过程目录不再被卸载，所选的套餐与周期在登录后保留；团队标题与个人目录同轴居中，团队卡片行与个人栅格一样钉成三列，不再取决于哪张 Tailwind 表最后安装；恢复目录依赖的 Tailwind 主题层（`--spacing` / `--radius-*`），并用用例钉住入口形态。
+* **侧栏浏览器**（3 个提交）：新增书签、集合、历史与模式偏好；新增 CDP 远端界面客户端与 carrier 抽象；加固游客绑定，补 carrier 缺失时的引导，生产 CloudRouter 指向平台源。
+* **品牌域名族与 OEM 绑定**（3 个提交）：部署 profile 全面改用品牌域名族与 OEM 绑定（`VITE_SDKWORK_BRAND_NAME` / `OEM` / `PRIMARY_DOMAIN` / `VENDOR_NAME`），平台网关统一指向 `api.birdcoder.com`；各环境层指向平台管理中心并对被关联平台使用通用表述；侧栏补入口选中态，运行时 env 示例对齐 OEM 宿主。
+* **新增应用面**：新增 `apps/sdkwork-birdcoder2-h5|pc|pad|mini-program|flutter-mobile` 与 `apps/sdkwork-birdcoder2-common`，各自带 `cloud` / `standalone` × 环境 profile。
+* **中继模型目录**：扩展 relay 适配器与生成的模型目录，刷新账号凭据插件及其用例，对齐 bundle patch 元数据。
+* **依赖策略修复**：新包 `ui-sidebar-browser` 引用了 `@deepseek-ai/dsh-client-ui-layout`、`@deepseek-ai/dsh-client-ui-sdkwork-app-modes`、`@deepseek-ai/dsh-host-webserver` 却未声明，被 `verify-package-dependencies` 判为违规；三条按「运行时导出 → devDependencies-only」规则补成 `workspace:*`，`pnpm-lock.yaml` 的 importer 块手工同步（不跑全仓 install，避免 catalog 与 peer 后缀噪音）。
+* **类型门禁收口**（与上面的清单修复一起提交）：`windowTitle` 字典与 `mode-titles` 补齐新的 `browser` 模式（原来 `titleKeyForMode('browser')` 会取到 `undefined`），并给 `ui-sdkwork-common-app-header`、`ui-sdkwork-env`、`ui-sidebar-browser`、`birdcoder-account`、`llm-pi-ai` 五个测试面补齐新接口要求（`Harness.resetSettings`、`demo` profile 合并、`WebviewElement` 的 `reloadIgnoringCache`/`stop`/`findInPage`/`stopFindInPage`、探针消息的可变副本）；`tsc -b tsconfig.client.tests.json` 与 `pnpm run typecheck` 两面均为 0 错误。
+* **submodule 与依赖规范**：四个子模块（`dsh-better-sidebar`、`dsh-skill-market`、`dsh-ui-usage-billing`、`sdkwork-deepseekbot`）均已在各自远端分支最新，无需前移；本地仍走 `pnpm-workspace.yaml` 的 `../sdkwork-*` 相对路径与 `workspace:*`，release 仍按 `sdkwork-sources.manifest.json` + `agent.workflow.json` 双 pin 的 git 仓库依赖 checkout。
+* **本地验证**：Windows x64 本地打包通过（`PACKAGE_EXIT=0`，产物 `BirdCoder-0.2.3-alpha.3-win-x64.exe` 约 488 MB / `.zip` 约 486 MB），运行时冒烟含 CLI 离线插件装卸、打包 Office 技能加载与 DOCX/XLSX/PPTX 转换、`dsh web` 启动均通过；`pnpm install --frozen-lockfile`、`build:artifacts`（11 项构件门禁）、`verify-package-dependencies`、`verify:container` 均通过。
+
+### 同版本重建（2026-12-03，tag 前移到本轮 `main` HEAD）
+
+本轮仍在 `0.2.3-alpha.3` 内重建：`birdcoder-v0.2.3-alpha.3` 从 `0d6a840ae3` 前移到本轮提交，六个桌面目标与两个容器镜像全部重打，Release 的 31 个资产按同版本整体替换。上游合并内容与 11-28 那轮一致，本轮只含 fork 自有变更：
+
+* **内嵌浏览器把组合键、右键菜单与历史交回外壳**（`feat(client): give the browser page the chords, menu and history a reader expects`）：焦点落在页面里时，外壳现在接收浏览器组合键（`guestShortcut`：Ctrl/Cmd+L/F/D/H/`+`/`-`/`0`、Alt+←/→、F5、F12、Cmd+Shift+I），并刻意把 Ctrl/Cmd+T/W/R 留给外壳的快捷键注册表（含用户改键），否则改过的绑定在页面里按不到；右键弹出原生页面菜单（后退/前进/重新加载、复制、全选、打印，开发版附检查元素）；主进程推送文档图标、读取并跳转页面自身历史（`browserFavicon` / `browserHistory` / `browserHistoryGo`）；侧栏 chrome 渲染地址栏图标、历史下拉与菜单入口，未就绪的 guest 只记下缩放与静音、等 `dom-ready` 再生效。
+* **连接器市场用浏览器的 IAM 会话读目录**（`feat(sdkwork): let the connector market read the catalog with the browser's IAM session`）：framed 页面背后的 Host 进程读不到浏览器的 IAM 会话，而 `app-api` 的 `/app` 路由要求静态访问令牌加 `Authorization: Bearer`。市场页在挂载与登录态变化时经 `setCredentials` 把凭据送进 Host（只存内存，不写设置、日志或目录缓存）；凭据到达即重取一次目录，市场不必等用户手动刷新。
+* **运行时补丁范围收窄**（`fix(desktop): stop claiming the usage-billing plugin carries the patched Markdown parsers`）：`mdast-util-gfm-autolink-literal` / `micromark-extension-gfm-autolink-literal` 已不再随 usage-billing 插件进入 runtime payload，补丁范围从 `shared` 收回 `workspace-only`，并删掉只为旧插件存在的 `2.0.1` override。
+* **升级指南乱码修复**（`docs(upgrade-guide): restore the mangled copy in the single-owner guide`）：`v0.2.2-rc.1/desktop-profile-single-owner` 英文正文里被替换成 `r` 的字母（`Host` → `Hrst`、`Desktop` → `Desktrp`、`for` → `frr` 等）恢复为原文，配对记录用 `verify-translation-pairing --write` 重录。
+* **Bot 工作区与默认模型**（`feat(desktop): keep each lane on its own Bot workspace, and hold DeepSeek Flash as the default`，随本轮同批进 `main`）：开发/预览通道各用自己的 Bot 工作区（`<userData>/openmausbot-data`），打包版继续共享应用的 `~/.openmausbot`，于是 release 与开发通道并排跑不再互相拒绝打开；Bot 页在表面起不来时转述外壳给出的原因，而不是一律猜「数据目录被占用」；中继实例带上本品牌默认模型（`config.model`）并让它领衔模型列表，没有保存过选择的 bot 从 DeepSeek Flash 起步，用户自己选过的模型不受影响。
+* **依赖规范与子模块**：四个子模块（`dsh-better-sidebar`、`dsh-skill-market`、`dsh-ui-usage-billing`、`sdkwork-OpenMausBot`）fetch 后各自与远端分支对齐（0 落后，无需前移 gitlink）；本地仍走 `pnpm-workspace.yaml` 的 `../sdkwork-*` 相对路径与 `workspace:*`，release 仍按 `sdkwork-sources.manifest.json` + `agent.workflow.json` 双 pin 的 git 仓库依赖 checkout，符合 sdkwork-specs。
+
+* **本地验证**：`pnpm run typecheck` 两面 0 错误（`build:lib:host` + `tsc -b tsconfig.client.tests.json`），浏览器 chrome 的 110 个客户端用例与连接器的 4 个 `node --test` 全绿；Windows x64 本地打包通过（`PACKAGE_EXIT=0`，`BirdCoder-0.2.3-alpha.3-win-x64.exe` 约 465 MB / `.zip` 约 464 MB），运行时冒烟含打包 Office 技能加载与 DOCX/XLSX/PPTX 转换、`dsh web` 启动。
+
+### 本轮同步（2026-12-03，`sdkwork-birdcoder2` main `5e89cf370f` → `b68ea5d4b7`）
+
+* **上游范围**：`sdkwork-ai/sdkwork-birdcoder2` `main` 从合并基底 `5e89cf370f` 推进到 `b68ea5d4b7`（`birdcoder-v0.2.3-alpha.3` tag 前移到此），共 **50 个提交**。真实双亲 merge commit，上游提交记录、commit message 与代码注释逐字随合并进入仓库，无 squash、rebase 或 cherry-pick。
+* **OEM 域名族重放（84 个 env/topology 文件）**：上游本批把部署 profile 全面改用品牌域名族与 OEM 绑定（新增 `VITE_SDKWORK_BRAND_NAME` / `OEM` / `PRIMARY_DOMAIN` / `VENDOR_NAME`、`etc/oem/birdcoder/oem.json` 源头层、topology 生成物新增 `--- oem/birdcoder/oem.json ---` 段）。合并按「上游结构 + 本仓库 OEM 字段」裁决：`api.aidaxuesheng.com` / `harness.aidaxuesheng.com` / `birdcoder2.aidaxuesheng.com` 等域名逐文件重放，upstream 新增键与 `demo` 层级完整保留。
+* **运行时默认值跟进**：`ui-sdkwork-env` 的 `DEFAULT_API_BASE_URL` / `DEFAULT_IM_API_BASE_URL` / `DEFAULT_CLOUD_ROUTER_URL` 采纳上游新增的 `demo` 层级并保持 aidaxuesheng.com 值；`sdkwork-oem` 的 `config.ts` 采纳上游 `binding.brandName` 绑定结构、五个 `ui.*` 出厂隐藏默认保持本仓库；双语 README 按 upstream 新结构（DSH_BRAND_PROTOCOL/DSH_BRAND_APP_ID 导出机制）重建并重放 OEM 值。
+* **品牌清单采纳上游 update 字段**：`brands/birdcoder.json` 并入上游新增的 `updateProductKey` / `updateConfigUrl` / `updateAllowedHosts`（Deploy 更新通道），保留本仓库的 `webPort: 19387`、`releaseRepository` 与 aidaxuesheng 链接；`brand-manifest.mjs` 同时保留 fork 的 `requiredPort` 校验与上游的 update 字段校验器。
+* **botharness 清理（与 upstream 一致）**：按 upstream 的移除方式彻底清理 persona-bot 助理层——`plugins/sdkwork-deepseekbot` gitlink 移除（由 `plugins/sdkwork-OpenMausBot` 应用仓库取代）、`ui-sdkwork-assistant` 包删除（由 `ui-sdkwork-bot` 承接 Bot 表面）、web-app bundle 的 `botharness-core` / `botharness-client` / `preset-deepseekbot` 三行移除、client-runtime 的 `botharness/*` boot 默认响应与 `followRoster` 流删除、双语插件 README 改为「已移除」说明。fork 不再携带 any botharness 引用。
+* **模式栏并集**：`rail-modes` 跟随上游 `bot` 改名与 `browser` 模式，fork 的 App Store 挂起（`SUSPENDED_RAIL_MODES`）与出厂隐藏保持；`rail-layout-store` spec 按 merged store 真实行为重写断言（fixed 含 `bot`、hidden 并集 `browser` + `appstore`、App Store 出厂隐藏语义保留）。
+* **tsconfig 与快照**：`tsconfig.client.json` 保留 fork 独有的 `ui-sdkwork-template-library` 工程引用并采纳上游 `ui-sdkwork-bot`；`specs/topology.spec.json` 按 fork 域名族重放（upstream 新增的 harness 域名条目一并换算）。
+* **同步工具修正**：`scripts/sync-upstream.sh` 的目标从 `deepseek-harness/master` 改指 `sdkwork-birdcoder2/main`、标签模式改 `birdcoder-v*`；anchor 推进到上一轮真实终点 `5e89cf370f` 并清理 25 条被 `deletedByFork` 取代的过期 `keptByFork` 条目。
+* **catalog 断言跟进**：`llm-pi-ai` 的 catalog spec 采纳上游双面路由重构（Anthropic Messages / Chat Completions 分面），URL 断言保持 aidaxuesheng 中转。
+* **不误删校验**：相对 `upstream/main` 的删除项仅为 fork 决策文件（anchor `deletedByFork` 记录在案）；`git rev-list HEAD..upstream/main` 合并后为 0。
+* **待处理**：编译与测试问题按交付要求留到合并完成之后处理（lockfile 重生成、版本族收敛、`verify-oem-identity` 与受影响套件回归），不在本轮同步范围内。
 
 本文件只保留当前版本一节；往期条目随各自版本的提交留在 git 历史里（`git log -p CHANGELOG.md`）。Release notes 就是本节内容。

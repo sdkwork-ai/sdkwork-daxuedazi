@@ -2,7 +2,7 @@
 
 /** Simplified Chinese dictionary (the key-set source of truth). */
 export const zh = {
-  'mode.assistant': '助理',
+  'mode.bot': 'Bot',
   'mode.chat': '聊天',
   'mode.contacts': '通讯录',
   'mode.work': '工作',
@@ -19,6 +19,7 @@ export const zh = {
   'mode.markets': '插件·专家·技能·链接器',
   'mode.im': 'IM链接器',
   'mode.assets': '资产',
+  'mode.browser': '浏览器',
   'mode.search': '搜索',
   'mode.account': '账号',
   'mode.tokenPlan': '会员套餐',
@@ -30,7 +31,7 @@ export type AppHeaderKey = keyof typeof zh
 
 /** English dictionary, checked complete against the zh key set. */
 export const en = {
-  'mode.assistant': 'Assistant',
+  'mode.bot': 'Bot',
   'mode.chat': 'Chat',
   'mode.contacts': 'Contacts',
   'mode.work': 'Work',
@@ -47,6 +48,7 @@ export const en = {
   'mode.markets': 'Plugins · Experts · Skills · Connectors',
   'mode.im': 'IM connector',
   'mode.assets': 'Assets',
+  'mode.browser': 'Browser',
   'mode.search': 'Search',
   'mode.account': 'Account',
   'mode.tokenPlan': 'Membership plan',

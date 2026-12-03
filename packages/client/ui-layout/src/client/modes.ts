@@ -9,7 +9,7 @@
 /** The application surfaces the frame can show. */
 export type AppModeId =
   | 'code'
-  | 'assistant'
+  | 'bot'
   | 'chat'
   | 'contacts'
   | 'work'
@@ -29,6 +29,7 @@ export type AppModeId =
   | 'assets'
   | 'search'
   | 'account'
+  | 'browser'
   | 'token-plan'
 
 /** The mode the frame starts in: the Code workspace (the conversation surface). */

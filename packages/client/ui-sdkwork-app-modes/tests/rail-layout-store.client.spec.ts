@@ -22,11 +22,13 @@ describe('createRailLayoutStore', () => {
     localStorage.clear()
     const layout = createRailLayoutStore()
     expect(layout.get()).toEqual(SHIPPED)
-    expect(DEFAULT_VISIBLE_MODES).toEqual(['code', 'assistant', 'video', 'image', 'knowledge', 'assets'])
+    expect(DEFAULT_VISIBLE_MODES).toEqual(['code', 'bot', 'video', 'image', 'knowledge', 'assets'])
     for (const mode of FIXED_MODES) {
       expect(layout.get().hidden).not.toContain(mode)
     }
-    expect(layout.get().hidden).toEqual(['chat', 'contacts', 'appstore', 'course', 'drive', 'search'])
+    // Browser is hideable and ships hidden: the mode rail offers it only once
+    // the reader ticks it in 自定义模式栏.
+    expect(layout.get().hidden).toEqual(['chat', 'contacts', 'appstore', 'browser', 'course', 'drive', 'search'])
   })
 
   it('toggles visibility, refuses to hide a fixed mode, skips same-value writes, and persists the blob', () => {
@@ -35,7 +37,7 @@ describe('createRailLayoutStore', () => {
     const listener = vi.fn()
     layout.subscribe(listener)
     layout.setVisible('course', true)
-    expect(layout.get().hidden).toEqual(['chat', 'contacts', 'appstore', 'drive', 'search'])
+    expect(layout.get().hidden).toEqual(['chat', 'contacts', 'appstore', 'browser', 'drive', 'search'])
     expect(listener).toHaveBeenCalledTimes(1)
     // Same value: no write, no notification.
     layout.setVisible('course', true)
@@ -46,29 +48,29 @@ describe('createRailLayoutStore', () => {
     layout.setVisible('image', false)
     layout.setVisible('knowledge', false)
     layout.setVisible('assets', false)
-    expect(layout.get().hidden).toEqual(['chat', 'contacts', 'appstore', 'drive', 'search'])
+    expect(layout.get().hidden).toEqual(['chat', 'contacts', 'appstore', 'browser', 'drive', 'search'])
     expect(listener).toHaveBeenCalledTimes(1)
     // Search is hideable and hidden in the shipped layout: enabling it is the
     // same user-owned write, and hiding it again puts the seat back.
     layout.setVisible('search', true)
-    expect(layout.get().hidden).toEqual(['chat', 'contacts', 'appstore', 'drive'])
+    expect(layout.get().hidden).toEqual(['chat', 'contacts', 'appstore', 'browser', 'drive'])
     expect(listener).toHaveBeenCalledTimes(2)
     layout.setVisible('search', false)
-    expect(layout.get().hidden).toEqual(['chat', 'contacts', 'appstore', 'drive', 'search'])
+    expect(layout.get().hidden).toEqual(['chat', 'contacts', 'appstore', 'browser', 'drive', 'search'])
     expect(listener).toHaveBeenCalledTimes(3)
     // App Store ships hidden but is user-owned: showing it writes, and hiding
     // it again puts the seat back.
     layout.setVisible('appstore', true)
-    expect(layout.get().hidden).toEqual(['chat', 'contacts', 'drive', 'search'])
+    expect(layout.get().hidden).toEqual(['chat', 'contacts', 'browser', 'drive', 'search'])
     expect(listener).toHaveBeenCalledTimes(4)
     layout.setVisible('appstore', false)
-    expect(layout.get().hidden).toEqual(['chat', 'contacts', 'drive', 'search', 'appstore'])
+    expect(layout.get().hidden).toEqual(['chat', 'contacts', 'browser', 'drive', 'search', 'appstore'])
     expect(listener).toHaveBeenCalledTimes(5)
     layout.setVisible('contacts', true)
-    expect(layout.get().hidden).toEqual(['chat', 'drive', 'search', 'appstore'])
+    expect(layout.get().hidden).toEqual(['chat', 'browser', 'drive', 'search', 'appstore'])
     expect(listener).toHaveBeenCalledTimes(6)
     expect(JSON.parse(localStorage.getItem('dsh.railLayout')!)).
-      toEqual({ order: [...CUSTOMIZABLE_MODES], hidden: ['chat', 'drive', 'search', 'appstore'] })
+      toEqual({ order: [...CUSTOMIZABLE_MODES], hidden: ['chat', 'browser', 'drive', 'search', 'appstore'] })
   })
 
   it('adopts the hidden App Store once from a layout stored under the previous defaults', () => {
@@ -81,7 +83,7 @@ describe('createRailLayoutStore', () => {
     }))
     localStorage.setItem('dsh.railLayoutRevision', '2')
     const layout = createRailLayoutStore()
-    expect(layout.get().hidden).toEqual(['chat', 'contacts', 'appstore', 'course', 'drive', 'search'])
+    expect(layout.get().hidden).toEqual(['chat', 'contacts', 'browser', 'appstore', 'course', 'drive', 'search'])
     expect(localStorage.getItem('dsh.railLayoutRevision')).toBe(String(LAYOUT_REVISION))
     // A choice made after the migration survives the next store creation.
     layout.setVisible('appstore', true)
@@ -93,14 +95,14 @@ describe('createRailLayoutStore', () => {
     const layout = createRailLayoutStore()
     layout.moveBefore('knowledge', 'video')
     expect(layout.get().order)
-      .toEqual(['code', 'assistant', 'chat', 'contacts', 'knowledge', 'video', 'image', 'appstore', 'course', 'drive', 'assets', 'search'])
+      .toEqual(['code', 'bot', 'chat', 'contacts', 'knowledge', 'video', 'image', 'browser', 'appstore', 'course', 'drive', 'assets', 'search'])
     layout.moveBefore('code', undefined)
     expect(layout.get().order)
-      .toEqual(['assistant', 'chat', 'contacts', 'knowledge', 'video', 'image', 'appstore', 'course', 'drive', 'assets', 'search', 'code'])
+      .toEqual(['bot', 'chat', 'contacts', 'knowledge', 'video', 'image', 'browser', 'appstore', 'course', 'drive', 'assets', 'search', 'code'])
     // An id outside the vocabulary names no row: the order stays.
     layout.moveBefore('drive', 'bogus' as never)
     expect(layout.get().order)
-      .toEqual(['assistant', 'chat', 'contacts', 'knowledge', 'video', 'image', 'appstore', 'course', 'drive', 'assets', 'search', 'code'])
+      .toEqual(['bot', 'chat', 'contacts', 'knowledge', 'video', 'image', 'browser', 'appstore', 'course', 'drive', 'assets', 'search', 'code'])
     // Reordering keeps the hidden set.
     expect(layout.get().hidden).toEqual(SHIPPED.hidden)
   })
@@ -115,22 +117,36 @@ describe('createRailLayoutStore', () => {
     expect(JSON.parse(localStorage.getItem('dsh.railLayout')!)).toEqual({ ...SHIPPED })
   })
 
-  it('normalizes a rehydrated blob: unknown ids drop, duplicates collapse, absent ids append, fixed hidden clamps', () => {
+  it('adopts a mode shipped after the stored layout beside its shipped neighbour', () => {
+    localStorage.clear()
+    // A layout written before the bot cell shipped: Home is first and the
+    // rest keeps the shipped order.
+    localStorage.setItem('dsh.railLayout', JSON.stringify({
+      order: ['code', 'chat', 'contacts', 'video', 'image', 'appstore', 'knowledge', 'course', 'drive', 'assets', 'search'],
+      hidden: ['chat'],
+    }))
+    const layout = createRailLayoutStore()
+    expect(layout.get().order.slice(0, 3)).toEqual(['code', 'bot', 'chat'])
+  })
+
+  it('normalizes a rehydrated blob: unknown ids drop, duplicates collapse, absent ids land beside their shipped neighbours, fixed hidden clamps', () => {
     localStorage.clear()
     localStorage.setItem('dsh.railLayout', JSON.stringify({
       order: ['assets', 'bogus', 'appstore', 'image', 'video', 'image', 'chat'],
       hidden: ['chat', 'bogus', 'contacts', 'code', 'search'],
     }))
     const layout = createRailLayoutStore()
-    // Known ids keep their stored relative order; the modes absent from the
-    // blob are inserted beside their nearest shipped predecessor (Code and
-    // Assistant first, Search beside Assets, and so on); the duplicate image
-    // collapses; 'bogus' drops. Hidden keeps only ids that exist; a fixed
-    // mode named there (Code) clamps back to visible while Search keeps the
-    // user's choice; the revision migration then adds App Store.
+    // Known ids keep their stored relative order; 'bogus' drops and the
+    // duplicate image collapses. Every mode absent from the blob lands directly
+    // after the nearest preceding shipped mode the blob already carries, so
+    // code opens the rail, bot follows it, contacts follows chat, and
+    // knowledge/course/drive stay beside appstore while image keeps its stored
+    // slot. Hidden keeps only ids that exist; a fixed mode named there (code)
+    // clamps back to visible while a hideable one (search) keeps the user's
+    // choice, in rail order.
     expect(layout.get().order).toEqual([
-      'code', 'assistant', 'assets', 'search', 'appstore', 'knowledge', 'course', 'drive',
-      'image', 'video', 'chat', 'contacts',
+      'code', 'bot', 'assets', 'search', 'appstore', 'knowledge', 'course', 'drive', 'image', 'browser', 'video',
+      'chat', 'contacts',
     ])
     expect(layout.get().hidden).toEqual(['search', 'appstore', 'chat', 'contacts'])
   })
@@ -140,7 +156,7 @@ describe('createRailLayoutStore', () => {
     const first = createRailLayoutStore()
     first.setVisible('course', true)
     const second = createRailLayoutStore()
-    expect(second.get().hidden).toEqual(['chat', 'contacts', 'appstore', 'drive', 'search'])
+    expect(second.get().hidden).toEqual(['chat', 'contacts', 'appstore', 'browser', 'drive', 'search'])
     expect(second.get().order).toEqual(CUSTOMIZABLE_MODES)
   })
 })
