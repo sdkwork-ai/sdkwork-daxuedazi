@@ -42,8 +42,8 @@
 #                          A target must be an ancestor of upstream/<branch>.
 set -euo pipefail
 
-UPSTREAM_URL="https://github.com/deepseek-ai/deepseek-harness.git"
-UPSTREAM_BRANCH="master"
+UPSTREAM_URL="https://github.com/sdkwork-ai/sdkwork-birdcoder2.git"
+UPSTREAM_BRANCH="main"
 ANCHOR_FILE=".sdkwork/upstream-sync-anchor.json"
 ROLLING_BACKUP="backup/pre-sync"
 LARGE_COMMITS="${SYNC_LARGE_COMMITS:-50}"
@@ -171,7 +171,7 @@ root_version() {
 }
 
 latest_upstream_tag() {
-  git tag --list 'dsh-v*' --merged "$1" --sort=-v:refname | head -1
+  git tag --list 'birdcoder-v*' --merged "$1" --sort=-v:refname | head -1
 }
 
 count_lines() {
@@ -188,7 +188,7 @@ ensure_upstream() {
   local url
   url=$(git remote get-url upstream)
   case "$url" in
-    *deepseek-harness.git*) ;;
+    *sdkwork-birdcoder2.git*) ;;
     *) die "upstream points at '$url', not $UPSTREAM_URL" ;;
   esac
   if [ "$(git config --get remote.upstream.pushurl || true)" != "DISABLED" ]; then
@@ -670,7 +670,7 @@ cmd_verify() {
   info "6) release bookkeeping (version family + CHANGELOG)"
   local ver tagv first
   ver=$(root_version)
-  tagv=$(latest_upstream_tag "$ups" | sed 's/^dsh-v//')
+  tagv=$(latest_upstream_tag "$ups" | sed 's/^birdcoder-v//')
   first=$(sed -n 's/^## \([^（( ]*\).*/\1/p' CHANGELOG.md | head -1)
   info "  root package.json: $ver; newest upstream tag: $tagv; CHANGELOG first heading: $first"
   if [ -n "$tagv" ] && [ "$ver" = "$tagv" ]; then check "root version matches the newest upstream tag" 1
