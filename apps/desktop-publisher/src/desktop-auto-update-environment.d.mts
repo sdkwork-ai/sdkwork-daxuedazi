@@ -1,6 +1,9 @@
 /** Environment variable that selects the Desktop update deployment. */
 export const DESKTOP_AUTO_UPDATE_ENV: 'DSH_DESKTOP_AUTO_UPDATE_ENV'
 
+/** Environment variable that selects the Desktop brand directory. */
+export const DESKTOP_AUTO_UPDATE_BRAND: 'DSH_DESKTOP_AUTO_UPDATE_BRAND'
+
 /** Supported Desktop update deployment. */
 export type DesktopAutoUpdateEnvironment = 'test' | 'production'
 

@@ -52,8 +52,6 @@ function envOf(over: EnvOverrides = {}): EnvService {
     apiBaseUrl: 'https://api.aidaxuesheng.com',
     appId: 'sdkwork-birdcoder',
     cloudRouterUrl: 'https://router.aidaxuesheng.com',
-||||||| 5e89cf370f
-    cloudRouterUrl: 'https://router.sdkwork.com',
     environment: 'production' as const,
     ...over,
   }
@@ -248,8 +246,6 @@ describe('IamService profile snapshot', () => {
       appId: 'sdkwork-birdcoder',
       environment: 'production',
       managementCenterUrl: 'https://router.aidaxuesheng.com',
-||||||| 5e89cf370f
-      managementCenterUrl: 'https://router.sdkwork.com',
       signOutAvailable: true,
       signOutUrl: 'https://platform.aidaxuesheng.com/oauth/sign-out',
     })

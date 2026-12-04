@@ -182,10 +182,6 @@ describe('EnvService', () => {
       apiBaseUrl: 'https://api.aidaxuesheng.com', imApiBaseUrl: 'https://api.aidaxuesheng.com',
       appId: 'sdkwork-birdcoder2', appKey: 'sdkwork-birdcoder2', accessToken: 'boot-token', imEmbedUrl: '',
       cloudRouterUrl: 'https://router.aidaxuesheng.com', officialAccountServerIps: '',
-||||||| 5e89cf370f
-      apiBaseUrl: 'https://api.birdcoder.com', imApiBaseUrl: 'https://api.birdcoder.com',
-      appId: 'sdkwork-birdcoder', appKey: 'sdkwork-birdcoder', accessToken: 'boot-token', imEmbedUrl: '',
-      cloudRouterUrl: 'https://router.sdkwork.com', officialAccountServerIps: '',
     })
   })
 
