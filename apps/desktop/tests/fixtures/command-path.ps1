@@ -1,4 +1,4 @@
-﻿param([string]$Worker, [string]$Root, [Parameter(Mandatory)][string]$Electron)
+param([string]$Worker, [string]$Root, [Parameter(Mandatory)][string]$Electron)
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
 . $Worker
@@ -7,6 +7,9 @@ $keyRoot = 'Software\BirdCoder\CommandTests\' + $identity
 $environmentKey = $keyRoot + '\Environment'
 $ownerKey = $keyRoot + '\Owner'
 $options = @{ EnvironmentKey=$environmentKey; OwnerKey=$ownerKey; MachinePath=''; MutexName=('Local\DshCommandTest-' + $identity) }
+# The helper takes the brand's installed binary and mutex stem from the caller: no
+# upstream identity stands in when either is missing.
+$helperBrand = @('-ExecutableName', 'DeepSeek Harness.exe', '-MutexStem', 'DshCommandTest-' + $identity)
 function Require([bool]$Condition, [string]$Message) { if (-not $Condition) { throw $Message } }
 function UserPath {
     $key = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey($environmentKey)
@@ -103,7 +106,7 @@ try {
     $key = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey($protocolKey + '\shell\open\command')
     try { $key.SetValue('', $foreignCommand) } finally { $key.Dispose() }
     $helper = Join-Path (Split-Path $Worker) 'uninstall-registration.ps1'
-    & powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $helper -Directory $app -EnvironmentKey $environmentKey -OwnerKey $ownerKey -ProtocolKey $protocolKey -ReportPath (Join-Path $Root 'uninstall-report.txt') -MutexName $options.MutexName
+    & powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $helper @helperBrand -Directory $app -EnvironmentKey $environmentKey -OwnerKey $ownerKey -ProtocolKey $protocolKey -ReportPath (Join-Path $Root 'uninstall-report.txt') -MutexName $options.MutexName
     Require ($LASTEXITCODE -eq 0) 'foreign integration cleanup failed'
     Require ((State $other).managed) 'uninstall removed foreign command ownership'
     $key = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey($protocolKey + '\shell\open\command')
@@ -119,7 +122,7 @@ try {
         Require ($registration.ExitCode -eq 0) 'Electron could not register the test protocol'
     } finally { $registration.Dispose() }
     Require (Test-Path -LiteralPath ('HKCU:\' + $protocolKey + '\shell\open\command')) 'Electron did not write the protocol command'
-    & powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $helper -Directory $app -EnvironmentKey $environmentKey -OwnerKey $ownerKey -ProtocolKey $protocolKey -ReportPath (Join-Path $Root 'uninstall-report.txt') -MutexName $options.MutexName
+    & powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $helper @helperBrand -Directory $app -EnvironmentKey $environmentKey -OwnerKey $ownerKey -ProtocolKey $protocolKey -ReportPath (Join-Path $Root 'uninstall-report.txt') -MutexName $options.MutexName
     Require ($LASTEXITCODE -eq 0) 'owned integration cleanup failed'
     Require (-not (State $bin).managed) 'uninstall retained command ownership'
     Require (-not (Test-Path -LiteralPath ('HKCU:\' + $protocolKey))) 'uninstall retained protocol'
@@ -128,13 +131,13 @@ try {
     $key = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey($environmentKey, $true)
     try { $key.SetValue('Path', $orphanPath, [Microsoft.Win32.RegistryValueKind]::ExpandString) } finally { $key.Dispose() }
     $report = Join-Path $Root 'unowned-report.txt'
-    & powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $helper -Directory $app -EnvironmentKey $environmentKey -OwnerKey $ownerKey -ProtocolKey $protocolKey -ReportPath $report -MutexName $options.MutexName -UnownedOnly
+    & powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $helper @helperBrand -Directory $app -EnvironmentKey $environmentKey -OwnerKey $ownerKey -ProtocolKey $protocolKey -ReportPath $report -MutexName $options.MutexName -UnownedOnly
     Require ($LASTEXITCODE -eq 1) 'unowned cleanup accepted an existing installation'
     $key = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey($environmentKey)
     try { Require ($key.GetValue('Path') -eq $orphanPath) 'unowned cleanup changed PATH before directory removal' } finally { $key.Dispose() }
     Require ([IO.File]::ReadAllText($report).Contains('installation directory remains')) 'unowned refusal lacks a report'
     [IO.Directory]::Delete($app, $true)
-    & powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $helper -Directory $app -EnvironmentKey $environmentKey -OwnerKey $ownerKey -ProtocolKey $protocolKey -ReportPath $report -MutexName $options.MutexName -UnownedOnly
+    & powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $helper @helperBrand -Directory $app -EnvironmentKey $environmentKey -OwnerKey $ownerKey -ProtocolKey $protocolKey -ReportPath $report -MutexName $options.MutexName -UnownedOnly
     Require ($LASTEXITCODE -eq 0) 'unowned cleanup failed after directory removal'
     $key = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey($environmentKey)
     try {
@@ -143,7 +146,7 @@ try {
     } finally { $key.Dispose() }
     [void](Apply 'install' $other)
     $foreignState = State $other
-    & powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $helper -Directory $app -EnvironmentKey $environmentKey -OwnerKey $ownerKey -ProtocolKey $protocolKey -ReportPath $report -MutexName $options.MutexName -UnownedOnly
+    & powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $helper @helperBrand -Directory $app -EnvironmentKey $environmentKey -OwnerKey $ownerKey -ProtocolKey $protocolKey -ReportPath $report -MutexName $options.MutexName -UnownedOnly
     Require ($LASTEXITCODE -eq 0 -and (State $other).fingerprint -eq $foreignState.fingerprint) 'unowned cleanup changed a new owner'
     'WINDOWS_COMMAND_PATH_OK'
 } finally {

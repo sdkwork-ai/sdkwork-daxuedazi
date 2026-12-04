@@ -31,6 +31,7 @@ import {
   scrubWindowsSigningEnvironment,
 } from './windows-sign.mjs'
 import {
+  DESKTOP_AUTO_UPDATE_BRAND,
   resolveDesktopAutoUpdateConfig,
   resolveDesktopUpdateChannel,
 } from '@deepseek-ai/dsh-desktop-publisher/desktop-auto-update-environment.mjs'
@@ -38,7 +39,7 @@ import { resolveDesktopBuildCommit } from './desktop-build-commit.mjs'
 import { resolveDesktopBuildVersion } from './desktop-build-version.mjs'
 import { resolveDesktopPolicyEnvironment } from './desktop-policy-environment.mjs'
 import { desktopArtifactOutput, desktopTargetBuildPaths, resolveDesktopBuildTarget } from './desktop-build-paths.mjs'
-import { installWindowsDirectoryInstaller } from './windows-directory-installer.mjs'
+import { installBrandCommandDefines, installWindowsDirectoryInstaller } from './windows-directory-installer.mjs'
 import { preserveWindowsRuntimeSignature, signWindowsCode } from './windows-runtime-signature.mjs'
 import { prepareWindowsAsarUnpack, verifyWindowsAsarUnpack } from './windows-asar-unpack.mjs'
 import { recordPackagingEvent } from './packaging-run.mjs'
@@ -65,6 +66,23 @@ import { resolveBrandReleaseRepository } from './brand-release-repository.mjs'
  */
 const GITHUB_RELEASE_OWNER = 'sdkwork-ai'
 const GITHUB_RELEASE_REPO = 'sdkwork-birdcoder2'
+
+/**
+ * Scope the Deploy update stream to the brand being packaged.
+ *
+ * The Deploy feed key is the update identity: one key holds one `latest` pointer,
+ * so two brands resolving updates under the same prefix are offered each other's
+ * releases. The shipped brand keeps the unscoped `dsh-desk` stream its published
+ * clients follow; every other brand gets a segment of its own.
+ * @param {NodeJS.ProcessEnv} env - Packaging environment.
+ * @param {{ key: string }} brand - The selected brand manifest.
+ * @returns {NodeJS.ProcessEnv} The environment the update configuration resolves from.
+ */
+function updateEnvironmentForBrand(env, brand) {
+  if (env[DESKTOP_AUTO_UPDATE_BRAND] !== undefined) return env
+  if (brand.key === DEFAULT_BRAND_KEY) return env
+  return { ...env, [DESKTOP_AUTO_UPDATE_BRAND]: brand.key }
+}
 
 /**
  * Write the NSIS wrapper include that binds `INSTALLER_BUILD_DIR` to this run's
@@ -206,6 +224,9 @@ export function createElectronBuilderConfig(
   const policy = (packagesMacOS && unsigned) || resolvedPlatform === 'linux'
     ? undefined : resolveDesktopPolicyEnvironment(env)
   if (resolvedPlatform === 'win32') installWindowsDirectoryInstaller()
+  // The uninstaller's command keys come from the selected brand, never from
+  // upstream's `!define /ifndef` fallbacks, which name another application.
+  if (resolvedPlatform === 'win32') installBrandCommandDefines(brand)
   const macOSSigning = packagesMacOS && !unsigned ? resolveMacOSSigningEnvironment(env) : undefined
   if (packagesMacOS && !unsigned && !skipNotarization) resolveMacOSNotarizationEnvironment(env)
   const buildPaths = desktopTargetBuildPaths(resolveDesktopBuildTarget(env, hostPlatform, hostArch), env)
@@ -290,7 +311,12 @@ export function createElectronBuilderConfig(
   if (windowsSigner !== undefined) {
     installWindowsNsisBootstrapSigner({ sign: windowsSigner })
   }
-  const update = unsigned ? undefined : resolveDesktopAutoUpdateConfig(env, resolvedPlatform, resolvedArch)
+  // The Deploy update stream is brand-scoped, so the shipped brand keeps the
+  // stream its published clients already follow and every other brand resolves
+  // its own. An explicit value still wins, for a qualification run.
+  const update = unsigned
+    ? undefined
+    : resolveDesktopAutoUpdateConfig(updateEnvironmentForBrand(env, brand), resolvedPlatform, resolvedArch)
   if (preparedRuntime !== undefined) buildPaths.dsh = preparedRuntime
   // electron-builder merges extraMetadata into the packaged manifest, so a build version here reaches
   // the artifact names, the update feed, and the installed app.getVersion() the updater compares against.
@@ -536,6 +562,10 @@ export function createElectronBuilderConfig(
       verifyPackagedApplicationIdentity(resourcesDir, {
         productName: context.packager.appInfo.productName,
         updaterCacheDirName: brand.desktop.updaterCacheDirName,
+        // Without it the feed check above is dead: an artifact whose updater
+        // reads `latest.yml` from another brand's repository would ship, and
+        // installing its release would replace that other product.
+        releaseRepository: brand.desktop.releaseRepository,
       })
       // The bundled runtime declares whichever version prepared it: the product version for an ordinary
       // release, and a rewritten one for installed-update qualification.

@@ -504,3 +504,31 @@ external desktop application that talks to DSH over ACP (its own repository, no
 Harness change), or add a genuine DSH plugin package to it that publishes a
 mountable panel. Neither is a submodule rename, and neither can reuse the plugin
 package this fork removed.
+
+### Its data directory is brand-scoped
+
+The extracted payload honours `OMB_DATA_DIR`, so the shell decides where it keeps
+its state and a brand never inherits another brand's bots, configuration or
+browser profiles. `apps/desktop/src/openmausbot/locate.ts#resolveDataDirectory`
+resolves, in order:
+
+1. `DSH_DESKTOP_OPENMAUSBOT_DATA` — an explicit directory, for a qualification run.
+2. `<userData>/openmausbot-data` — a source lane, so it stays out of the person's
+   profile and can run beside one.
+3. `~/.<home.dirName>/openmausbot-data` — a packaged shell, inside its own brand
+   home, so two installed brands never share one application's workspace.
+4. `~/.openmausbot` — only a launch that carries no brand facts.
+
+Sharing one directory is what makes two brands refuse to start (the application
+leases it to one process) and lets whichever runs last rewrite the other's
+provider rows and `bots.json`. The shell also creates the directory before it
+writes, because none of its writers may assume the brand home exists yet.
+
+**Pinning it.** The gitlink records the fork's commit and nothing else, so advancing
+it is a review of the payload contract, not a routine bump: a newer commit must
+still emit `server/desktop-entry.mjs` (from `scripts/desktop-server-entry.mjs`), still
+honour `OMB_DATA_DIR` and `OMB_STATIC_DIR`, and still trust the owner capability the
+shell hands it. `pnpm run verify:openmausbot-pin` checks the gitlink is a commit of
+the fork rather than a stale pointer, and the fork is shared with sibling OEM
+repositories — keep their pins on the same commit unless a payload change is
+deliberate.

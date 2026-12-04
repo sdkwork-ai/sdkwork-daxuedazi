@@ -126,11 +126,13 @@ export function resolveStaticDirectory(resources: string, environment: NodeJS.Pr
 /**
  * The data directory the runtime owns.
  *
- * The application's own default, so the panel shows the person's bots and
- * sessions rather than an empty first-run workspace. A directory holds a lease
- * while an instance runs, so this resolves the same place the installed
- * application uses and the launcher reports a lease refusal instead of silently
- * starting a second, empty workspace.
+ * A packaged shell keeps it inside its own brand home (`~/.<home.dirName>`), so
+ * two installed brands never share one application's bots, configuration or
+ * browser profiles. Sharing `~/.openmausbot` would make them fight over the
+ * lease — whichever opens second refuses to start — and let whichever runs last
+ * rewrite the other's provider rows and `bots.json`. The directory name still
+ * defaults to electron's own, so a build that carries no brand facts keeps the
+ * installed application's workspace.
  * @param options - desktop user-data directory, environment, and the directory name to use.
  * @returns the absolute data directory.
  */
@@ -139,21 +141,33 @@ export function resolveDataDirectory(options: {
   readonly environment: NodeJS.ProcessEnv
   readonly name?: string
   /**
+   * The brand home (`~/.<home.dirName>`) this shell owns.
+   *
+   * The packaged workspace lives under it. Absent brand facts fall back to the
+   * application's own `~/.openmausbot`.
+   */
+  readonly brandHome?: string | undefined
+  /**
    * Whether this launch keeps its own workspace instead of the person's.
    *
    * A data directory is leased to one process at a time, so two environments
    * running side by side (a packaged release and a development lane, say) would
-   * fight over `~/.openmausbot` and one of them would refuse to start. A lane
-   * that declares its data directory gets its own; everything else shares the
+   * fight over one workspace and one of them would refuse to start. A lane that
+   * declares its data directory gets its own; everything else shares the
    * application's, so the person still sees one workspace.
    */
   readonly separate?: boolean
 }): string {
   const explicit = options.environment[OPENMAUSBOT_DATA_ENV]?.trim()
   if (explicit !== undefined && explicit !== '') return explicit
-  if (options.separate === true) return join(options.userData, options.name ?? 'openmausbot-data')
-  // `electron/main.mjs` defaults to `~/.openmausbot`; matching it is what makes
-  // the embedded surface the same workspace the installed application shows.
+  const name = options.name ?? 'openmausbot-data'
+  if (options.separate === true) return join(options.userData, name)
+  const brandHome = options.brandHome?.trim()
+  if (brandHome !== undefined && brandHome !== '') return join(brandHome, name)
+  // No brand facts: `electron/main.mjs` defaults to `~/.openmausbot`, so matching
+  // it is what makes the embedded surface the installed application's workspace.
+  // That is also the directory every unbranded launch shares, which is why a
+  // branded shell never reaches this arm.
   return options.name === undefined
     ? join(homedir(), '.openmausbot')
     : join(options.userData, options.name)

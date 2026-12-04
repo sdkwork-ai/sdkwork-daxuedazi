@@ -224,11 +224,58 @@ pnpm exec vitest run apps/desktop/tests/brand-manifest.spec.ts apps/desktop/test
   scripts/verify-oem-identity.spec.ts
 ```
 
-## Not brand-scoped yet
+## Isolation invariants
 
+`apps/desktop/tests/brand-side-by-side.spec.ts` is the authority for what "no
+shared value" means, and it checks every manifest in `brands/` — not a hand-picked
+pair. These are the values and mechanisms a new brand must not inherit:
+
+| What must be brand-scoped | Owner | What sharing would do |
+|---|---|---|
+| Harness home (`~/.<home.dirName>`) | `home.dirName` | Sessions, credentials, plugins and workspaces read across brands |
+| Electron product name | `desktop.productName` | userData, logs, the Chromium single-instance lock: launching one quits the other |
+| Installer identity | `desktop.appId` | The second installer upgrades the first in place and takes over its uninstall entry |
+| Update repository | `desktop.releaseRepository` | One `latest` pointer: each brand is offered the other's release |
+| Deploy update stream | `DSH_DESKTOP_AUTO_UPDATE_BRAND` | Same consequence on the Deploy channel instead of GitHub |
+| Loopback block | `desktop.webPort` (+0…+8) | The second launch fails with `EADDRINUSE`, or two debuggers collide |
+| URL scheme | `desktop.protocol` (+ `appId`) | Each brand replaces the other's handler and IAM callback |
+| Desktop command | `desktop.commandName` | Each brand takes the other's shell command |
+| Windows PATH key and mutex | `desktop.registryKey` | Each brand rewrites the other's PATH ownership |
+| Updater cache | `desktop.updaterCacheDirName` | One brand installs the update the other downloaded |
+
+The Deploy stream is brand-scoped at packaging time: `electron-builder-config.mjs`
+exports `DSH_DESKTOP_AUTO_UPDATE_BRAND=<brand.key>` for every brand except the
+shipped one, so the shipped brand keeps the `dsh-desk` stream its published
+clients already follow and every sibling resolves under `dsh-desk/<key>`. An
+explicit `DSH_DESKTOP_AUTO_UPDATE_BRAND` still wins, for a qualification run.
+
+The Windows uninstaller's command keys are brand-derived, never inherited:
+`uninstall.nsh` keeps upstream's `!define /ifndef` fallbacks
+(`Software\DeepSeekHarness\Command`, `Software\Classes\dsh`), which name another
+application, so `installBrandCommandDefines` defines the selected brand's owner
+key, protocol key, command name and mutex first on every packaging lane.
+
+Two brands may share display copy: `displayName`, `displayNames`, `companyName`
+and `links` are presentation, not identity, and the `aidaxuesheng` OEM reuses the
+shipped product name on purpose. They may never share a value in the table above.
+
+## Not brand-scoped yet
 - The Desktop command-management copy in `apps/desktop/src/locale.ts` still names
   the shipped `daxuedazi` command, so a build of another brand must re-spell those
   strings.
 - Icon and artifact artwork is generated from the canonical AI学伴 raster.
 - `desktop.executableName` names the installed binary; an OEM build must ship a
   binary of that name, which electron-builder derives from the same field.
+- A few build-time strings in `apps/desktop/scripts/electron-builder-config.mjs`
+  are still literal rather than manifest-derived: the Linux `vendor` and
+  `maintainer`, the `deb`/`rpm` package names, the macOS microphone usage
+  description, and the fallback GitHub owner/repo used only when no Deploy
+  distribution is configured. They appear in package metadata, not in installed
+  identity, so side-by-side installation is unaffected; a brand that ships through
+  a Linux package repo must re-spell them.
+- `companyName` is validated but has no consumer yet: electron-builder's author and
+  copyright fields do not read it.
+- The embedded Bot application keeps one data directory per application
+  (`~/.openmausbot` for a packaged build, a private directory per source lane), not
+  one per brand. Two installed brands therefore show the same bots; that is the
+  embedded application's own workspace, and it holds no credential of either brand.

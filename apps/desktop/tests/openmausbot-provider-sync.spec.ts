@@ -131,6 +131,21 @@ describe('syncComposedProviders', () => {
       .toEqual({ written: [], dropped: [] })
   })
 
+  it('fails on a data directory that does not exist yet', () => {
+    // The reason the runtime creates the directory before its writers run: this
+    // writer renames through `config.json.tmp`, which cannot be opened inside a
+    // directory that is not there. A lane's own workspace starts out absent.
+    const root = scratch()
+    writeFileSync(join(root, 'cordis.patch.yml'), PATCH)
+    const dataDirectory = join(root, 'openmausbot-data')
+    expect(() => syncComposedProviders({
+      dataDirectory,
+      profile: PROFILE,
+      files: [join(root, 'cordis.patch.yml')],
+      report,
+    })).toThrow(/ENOENT/u)
+  })
+
   it('leaves a configuration it cannot parse untouched', () => {
     const root = scratch()
     writeFileSync(join(root, 'cordis.patch.yml'), PATCH)

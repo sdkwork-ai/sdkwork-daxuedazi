@@ -93,9 +93,24 @@ describe('resolveDataDirectory', () => {
     expect(resolveDataDirectory({ userData: '/user', environment: { DSH_DESKTOP_OPENMAUSBOT_DATA: '/custom' } }))
       .toBe('/custom')
     // Matching the application's default is what makes the embedded surface the
-    // same workspace the installed application shows.
+    // same workspace the installed application shows — but only for a build that
+    // carries no brand facts.
     expect(resolveDataDirectory({ userData: '/user', environment: {} }))
       .toBe(join(homedir(), '.openmausbot'))
+  })
+
+  it('keeps each brand\'s packaged workspace inside its own brand home', () => {
+    // Two installed brands sharing `~/.openmausbot` would contend for its lease and
+    // read each other's bots and provider rows, so the brand home owns it instead.
+    const first = resolveDataDirectory({ userData: '/user', environment: {}, brandHome: '/home/.daxuedazi' })
+    const second = resolveDataDirectory({ userData: '/user', environment: {}, brandHome: '/home/.birdcoder' })
+    expect(first).toBe(join('/home/.daxuedazi', 'openmausbot-data'))
+    expect(second).toBe(join('/home/.birdcoder', 'openmausbot-data'))
+    expect(first).not.toBe(second)
+    expect(first).not.toBe(join(homedir(), '.openmausbot'))
+    // A source lane keeps its own userData workspace regardless of the brand home.
+    expect(resolveDataDirectory({ userData: '/user', environment: {}, brandHome: '/home/.daxuedazi', separate: true }))
+      .toBe(join('/user', 'openmausbot-data'))
   })
 })
 

@@ -5,6 +5,9 @@ import { valid } from 'semver'
 /** Environment variable that selects the Desktop update deployment. */
 export const DESKTOP_AUTO_UPDATE_ENV = 'DSH_DESKTOP_AUTO_UPDATE_ENV'
 
+/** Environment variable that scopes the Deploy update stream to one brand. */
+export const DESKTOP_AUTO_UPDATE_BRAND = 'DSH_DESKTOP_AUTO_UPDATE_BRAND'
+
 /**
  * Resolve the channel embedded in the installer; omitted local settings default to stable.
  * @param {NodeJS.ProcessEnv} env Packaging or upload settings.
@@ -34,6 +37,25 @@ const UPDATE_ENVIRONMENTS = {
 }
 
 const UPDATE_TARGETS = new Set(['mac-arm64', 'mac-x64', 'win-x64'])
+
+/**
+ * The brand segment that separates one brand's update stream from another's.
+ *
+ * Unset keeps the shipped brand's stream (`dsh-desk`), which is what its already
+ * published clients read. A packaged build exports this from its brand manifest,
+ * so a second brand resolves its updates under its own prefix instead of sharing
+ * the shipped one's `latest` pointer.
+ * @param {NodeJS.ProcessEnv} env - Upload or packaging environment.
+ * @returns {string | undefined} A validated brand segment, or undefined.
+ */
+export function desktopUpdateBrandSegment(env) {
+  const value = env[DESKTOP_AUTO_UPDATE_BRAND]?.trim()
+  if (value === undefined || value === '') return undefined
+  if (!/^[a-z0-9][a-z0-9-]{0,31}$/u.test(value)) {
+    throw new Error(`desktop auto-update: ${DESKTOP_AUTO_UPDATE_BRAND} must be a lower-case brand key, found ${JSON.stringify(value)}`)
+  }
+  return value
+}
 
 /**
  * Name the fixed installer object shared by uploading and cache refresh.
@@ -171,7 +193,14 @@ export function resolveDesktopAutoUpdateConfig(env, platform, arch) {
     if (originEnvName === undefined) throw new Error('desktop auto-update: selected deployment has no origin')
     origin = httpsOrigin(requiredEnvironmentValue(env, originEnvName), originEnvName)
   }
-  let releasePrefix = 'dsh-desk'
+  // The key prefix is the update identity, and one prefix holds exactly one
+  // `latest` pointer. It is brand-scoped: two installed applications that resolve
+  // their updates under one prefix are served each other's releases, and
+  // installing the newer of the two replaces the other product. The shipped brand
+  // keeps `dsh-desk`, the stream its published clients already follow; every other
+  // brand names its own through `DESKTOP_AUTO_UPDATE_BRAND`.
+  const brandSegment = desktopUpdateBrandSegment(env)
+  let releasePrefix = brandSegment === undefined ? 'dsh-desk' : `dsh-desk/${brandSegment}`
   if (environment === 'test') {
     const releaseId = requiredEnvironmentValue(env, 'DOWNLOAD_TEST_RELEASE_ID')
     if (!/^[a-f0-9]{32}$/u.test(releaseId)) {

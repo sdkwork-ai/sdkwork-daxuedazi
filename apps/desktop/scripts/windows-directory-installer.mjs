@@ -6,6 +6,7 @@ import { dirname, join } from 'node:path'
 const require = createRequire(import.meta.url)
 const templates = join(dirname(require.resolve('app-builder-lib/package.json')), 'templates/nsis')
 const patched = Symbol.for('@deepseek-ai/dsh-desktop/directory-installer')
+const brandDefinesPatched = Symbol.for('@deepseek-ai/dsh-desktop/brand-command-defines')
 
 function replaceOnce(source, before, after) {
   if (source.split(before).length !== 2) throw new Error(`Desktop NSIS template changed: ${before}`)
@@ -93,6 +94,37 @@ export function installWindowsDirectoryInstaller() {
     await writeFile(uninstaller, directoryUninstaller(await readFile(join(templates, 'uninstaller.nsh'), 'utf8')))
     adapted = replaceOnce(adapted, '!include "uninstaller.nsh"', `!include "${uninstaller}"`)
     return `!define DSH_UPDATER_CACHE_NAME "${this.packager.appInfo.updaterCacheDirName}"\n!define DSH_SEVENZIP_PATH "${tool}"\n!define DSH_SEVENZIP_LICENSE_DIR "${dirname(dirname(sourceTool))}"\n${await compute.call(this, adapted, ...args)}`
+  }
+}
+
+/**
+ * The brand's command-ownership keys, which `uninstall.nsh` must never guess.
+ *
+ * `uninstall.nsh` keeps upstream's `!define /ifndef` fallbacks
+ * (`Software\DeepSeekHarness\Command`, `Software\Classes\dsh`). Those belong to
+ * another installed application: an uninstaller that fell back to them would
+ * retire the command registration and protocol handler of that other product.
+ * The lock installs this adapter on every packaging lane, so the real values are
+ * always defined first and the fallbacks are unreachable.
+ * @param {import('./brand-manifest.mjs').DesktopBrand} brand - The selected brand manifest.
+ */
+export function installBrandCommandDefines(brand) {
+  require('app-builder-lib')
+  const { NsisTarget } = require('app-builder-lib/out/targets/nsis/NsisTarget.js')
+  const prototype = NsisTarget.prototype
+  if (prototype[brandDefinesPatched]) return
+  prototype[brandDefinesPatched] = true
+  const compute = prototype.computeFinalScript
+  prototype.computeFinalScript = async function (source, ...args) {
+    const { registryKey, protocol, commandName } = brand.desktop
+    // The mutex keeps the installer's `default` marker: `command-path.ps1` reads
+    // that marker and derives `Global\<registryKey>.Command.<sid>` itself, the
+    // same name a running shell holds, so the uninstaller reaches the live mutex.
+    return `!define DSH_COMMAND_OWNER_KEY "Software\\${registryKey}\\Command"\n`
+      + `!define DSH_COMMAND_MUTEX "default"\n`
+      + `!define DSH_PROTOCOL_KEY "Software\\Classes\\${protocol}"\n`
+      + `!define DSH_COMMAND_NAME "${commandName}"\n`
+      + await compute.call(this, source, ...args)
   }
 }
 

@@ -19,6 +19,9 @@
  * @module @deepseek-ai/dsh-desktop/openmausbot
  */
 
+import { mkdirSync } from 'node:fs'
+import { homedir } from 'node:os'
+import { join } from 'node:path'
 import type { BrowserWindow, IpcMain, IpcMainInvokeEvent } from 'electron'
 import { BOT_PANEL_IPC, viewBounds, type BotPanelOpened } from './bridge.ts'
 import { resolveDataDirectory, resolveResources, resolveStaticDirectory, serverEntryFor } from './locate.ts'
@@ -146,6 +149,10 @@ export class OpenMausBotRuntime {
         userData: options.userData,
         environment: options.environment,
         separate: !options.packaged,
+        // A packaged shell keeps the workspace in its own brand home, so two
+        // installed brands neither contend for the lease nor read one another's
+        // bots and provider rows.
+        ...(this.profile.homeDirName === undefined ? {} : { brandHome: join(homedir(), this.profile.homeDirName) }),
       })
     this.applicationResources = resources
     this.server = resources === undefined || this.dataDirectory === undefined ? undefined : new OpenMausBotServer({
@@ -191,6 +198,11 @@ export class OpenMausBotRuntime {
       if (server === undefined) throw new Error('openmausbot: this build carries no application')
       // Before the child starts: the application reads its providers at boot.
       if (this.dataDirectory !== undefined) {
+        // A lane that keeps its own workspace starts before the directory exists,
+        // and every writer below names a file inside it — `config.json.tmp` and
+        // `bots.json.tmp` open with ENOENT otherwise. The server would create it on
+        // start, but that happens after these writes.
+        mkdirSync(this.dataDirectory, { recursive: true })
         // Keep every bot where it can actually work in this shell, then mirror
         // this product's own routes beside the brand provider.
         useOwnBrowserForLocalBots(this.dataDirectory, this.report)

@@ -618,6 +618,31 @@ function checkPackagingApplicationIdentity(root: string, failures: string[]): vo
     failures.push('oem identity: apps/desktop/scripts/electron-builder-config.mjs names a release repository literally; '
       + 'each brand\'s `desktop.releaseRepository` must decide where its updater reads latest.yml')
   }
+  // The packaged artifact is read back to prove it carries the identity this lane
+  // packaged. Omitting the repository makes the update-feed assertion dead: an
+  // artifact whose updater reads `latest.yml` from another brand would ship.
+  if (!builder.includes('releaseRepository: brand.desktop.releaseRepository')) {
+    failures.push('oem identity: apps/desktop/scripts/electron-builder-config.mjs no longer passes releaseRepository to '
+      + 'verifyPackagedApplicationIdentity; the packaged artifact would not be checked against the brand\'s update feed')
+  }
+  // One Deploy feed prefix holds one `latest` pointer, so the stream is brand-scoped.
+  if (!builder.includes('DESKTOP_AUTO_UPDATE_BRAND')) {
+    failures.push('oem identity: apps/desktop/scripts/electron-builder-config.mjs no longer scopes the Deploy update stream to the '
+      + 'brand; a sibling brand would resolve its updates under the shipped brand\'s `latest` pointer')
+  }
+  // The uninstaller keeps upstream's `!define /ifndef` command keys, which name
+  // another application; the brand's own must be defined first on every lane.
+  if (!builder.includes('installBrandCommandDefines(brand)')) {
+    failures.push('oem identity: apps/desktop/scripts/electron-builder-config.mjs no longer defines the brand\'s command keys; '
+      + 'an uninstaller would fall back to another application\'s registry keys and protocol handler')
+  }
+  // The packaged Bot workspace lives in the brand home, never in one directory
+  // every installed brand shares.
+  const openMausBot = read(root, 'apps/desktop/src/openmausbot/index.ts')
+  if (!openMausBot.includes('brandHome:')) {
+    failures.push('oem identity: apps/desktop/src/openmausbot/index.ts no longer resolves the Bot workspace through the brand home; '
+      + 'two installed brands would share one embedded application\'s lease, bots and provider rows')
+  }
 }
 
 /**

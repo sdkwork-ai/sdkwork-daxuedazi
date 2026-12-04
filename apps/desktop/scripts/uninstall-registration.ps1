@@ -1,11 +1,14 @@
-﻿<# Remove only owned registrations; independently failed operations leave a diagnostic report. #>
+<# Remove only owned registrations; independently failed operations leave a diagnostic report. #>
 param([Parameter(Mandatory)][string]$Directory,
-    [string]$ExecutableName = 'DeepSeek Harness.exe',
+    [Parameter(Mandatory)][string]$ExecutableName,
     [Parameter(Mandatory)][string]$EnvironmentKey,
     [Parameter(Mandatory)][string]$OwnerKey,
     [Parameter(Mandatory)][string]$ProtocolKey,
     [Parameter(Mandatory)][string]$ReportPath,
     [string]$MutexName,
+    # The brand's command mutex stem from its manifest (`desktop.registryKey`); the
+    # installer passes it, and no upstream identity stands in when it is missing.
+    [Parameter(Mandatory)][string]$MutexStem,
     [switch]$UnownedOnly,
     [string]$UnownedMarker,
     [string]$DesktopLink,
@@ -19,7 +22,7 @@ $failures = [Collections.Generic.List[string]]::new()
 try {
     if (-not $MutexName -or $MutexName -eq 'default') {
         $sid = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
-        $MutexName = 'Global\DeepSeekHarness.Command.' + $sid
+        $MutexName = 'Global\' + $MutexStem + '.' + $sid
     }
     $options = @{ EnvironmentKey=$EnvironmentKey; OwnerKey=$OwnerKey; MachinePath=''; MutexName=$MutexName }
     $command = Join-Path $Directory 'resources\runtime\cli\bin'

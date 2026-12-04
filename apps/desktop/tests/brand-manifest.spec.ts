@@ -70,6 +70,11 @@ it('ships the daxuedazi brand this application builds today', () => {
     updaterCacheDirName: 'daxuedazi-updater',
     artifactPrefix: 'daxuedazi',
     webPort: 19400,
+    // The shipped brand resolves its updates from the packaged `app-update.yml`
+    // alone; a Deploy distribution declares both of these together.
+    updateProductKey: undefined,
+    updateConfigUrl: undefined,
+    updateAllowedHosts: [],
   })
   expect(readBrandManifest(join(BRAND_DIRECTORY, 'daxuedazi.json'))).toEqual(brand)
 })

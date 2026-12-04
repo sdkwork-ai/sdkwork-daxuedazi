@@ -65,6 +65,20 @@ export interface ShellBrandFacts {
   readonly homeDirName?: string | undefined
   /** The product's own gateway, e.g. `https://api.birdcoder.com/app/v3/...`. */
   readonly gatewayUrl?: string | undefined
+  /**
+   * Variable the embedded application reads this brand's relay credential from.
+   *
+   * This is identity, not copy: the provider row this module writes names it, so
+   * a shell that left the default in place would point another brand's surface at
+   * this one's credential variable.
+   */
+  readonly credentialEnv?: string | undefined
+  /** Variable carrying this brand's relay session token. */
+  readonly tokenEnv?: string | undefined
+  /** Models to list when this brand's relay answers with none. */
+  readonly models?: readonly string[] | undefined
+  /** This brand's provider mark, as a data URL. */
+  readonly iconDataUrl?: string | undefined
 }
 
 /**
@@ -115,6 +129,10 @@ function fromShell(shell: ShellBrandFacts | undefined): Partial<BotBrandProfile>
     ...(shell.displayName === undefined || shell.displayName === '' ? {} : { displayName: shell.displayName }),
     ...(shell.homeDirName === undefined || shell.homeDirName === '' ? {} : { homeDirName: shell.homeDirName }),
     ...(relay === undefined ? {} : { relayUrl: relay }),
+    ...(shell.credentialEnv === undefined || shell.credentialEnv === '' ? {} : { credentialEnv: shell.credentialEnv }),
+    ...(shell.tokenEnv === undefined || shell.tokenEnv === '' ? {} : { tokenEnv: shell.tokenEnv }),
+    ...(shell.models === undefined || shell.models.length === 0 ? {} : { models: shell.models }),
+    ...(shell.iconDataUrl === undefined || shell.iconDataUrl === '' ? {} : { iconDataUrl: shell.iconDataUrl }),
   }
 }
 
