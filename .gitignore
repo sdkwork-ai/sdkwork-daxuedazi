@@ -308,6 +308,11 @@ build/
 # committing it would record a bare gitlink with no URL to clone from.
 /plugins/dsh-im/
 
+# Local leftover clone of the removed sdkwork-deepseekbot plugin
+# (see plugins/README.md). It is not a registered submodule here and must never
+# be committed as a bare gitlink.
+/plugins/sdkwork-deepseekbot/
+
 # Scratch download directory for log tails pulled off a deployed host (prod*.log,
 # prod*.head). Diagnostics from one machine's runtime, never committed.
 /.dl/
