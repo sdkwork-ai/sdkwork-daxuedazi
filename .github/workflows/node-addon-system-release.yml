@@ -55,7 +55,7 @@ jobs:
         with:
           submodules: recursive
 
-      - uses: pnpm/action-setup@v5.0.0
+      - uses: pnpm/action-setup@v5
         with:
           package_json_file: package.json
 
@@ -104,7 +104,7 @@ jobs:
         with:
           submodules: recursive
 
-      - uses: pnpm/action-setup@v5.0.0
+      - uses: pnpm/action-setup@v5
         with:
           package_json_file: package.json
 
