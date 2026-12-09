@@ -58,7 +58,7 @@ import { isPositiveDraftLabel, parseDraftAction, parseDraftMarker, type DraftKin
 
 declare module '@deepseek-ai/dsh-client-ui-slots/client' {
   interface LocaleNamespaceMap {
-    /** agency-agents 客户端词条命名空间。 */
+    /** sdkwork-experts 客户端词条命名空间。 */
     agency: AgencyKey
   }
 }
@@ -546,7 +546,7 @@ import { RecommendBar, resolveRecommendInputs } from './recommend-bar.js'
 
 export const COMPOSER_CSS = '.aag-btn-wrap{position:relative;order:1;display:inline-flex;flex:0 0 auto}.aag-btn-wrap button{color:var(--dsw-alias-label-secondary);font-size:13px;line-height:20px;font-weight:500;padding:0 4px 0 8px}.aag-btn-wrap button:hover:not(:disabled),.aag-btn-wrap button[aria-expanded="true"]{background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-secondary)}.aag-btn-label{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.aag-btn-chevron{display:inline-flex;flex:0 0 auto;color:var(--dsw-alias-label-caption);transition:transform 120ms ease}.aag-btn-chevron-open,.aag-btn-wrap button[aria-expanded="true"] .aag-btn-chevron{transform:rotate(180deg)}.aag-menu{position:absolute;bottom:calc(100% + 4px);left:0;box-sizing:border-box;padding:4px;display:flex;flex-direction:column;gap:0;width:300px;max-width:360px;max-height:calc(100dvh - 24px);overflow-y:auto;border:0;border-radius:var(--dsw-radius-panel,16px);background:var(--dsw-alias-bg-layer-2);--dsw-elevation-stroke-color:var(--dsw-alias-border-l1);box-shadow:var(--dsw-elevation-prominent);z-index:10000}.aag-menu[data-placement="below"]{top:calc(100% + 4px);bottom:auto}.aag-menu-title{padding:8px 10px;font-size:12px;line-height:16px;color:var(--dsw-alias-label-tertiary)}.aag-menu-item{display:flex;align-items:center;gap:8px;width:100%;min-height:40px;padding:8px 10px;border:none;border-radius:var(--dsw-radius-md,10px);background:transparent;cursor:pointer;text-align:left;font-size:14px;line-height:22px;color:var(--dsw-alias-label-primary);box-sizing:border-box}.aag-menu-item:hover{background:var(--dsw-alias-interactive-bg-hover)}.aag-menu-empty{padding:8px 10px;color:var(--dsw-alias-label-secondary);font-size:13px}'
 // 召唤 chip：工具行内、权限控件右侧的可移除专家标签；叉号在左，与参考稿一致。
-export const SUMMON_CSS = '.aag-summon-row{display:inline-flex;align-items:center;gap:6px;box-sizing:border-box;min-width:0;max-width:100%;order:0}.aag-summon-chip{display:inline-flex;align-items:center;gap:2px;box-sizing:border-box;max-width:200px;height:24px;padding:0 9px 0 2px;border:1px solid var(--dsw-alias-border-l2);border-radius:999px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-secondary);font-size:12px;line-height:18px}.aag-summon-remove{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:20px;height:20px;padding:0;border:0;border-radius:999px;background:transparent;color:var(--dsw-alias-label-caption);font:inherit;font-size:14px;line-height:1;cursor:pointer}.aag-summon-remove:hover{background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-primary)}.aag-summon-remove:focus-visible{outline:2px solid var(--dsw-alias-link);outline-offset:1px}.aag-summon-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'
+export const SUMMON_CSS = '.aag-summon-row{display:inline-flex;align-items:center;gap:6px;box-sizing:border-box;min-width:0;max-width:100%;order:0}.aag-summon-chip{display:inline-flex;align-items:center;box-sizing:border-box;min-width:0;max-width:200px;height:24px;padding:0 6px 0 3px;border:1px solid var(--dsw-alias-border-l2);border-radius:999px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-secondary);font-size:12px;line-height:18px}.aag-summon-avatar{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:18px;height:18px;border-radius:999px;background:var(--dsw-alias-bg-layer-2);font-size:11px;line-height:1}.aag-summon-name{min-width:0;margin-left:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.aag-summon-remove{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:0;height:18px;margin-left:0;padding:0;border:0;border-radius:999px;background:transparent;color:var(--dsw-alias-label-caption);font:inherit;font-size:14px;line-height:1;cursor:pointer;opacity:0;overflow:hidden;transition:width .12s ease,opacity .12s ease,margin-left .12s ease}.aag-summon-chip:hover .aag-summon-remove,.aag-summon-chip:focus-within .aag-summon-remove{width:18px;margin-left:4px;opacity:1}.aag-summon-remove:hover{background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-primary)}.aag-summon-remove:focus-visible{outline:2px solid var(--dsw-alias-link);outline-offset:1px}@media (hover: none),(pointer: coarse){.aag-summon-chip .aag-summon-remove{width:18px;margin-left:2px;opacity:1}}@media (prefers-reduced-motion: reduce){.aag-summon-remove{transition:none}}'
 
 // 设置页版式对齐 dsh-skills-manager：工具栏 + 汇总条 + 分组卡片 + 行内启停按钮。
 export const SETTINGS_CSS = `
@@ -643,8 +643,6 @@ const BUNDLE_CONFIG_CSS = `
 .aag-bundle-label-box{display:flex;flex-direction:column;gap:4px;flex:1 1 auto;min-width:0}
 .aag-bundle-title{font-size:13px;font-weight:500;color:var(--dsw-alias-label-primary,#ffffff);line-height:18px}
 .aag-bundle-desc{font-size:12px;color:var(--dsw-alias-label-tertiary,#8c8c8c);line-height:16px}
-.aag-main-panel{box-sizing:border-box;height:100%;min-height:0;overflow-y:auto;display:flex;flex-direction:column;align-items:center;padding:24px 16px 48px}
-.aag-main-panel>*{width:100%;max-width:960px}
 `
 
 export const RECOMMEND_BAR_CSS = `
@@ -671,7 +669,7 @@ import { PLUGIN_UI_CSS } from './plugin-ui.js'
 export const CSS = PLUGIN_UI_CSS + TEAM_CSS + COMPOSER_CSS + SUMMON_CSS + SETTINGS_CSS + CARD_SETTINGS_CSS + DISCOVERY_CSS
   + BUNDLE_CONFIG_CSS + RECOMMEND_BAR_CSS + MENU_NAME_OVERRIDE + `{${EXPERT_MENU_NAME_STYLE}}`
 
-/** 本插件 Remote 命名空间的 client 侧 face（ctx.remote.agencyAgents 的形状）。 */
+/** 本插件 Remote 命名空间的 client 侧 face（ctx.remote.sdkworkExperts 的形状）。 */
 export interface AgencyAgentsRemoteApi extends AgencyCatalogRemote, Partial<AgencyTeamsRemote>, AgencyCreationRemote {
   getEnabled(): Promise<RemoteResult<AgencyAgentsEnabledState>>
   setEnabled(enabled: string[], expectedRevision: number): Promise<RemoteResult<AgencyAgentsEnabledState>>
@@ -766,7 +764,7 @@ function feedbackMark16(): React.ReactElement {
   return React.createElement(IconEditOutlineRegular, { size: 14 })
 }
 
-function settingsGithubLinks(t: TranslateNS<'agency'>): React.ReactElement {
+function settingsGithubLinks(t: TranslateNS<'sdkwork-experts'>): React.ReactElement {
   return React.createElement('div', { className: 'aag-settings-links' }, SETTINGS_GITHUB_LINKS.map(link => React.createElement(PrimitiveButton, {
     key: `${link.href}:${link.labelKey}`,
     variant: 'outline',
@@ -965,7 +963,7 @@ function useTeamLocale(props: TeamLocaleProps): TeamLocale {
   return React.useSyncExternalStore(props.subscribeTeamLocale ?? noTeamLocaleSubscription, getSnapshot, getSnapshot)
 }
 
-type ButtonProps = PropsLocale<'agency'> & TeamLocaleProps & {
+type ButtonProps = PropsLocale<'sdkwork-experts'> & TeamLocaleProps & {
   readonly remote: AgencyAgentsRemoteApi
   readonly onEnabledChange?: (enabled: ReadonlySet<string>) => void
   /** 由 session slot 的 inject 回调注入，永远绑定当前编辑器所属会话。 */
@@ -1354,7 +1352,7 @@ function ExpertCardWindow(props: {
       }, props.render(props.items[index])))))
 }
 
-function ExpertCardsSettings(props: PropsLocale<'agency'> & {
+function ExpertCardsSettings(props: PropsLocale<'sdkwork-experts'> & {
   sharedHeader?: boolean
   onSummary?: (value: { total: number; enabled: number }) => void
   remote: AgencyAgentsRemoteApi
@@ -1931,7 +1929,7 @@ export function installDraftInteractions(options: {
   getSessionId: () => string | undefined
   subscribeSession?: (listener: () => void) => (() => void) | undefined
   getLocale: () => AgencyLocale
-  t: TranslateNS<'agency'>
+  t: TranslateNS<'sdkwork-experts'>
   onSaved?: (catalog?: CatalogSnapshot) => void
 }): () => void {
   const pending = new Set<string>()
@@ -2058,7 +2056,7 @@ export function registerSettingsSection(
     const unreg = slots.register(
       {
         name: 'settings.section',
-        id: options.id ?? 'agency-agents',
+        id: options.id ?? 'sdkwork-experts',
         order: options.order ?? 20,
         label: options.label,
         locale: options.locale,
@@ -2068,7 +2066,7 @@ export function registerSettingsSection(
     )
     offSection = typeof unreg === 'function' ? () => { (unreg as () => void)() } : () => {}
   } catch (reason) {
-    console.warn('agency-agents: register settings.section failed:', reason)
+    console.warn('sdkwork-experts: register settings.section failed:', reason)
     return { offSection: null, offIcon: null }
   }
 
@@ -2079,13 +2077,13 @@ export function registerSettingsSection(
       if (typeof probe === 'function' && probe.call(slots, 'settings.section.icon') !== undefined) {
         const unregIcon = slots.register({
           name: 'settings.section.icon',
-          id: options.id ?? 'agency-agents',
+          id: options.id ?? 'sdkwork-experts',
           locale: options.locale,
         }, options.renderIcon)
         offIcon = typeof unregIcon === 'function' ? () => { (unregIcon as () => void)() } : null
       }
     } catch (reason) {
-      console.warn('agency-agents: register settings.section.icon failed:', reason)
+      console.warn('sdkwork-experts: register settings.section.icon failed:', reason)
       offIcon = null
     }
   }
@@ -2102,52 +2100,64 @@ export async function apply(ctx: ClientContext): Promise<() => void> {
     tag.textContent = CSS + CUSTOM_EDITOR_CSS
     document.head.appendChild(tag)
     return () => { tag.remove() }
-  }, 'agency-agents: style')
+  }, 'sdkwork-experts: style')
 
   // 注册 8 语词条；t 为稳定引用（调用时读取当前 locale），locale 切换由
   // framework 以 (namespace, revision) 重新派生注入的 t 并触发重渲染。
-  ctx.effect(() => ctx.locale.register(NS, { zh, en, ja, es, fr, de, ru, pt }), 'agency-agents: dictionaries')
+  ctx.effect(() => ctx.locale.register(NS, { zh, en, ja, es, fr, de, ru, pt }), 'sdkwork-experts: dictionaries')
   const t = ctx.locale.bind(NS)
   const getRawLocaleActive = (): unknown => {
     const localeService = ctx.locale as unknown as { getSnapshot?: () => { active?: unknown }; snapshot?: { active?: unknown } }
     return localeService?.getSnapshot?.()?.active ?? localeService?.snapshot?.active
   }
   const getActive = (): 'zh' | 'en' => getRawLocaleActive() === 'en' ? 'en' : 'zh'
-  // The settings panel's summary label selects a plural form with
-  // `Intl.PluralRules`, so it needs the host's own locale — including ru, ja, fr
-  // and de, which the agency locales (zh/en/pt/es) do not name. The fallback
-  // chain is the panel's own (`document.documentElement.lang`, then `en`) so an
-  // unanswered locale service reads exactly as it did while the prop was absent.
-  const getRawLocale = (): string => {
-    const active = getRawLocaleActive()
-    if (typeof active === 'string' && active !== '') return active
-    if (typeof document !== 'undefined' && document.documentElement.lang !== '') return document.documentElement.lang
-    return 'en'
-  }
   const getTeamLocale = (): TeamLocale => normalizeAgencyLocale(getRawLocaleActive())
   const teamLocaleProps = { getTeamLocale, subscribeTeamLocale: (listener: () => void) => ctx.locale.subscribe(listener) }
   installSettingsNavIcon(ctx)
 
   // 挂载本插件的 Typert Remote：host 端由 gateway 的 SRC 自动发现（@Remote
   // markers）。namespace 是独立的 Cordis 服务，必须在挂载后通过 ctx.get()
-  // 获取；直接读取 ctx.remote.agencyAgents 会要求预先注入该服务并导致死锁。
+  // 获取；直接读取 ctx.remote.sdkworkExperts 会要求预先注入该服务并导致死锁。
   const disposeRemote = await ctx.remote.$mount(TYPERT_REMOTE)
-  const remote = ctx.get('remote.agencyAgents') as AgencyAgentsRemoteApi | undefined
-  if (remote === undefined) throw new Error(teamText(getTeamLocale(), 'agency-agents Remote 挂载后不可用'))
+  const remote = ctx.get('remote.sdkworkExperts') as AgencyAgentsRemoteApi | undefined
+  if (remote === undefined) throw new Error(teamText(getTeamLocale(), 'sdkwork-experts Remote 挂载后不可用'))
 
   // 召唤 chip 的共享状态：市场卡片写入，工具行 chip 读取。Remote 名字面按调用时解析，
   // 以兼容 Remote 行后挂载的组合。
   const summonStore = createSummonStore(() => {
     try {
-      return ctx.get('remote.agencyAgents') as AgencySummonRemote | undefined
+      return ctx.get('remote.sdkworkExperts') as AgencySummonRemote | undefined
     } catch {
       return undefined
     }
   })
   ctx.reflect.provide(AGENCY_SUMMON_CLIENT_SERVICE, {
-    bind: (sessionId: string, expert: SummonedExpertView) => summonStore.bind(sessionId, [expert]),
+    bind: (sessionId: string, expert: SummonedExpertView, options?: { fresh?: boolean }) =>
+      summonStore.bind(sessionId, [expert], options),
     snapshot: (sessionId: string) => summonStore.snapshot(sessionId),
   })
+
+  // The composer has no standing expert entry: the composer row stays clean
+  // until an expert is summoned, and the Experts tab is the summon surface.
+  // `AgentsButton` remains exported for a composition that wants the picker
+  // inline, but this product does not mount it.
+  //
+  // 召唤后的专家在工具行以可移除 chip 呈现：位置在权限控件右侧（同一工具行），
+  // 叉号即取消召唤。chip 只读 store，写操作经 Remote 落到 Host 的会话绑定。
+  //
+  // 注册必须早于任何远端目录读取：`slots.inject` 只等待槽位声明，不需要网络；
+  // 若把注册放在 `await readEnabled(...)` 之后，一次挂起的设置读取就会让 chip
+  // 永远不出现，而市场侧的 pin 却已经写入。
+  ctx.slots.inject('conversation.input.left', () => ctx.slots.register(
+    {
+      name: 'conversation.input.left', id: 'sdkwork-experts-summon', order: 2, locale: NS,
+    },
+    props => React.createElement(SummonChips, {
+      sessionId: props.sessionId,
+      summon: summonStore,
+      t: props.t,
+    }),
+  ))
 
   const callApi = async (path: string, options?: RequestInit): Promise<unknown> => {
     const url = resolveApiUrl(path)
@@ -2161,7 +2171,7 @@ export async function apply(ctx: ClientContext): Promise<() => void> {
         const body = await res.json()
         if (body?.error) errText = `${errText}: ${body.error}`
       } catch {}
-      console.error('[agency-agents] API 请求失败：', url, errText)
+      console.error('[sdkwork-experts] API 请求失败：', url, errText)
       throw new Error(errText)
     }
     return res.json()
@@ -2179,39 +2189,17 @@ export async function apply(ctx: ClientContext): Promise<() => void> {
   const deferredTeamSelection = (): ((team: ExpertTeam, example?: string) => boolean | Promise<boolean>) =>
     (team, example) => bindExpertInsertion().prepareTeamSelection()(team, example)
 
+  // The sidebar controller owns the sidebar row only: the expert roster's page
+  // is the Experts category of the one market surface, and a `main` panel of
+  // this package's own would be the second navigation entry to it.
   const sidebarController = setupSidebarEntry(ctx, {
     callApi,
-    renderPanel: (ownerProps: unknown) => React.createElement(AgencySettingsPanel, {
-      ...(ownerProps as Record<string, unknown>),
-      closeSettings: () => {
-        const layout = ctx.get('layout') as { selectPanel?: (panel: string | null) => void } | undefined
-        if (typeof layout?.selectPanel === 'function') {
-          layout.selectPanel(null)
-        }
-      },
-      remote,
-      t,
-      getActive,
-      ...teamLocaleProps,
-      getLocale: getRawLocale,
-      onEnabledChange: updateEnabledForMentions,
-      prepareTeamSelection: deferredTeamSelection,
-    }),
     ns: NS,
-    injectProps: () => ({
-      remote,
-      t,
-      getActive,
-      ...teamLocaleProps,
-      getLocale: getRawLocale,
-      onEnabledChange: updateEnabledForMentions,
-      prepareTeamSelection: deferredTeamSelection,
-    }),
   })
   ctx.effect(() => () => {
     sidebarController.destroy()
     unmountSettingsSection?.()
-  }, 'agency-agents: sidebar entry')
+  }, 'sdkwork-experts: sidebar entry')
 
   let enabledForMentions: ReadonlySet<string> | undefined
   const lexiconListeners = new Set<() => void>()
@@ -2224,14 +2212,16 @@ export async function apply(ctx: ClientContext): Promise<() => void> {
     for (const listener of lexiconListeners) listener()
   }
   const refreshEnabledForMentions = (): void => {
-    void readEnabled(remote).then((current) =>{  updateEnabledForMentions(current.enabled) }).catch((error: unknown) =>{  console.warn('[agency-agents] 名册刷新失败：', error) })
+    void readEnabled(remote).then((current) =>{  updateEnabledForMentions(current.enabled) }).catch((error: unknown) =>{  console.warn('[sdkwork-experts] 名册刷新失败：', error) })
   }
   ctx.effect(() => subscribeCatalog(remote, () => {
     updateEnabledForMentions(catalogState(remote).enabled)
     for (const listener of lexiconListeners) listener()
-  }), 'agency-agents: catalog changes')
-  if (typeof remote.getTeams === 'function') void refreshTeams(remote as TeamRemote).catch((error: unknown) =>{  console.warn('[agency-agents] 专家团预加载失败：', error) })
-  await readEnabled(remote).catch((error: unknown) =>{  console.warn('[agency-agents] 初始名册读取失败，设置页可重试：', error) })
+  }), 'sdkwork-experts: catalog changes')
+  if (typeof remote.getTeams === 'function') void refreshTeams(remote as TeamRemote).catch((error: unknown) =>{  console.warn('[sdkwork-experts] 专家团预加载失败：', error) })
+  // 名册读取只服务于设置页与推荐条，装好订阅后自行发布；`apply` 不等待它，
+  // 否则一次挂起的 Remote 读取会让它后面的所有槽位注册都失效。
+  void readEnabled(remote).catch((error: unknown) =>{  console.warn('[sdkwork-experts] 初始名册读取失败，设置页可重试：', error) })
   ctx.effect(() => {
     const names = installNativeTeamNames(async () => {
       if (!remote.getTeams) return new Map<string, string>()
@@ -2249,11 +2239,11 @@ export async function apply(ctx: ClientContext): Promise<() => void> {
         return { names: [...new Set([team.name, label])], label }
       })
       return { members, teams }
-    }, (error) =>{  console.warn('[agency-agents] 原生成员显示名读取失败：', error) })
+    }, (error) =>{  console.warn('[sdkwork-experts] 原生成员显示名读取失败：', error) })
     const localeDispose = ctx.locale.subscribe(() => { void names.refresh() })
     const catalogDispose = subscribeCatalog(remote, () => { void names.refresh() })
     return () => { localeDispose(); catalogDispose(); names.dispose() }
-  }, 'agency-agents: native member names')
+  }, 'sdkwork-experts: native member names')
   const resolveTarget = (sessionId?: SessionId): ReferenceInsertionTarget | undefined => resolveReferenceInsertionTarget(
     ctx.sessions, sessionId,
     actx => actx.get('conversation'),
@@ -2323,7 +2313,7 @@ export async function apply(ctx: ClientContext): Promise<() => void> {
         register: (options: Record<string, unknown>, component: unknown) => unknown
       },
       {
-        id: 'agency-agents',
+        id: 'sdkwork-experts',
         order: 20,
         label: () => t('settings.nav'),
         locale: NS,
@@ -2377,27 +2367,9 @@ export async function apply(ctx: ClientContext): Promise<() => void> {
     sidebarController.onLocationChange(() =>{  syncSettingsSection?.() })
   }
 
-  // The composer has no standing expert entry: the composer row stays clean
-  // until an expert is summoned, and the Experts tab is the summon surface.
-  // `AgentsButton` remains exported for a composition that wants the picker
-  // inline, but this product does not mount it.
-  //
-  // 召唤后的专家在工具行以可移除 chip 呈现：位置在权限控件右侧（同一工具行），
-  // 叉号即取消召唤。chip 只读 store，写操作经 Remote 落到 Host 的会话绑定。
-  ctx.slots.inject('conversation.input.left', () => ctx.slots.register(
-    {
-      name: 'conversation.input.left', id: 'agency-agents-summon', order: 2, locale: NS,
-    },
-    props => React.createElement(SummonChips, {
-      sessionId: props.sessionId,
-      summon: summonStore,
-      t: props.t,
-    }),
-  ))
-
   ctx.slots.inject('conversation.hero.options', () => ctx.slots.register(
     {
-      name: 'conversation.hero.options', id: 'agency-agents-recommend', order: 10, locale: NS,
+      name: 'conversation.hero.options', id: 'sdkwork-experts-recommend', order: 10, locale: NS,
     },
     (props) => {
       // 开关门禁：默认关闭；未开启时不渲染推荐栏
@@ -2440,7 +2412,7 @@ export async function apply(ctx: ClientContext): Promise<() => void> {
   // 已对过话的会话（hero 已卸载）：在输入框右上沿（conversation.input.dock 右对齐）接管渲染
   ctx.slots.inject('conversation.input.dock', () => ctx.slots.register(
     {
-      name: 'conversation.input.dock', id: 'agency-agents-recommend-dock', order: 50, locale: NS,
+      name: 'conversation.input.dock', id: 'sdkwork-experts-recommend-dock', order: 50, locale: NS,
     },
     (props) => {
       if (!sidebarController.isComposerRecommendEnabled()) return null
@@ -2499,7 +2471,7 @@ export async function apply(ctx: ClientContext): Promise<() => void> {
           const locale = getTeamLocale()
           const cached = teamState(teamRemote)
           const snapshot = cached ?? await refreshTeams(teamRemote)
-          if (cached) void refreshTeams(teamRemote).catch((error: unknown) =>{  console.warn('[agency-agents] 专家团刷新失败：', error) })
+          if (cached) void refreshTeams(teamRemote).catch((error: unknown) =>{  console.warn('[sdkwork-experts] 专家团刷新失败：', error) })
           teamCache = snapshot.teams
           return teamCache.map(team => localizeTeam(team, locale)).filter(team => snapshot.enabledTeams.includes(team.id) && `${team.name} ${team.description}`.toLowerCase().includes(String(request.query ?? '').toLowerCase())).map(team => ({ name: `${team.name} · ${teamText(locale, '专家团')}`, hint: team.id, section: teamText(locale, '专家团') }))
         },
@@ -2602,14 +2574,14 @@ export async function apply(ctx: ClientContext): Promise<() => void> {
         active = next
       } catch (error) {
         disposeSources = registerInputTriggerSources(active)
-        console.error('[agency-agents] @ 菜单分组语言切换失败，已恢复原语言来源：', error)
+        console.error('[sdkwork-experts] @ 菜单分组语言切换失败，已恢复原语言来源：', error)
       }
     })
     return () => {
       unsubscribe()
       disposeSources()
     }
-  }, 'agency-agents: @ menu sources')
+  }, 'sdkwork-experts: @ menu sources')
 
   ctx.effect(() => installDraftInteractions({
     remote,
@@ -2621,7 +2593,7 @@ export async function apply(ctx: ClientContext): Promise<() => void> {
       if (savedCatalog) acceptCatalog(remote, savedCatalog)
       void readEnabled(remote).then((value) =>{  updateEnabledForMentions(value.enabled) })
     },
-  }), 'agency-agents: draft interaction listener')
+  }), 'sdkwork-experts: draft interaction listener')
 
   return () => {
     sidebarController.destroy()

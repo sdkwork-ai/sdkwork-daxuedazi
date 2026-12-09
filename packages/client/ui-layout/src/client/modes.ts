@@ -26,6 +26,7 @@ export type AppModeId =
   | 'knowledge'
   | 'course'
   | 'drive'
+  | 'collections'
   | 'assets'
   | 'search'
   | 'account'

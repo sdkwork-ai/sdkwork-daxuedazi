@@ -13,7 +13,7 @@ import { useEffect, useMemo } from 'react'
 import { useMarkdownDelegate, type MarkdownDelegateFenceInfo, type MarkdownMenuTarget } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type {
   AssistantMessageNode, ChatFlowHookContext, ChatFlowOwnerProps, ChatFlowSlotProps,
-  ChatNode, ChatNodeHookContext, ChatNodeOwnerProps, ChatSnapshot, UserBeforeOwnerProps,
+  ChatNode, ChatNodeHookContext, ChatNodeOwnerProps, ChatSnapshot, UserActionOwnerProps, UserBeforeOwnerProps,
   ChatViewSlotProps, CommandNode, CompactionSummaryNode, ContextMessageNode, ConversationNode,
   LegacyConversationSlice, ModelRetryNode, StartedToolCall, SteeringMessageNode,
   ToolCallBlock, ToolResultNode, TurnErrorNode, TurnErrorRepairOwnerProps, TurnMaxTokensNode,
@@ -28,6 +28,7 @@ import type {
   MessageImagesOwnerProps, NodeKey, TurnLocation,
 } from '@deepseek-ai/dsh-client-ui-conversation/client'
 import type { WorkspaceSnapshot } from '@deepseek-ai/dsh-api-workspace-controller/client'
+import type { MessageLeadingActionOwnerProps } from '../src/client/contract/slots.ts'
 import { SessionSeq, type SessionId } from '@deepseek-ai/dsh-session/types'
 import type { SessionStatusSnapshot } from '@deepseek-ai/dsh-client-ui-session-status/client'
 import type { KeyedSnapshotSelectorHook, SnapshotSelectorHook } from '@deepseek-ai/dsh-client-ui-slots/client'
@@ -323,6 +324,7 @@ function HarnessUserOrigin({ useRenderer, owner, options }: {
 function HarnessChatNode({
   standard, owner, hookContext, compaction, usePerformanceUsage, toolOwners, fallback, renderAssistantSlot, renderUserChain,
   renderTurnErrorFix = renderTurnErrorFixStub,
+  renderUserActions,
 }: {
   readonly standard: HarnessStandardProps
   readonly owner: RoutedChatNodeOwner
@@ -334,6 +336,7 @@ function HarnessChatNode({
   readonly renderAssistantSlot: React.ComponentProps<typeof AssistantNodeView>['renderSlot']
   readonly renderUserChain: PropsRenderSlots<'conversation.chat.user.before'>['renderSlotChain']
   readonly renderTurnErrorFix?: TurnErrorFixRenderer
+  readonly renderUserActions: PropsRenderSlots<'conversation.chat.user-actions'>['renderSlot']
 }) {
   const hooks = useMemo(() => ({
     useTurnData: CHAT_NODE_INJECT.hooks.turnData(standard, hookContext),
@@ -344,9 +347,9 @@ function HarnessChatNode({
   const nodeProps = { ...shared, ...owner, ...hooks }
   switch (owner.node.kind) {
     case 'user':
-      return <UserMessageNodeView {...nodeProps} node={owner.node} renderSlotChain={renderUserChain} />
+      return <UserMessageNodeView {...nodeProps} node={owner.node} renderSlotChain={renderUserChain} renderSlot={renderUserActions} />
     case 'steering':
-      return <UserMessageNodeView {...nodeProps} node={owner.node} renderSlotChain={() => null} />
+      return <UserMessageNodeView {...nodeProps} node={owner.node} renderSlotChain={() => null} renderSlot={() => null} />
     case 'context':
       return <ContextMessageNodeView {...nodeProps} node={owner.node} />
     case 'assistant-step':
@@ -371,7 +374,7 @@ function HarnessChatNode({
       return <SystemPromptNodeView {...nodeProps} node={owner.node} />
     case 'turn-tail':
       return <TurnTailNodeView {...nodeProps} node={owner.node}
-        usePerformanceUsage={usePerformanceUsage} renderSlot={renderTurnTailSlot} />
+        usePerformanceUsage={usePerformanceUsage} renderSlot={renderTurnTailSlot} {...{ modelNames: () => new Map() }} />
     case 'unknown':
       return <UnknownNodeView {...nodeProps} node={owner.node} />
     case 'tool-call': {
@@ -502,7 +505,7 @@ function makeHarness(
     return <HarnessChatNode compaction={compaction} standard={props} owner={owner}
       hookContext={opts.hookContext} usePerformanceUsage={usePerformanceUsage}
       toolOwners={toolOwners} fallback={opts.fallback} renderAssistantSlot={renderAssistantSlot}
-      renderUserChain={renderUserChain} renderTurnErrorFix={renderTurnErrorFix} />
+      renderUserChain={renderUserChain} renderTurnErrorFix={renderTurnErrorFix} renderUserActions={renderUserActions} />
   }
   const renderFlowSlot: ChatFlowSlotProps['renderSlot'] = (key: string, owner: object, opts?: {
     fallback?: React.ReactNode
@@ -513,6 +516,23 @@ function makeHarness(
     }
     throw new Error(`Undeclared flow child: ${key}`)
   }
+  /** Owner props the user-actions slot received, in render order. */
+  const userActionOwners: UserActionOwnerProps[] = []
+  /** Owner props the trailing (post-action, branch/share) seat received, in render order. */
+  const userTrailingOwners: MessageLeadingActionOwnerProps[] = []
+  // The stub names the owner types the view supplies; the generic seat type accepts them.
+  const renderUserActions = ((key: string, owner: UserActionOwnerProps | MessageLeadingActionOwnerProps) => {
+    // FORK DIVERGENCE: the fork also seats branch/share controls after the action
+    // list, so that seat needs its own probe attribute — otherwise it would be
+    // counted as a second action list on the same row.
+    if (key === 'conversation.chat.user.trailing') {
+      userTrailingOwners.push({ messageId: owner.messageId, text: 'text' in owner ? owner.text : '' })
+      return <span data-user-trailing-probe={owner.messageId} />
+    }
+    if (key !== 'conversation.chat.user-actions') throw new Error(`Undeclared user action slot: ${key}`)
+    userActionOwners.push({ messageId: owner.messageId })
+    return <span data-user-action-probe={owner.messageId} />
+  }) as PropsRenderSlots<'conversation.chat.user-actions'>['renderSlot']
   const renderUserChain: PropsRenderSlots<'conversation.chat.user.before'>['renderSlotChain'] = (key, owner, opts) => {
     if (key !== 'conversation.chat.user.before') throw new Error(`Undeclared user chain: ${key}`)
     return <HarnessUserOrigin useRenderer={useOriginRenderer} owner={owner as UserBeforeOwnerProps} options={opts} />
@@ -637,12 +657,15 @@ function makeHarness(
     setConnection: (state: ConnectionState) => { connection.set(state) },
     openFile, openUserFile, loadOlder, consumeOlder, prepareOlder, loadThrough, openView,
     setOutline: (value: unknown) => { outlineValue = value },
-    chatScroll, forkAt, openCompaction, toolOwners, fenceCalls, asideRenders,
+    chatScroll, forkAt, openCompaction, toolOwners, fenceCalls, asideRenders, userActionOwners, userTrailingOwners,
     setCompactionPreview: (available: boolean) => { compactionPreview.set(available) },
     setPerformanceUsage: (mode: 'compact' | 'detailed') => { performanceUsage.set(mode) },
     setGrouped: (value: ConversationGroupedView<ProcessGroupData> | undefined) => {
       grouped = value
       conversation.set({ ...conversation.getSnapshot() })
+    },
+    setInheritedHistoryFolded: (folded: boolean) => {
+      conversation.set({ ...conversation.getSnapshot(), inheritedHistoryFolded: folded })
     },
     setTranscriptView: (mode: TranscriptViewMode) => { transcriptView.set(mode) },
     setCollapseTiming: (timing: CollapseTiming) => { collapseTiming.set(timing) },
@@ -3809,6 +3832,30 @@ describe('ChatView', () => {
     expect(view.getByText('任务已停止')).toBeTruthy()
   })
 
+  it('names the model that produced the reply before the clock', withClock(2_031_000, () => {
+    const h = makeHarness({
+      nodes: [user(1, 'hi'), assistant(16, 'final answer', 1, 1)],
+      turnEnds: new Map([[1, 20]]),
+      turnUsages: new Map([[1, {
+        uncachedInputTokens: 10,
+        outputTokens: 20,
+        totalTokens: 30,
+        routes: [{ provider: 'deepseek-official', model: 'deepseek-flash' }],
+      }]]),
+    })
+    const view = render(<h.ChatView {...h.props} />)
+    const footer = view.container.querySelector<HTMLElement>('[data-turn-tail="1"]')!
+    const label = footer.querySelector<HTMLElement>('[data-turn-model]')!
+    // Without a recorded name the label falls back to the provider-owned model id.
+    expect(label.textContent).toBe('deepseek-flash')
+    expect(label.getAttribute('data-model-id')).toBe('deepseek-flash')
+    // The row reads usage → model → clock, so the model precedes the time.
+    const endInfo = footer.querySelector('[data-clock="end"]')!.lastElementChild!
+    expect([...endInfo.querySelectorAll('[data-turn-model]')]).toHaveLength(1)
+    const text = endInfo.textContent ?? ''
+    expect(text.indexOf('deepseek-flash')).toBeLessThan(text.search(/\d{1,2}:\d{2}$/))
+  }))
+
   it('withholds the usage-details trigger when turn usage is outside the window', () => {
     const settled: AssistantMessageNode = {
       kind: 'assistant', seq: 2, time: 2_000, turn: 1, step: 1, blocks: [{ kind: 'text', text: 'answer' }],
@@ -3904,6 +3951,32 @@ describe('ChatView', () => {
     expect(separator.querySelector('[data-icon="dsw-icon-branch-outline-regular"]')).not.toBeNull()
   })
 
+  it('requests no older pages and keeps the whole-log outline out of the rail while inherited history is folded', async () => {
+    const base = chatSnapshotFixture({
+      nodes: [userInTurn(6, 'own question', 3), assistant(7, 'own answer', 3),
+        userInTurn(9, 'own follow-up', 4), assistant(10, 'own second answer', 4)],
+      turnEnds: new Map([[3, 7], [4, 10]]),
+    })
+    const divider: ChatNode<'inherited-history'> = {
+      key: 'fixture:inherited-history', id: 'inherited-history', target: 'chat', kind: 'inherited-history',
+      anchorSeq: 5, visibility: 'visible', location: { kind: 'session' }, data: {},
+    }
+    const chat = new ChatSnapshotBuilder().replace({ nodes: [divider, ...base.nodes.values()], timeline: base.timeline })
+    const h = makeHarness({}, { hasMore: true }, chat)
+    h.setOutline([{ turn: 1, seq: 1, prompt: 'inherited question', response: 'inherited answer' }])
+    h.setInheritedHistoryFolded(true)
+    const view = render(<h.ChatView {...h.props} />)
+    expect(view.queryByRole('button', { name: '加载更早' })).toBeNull()
+    const rail = within(await view.findByRole('navigation', { name: '轮次导航' }))
+    rail.getByRole('button', { name: '跳转到第 3 轮' })
+    expect(rail.queryByRole('button', { name: '加载并跳转到第 1 轮' })).toBeNull()
+
+    act(() => { h.setInheritedHistoryFolded(false) })
+    view.getByRole('button', { name: '加载更早' })
+    await waitFor(() => { rail.getByRole('button', { name: '加载并跳转到第 1 轮' }) })
+    expect(h.loadOlder).not.toHaveBeenCalled()
+  })
+
   it('disables fork when the indexed Turn has a later steering Node', () => {
     const base = chatSnapshotFixture({
       nodes: [user(1, 'question'), assistant(2, 'answer')],
@@ -3930,6 +4003,46 @@ describe('ChatView', () => {
     fireEvent.pointerDown(branch, { pointerType: 'touch' })
     fireEvent.click(branch)
     expect(view.queryByRole('tooltip', { hidden: true })).toBeNull()
+  })
+
+  it('offers user-message actions to each durable user message with its id, and none to steering or synthetic rows', () => {
+    const base = chatSnapshotFixture({
+      nodes: [user(1, 'question'), assistant(2, 'answer')],
+      turnTimings: new Map([[1, { startTime: 0 }]]),
+      turnEnds: new Map([[1, 4]]),
+    })
+    const turn = base.timeline.turns.get(1)!
+    const messageId = brandString<MessageId>('m1')
+    const prompt: ChatNode<'user'> = {
+      key: 'fixture:user:1', id: '1', target: 'chat', kind: 'user',
+      anchorSeq: 1, visibility: 'visible', location: { kind: 'turn', turn }, data: { ...user(1, 'question'), messageId },
+    }
+    const mid: ChatNode<'steering'> = {
+      key: 'fixture:steering:3', id: '3', target: 'chat', kind: 'steering',
+      anchorSeq: 3, visibility: 'visible', location: { kind: 'turn', turn }, data: steering(3, 'change direction', 1),
+    }
+    const chat = new ChatSnapshotBuilder().replace({
+      nodes: [prompt, ...[...base.nodes.values()].filter(node => node.kind !== 'user'), mid], timeline: base.timeline,
+    })
+    const h = makeHarness({}, {}, chat)
+    const view = render(<h.ChatView {...h.props} />)
+    // The durable prompt offers the actions; the steering message does not.
+    expect(view.container.querySelectorAll('[data-user-action-probe]')).toHaveLength(1)
+    expect(h.userActionOwners).toEqual([{ messageId }])
+    // The branch/share seat follows the same rule: one durable prompt, no steering row.
+    expect(view.container.querySelectorAll('[data-user-trailing-probe]')).toHaveLength(1)
+    expect(h.userTrailingOwners.map(owner => owner.messageId)).toEqual([messageId])
+    view.unmount()
+    // A synthetic projection carries no messageId, so it addresses no durable message and offers no actions.
+    const synthetic = new ChatSnapshotBuilder().replace({
+      nodes: [{ ...prompt, data: user(1, 'question') }, mid], timeline: base.timeline,
+    })
+    const none = makeHarness({}, {}, synthetic)
+    const syntheticView = render(<none.ChatView {...none.props} />)
+    expect(syntheticView.container.querySelectorAll('[data-user-action-probe]')).toHaveLength(0)
+    expect(syntheticView.container.querySelectorAll('[data-user-trailing-probe]')).toHaveLength(0)
+    expect(none.userActionOwners).toEqual([])
+    expect(none.userTrailingOwners).toEqual([])
   })
 
   it('keeps final content actions but disables branch when Tool and interrupted Think follow it', () => {

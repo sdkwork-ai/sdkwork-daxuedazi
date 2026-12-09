@@ -4,7 +4,7 @@
  * The catalog page reads the expert roster from the SDKWork Agents App API, but
  * summoning is the built-in expert package's job: an expert must be enabled in
  * that package's own settings before a `@name` mention resolves, and a team
- * must be enabled before `summon_expert_team` knows it. These helpers turn one
+ * must be enabled before `sdkwork_summon_expert_team` knows it. These helpers turn one
  * card click into that enable step plus the mention text the package's
  * composer reference uses, so a conversation started from the market reads
  * exactly like one started from the composer's `@` picker.
@@ -27,9 +27,9 @@
  * entry; the key is the only string these two packages share, and the bundle
  * acceptance test pins it against both rows.
  */
-export const EXPERT_LIBRARY_PANEL_ID = 'agency-agents'
+export const EXPERT_LIBRARY_PANEL_ID = 'sdkwork-experts'
 
-/** The Remote call envelope the `agencyAgents` service answers with. */export interface ExpertRemoteResult<T> {
+/** The Remote call envelope the `sdkworkExperts` service answers with. */export interface ExpertRemoteResult<T> {
   ok: boolean
   value?: T
   error?: { message?: string }
@@ -42,7 +42,7 @@ export interface ExpertTeamEnablement {
   revision: number
 }
 
-/** The `agencyAgents` Remote slice these actions call. */
+/** The `sdkworkExperts` Remote slice these actions call. */
 export interface AgencyExpertsRemote {
   getEnabled(): Promise<ExpertRemoteResult<{ enabled: string[]; revision: number }>>
   setEnabled(enabled: string[], expectedRevision: number): Promise<ExpertRemoteResult<{ enabled: string[]; revision: number }>>
@@ -58,7 +58,7 @@ function valueOf<T>(result: ExpertRemoteResult<T> | undefined): T | undefined {
 
 /**
  * Enable one expert in the built-in expert package.
- * @param remote - the `agencyAgents` Remote face.
+ * @param remote - the `sdkworkExperts` Remote face.
  * @param slug - the catalog expert's stable slug.
  * @returns whether the expert is enabled afterwards.
  */
@@ -72,7 +72,7 @@ export async function enableExpert(remote: AgencyExpertsRemote, slug: string): P
 
 /**
  * Enable one expert team in the built-in expert package.
- * @param remote - the `agencyAgents` Remote face.
+ * @param remote - the `sdkworkExperts` Remote face.
  * @param teamId - the catalog team's stable id.
  * @returns whether the team is enabled afterwards, or undefined when the
  *   deployment's package predates the team-enable call.
@@ -124,8 +124,14 @@ export interface AgencyExpertSummon {
   /**
    * Pin one expert to a conversation.
    * @param sessionId - the conversation the pin belongs to.
-   * @param expert - the catalog expert's stable slug and display name.
+   * @param expert - the catalog expert's stable slug, display name and card avatar.
+   * @param options.fresh - mark a conversation this summon just opened, so the
+   *   pin does not wait for a Host read that can only answer "no pin yet".
    * @returns whether the pin was accepted.
    */
-  bind(sessionId: string, expert: { slug: string; name: string }): Promise<boolean>
+  bind(
+    sessionId: string,
+    expert: { slug: string; name: string; emoji?: string },
+    options?: { fresh?: boolean },
+  ): Promise<boolean>
 }

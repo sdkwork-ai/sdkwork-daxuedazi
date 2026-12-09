@@ -24,6 +24,12 @@ export interface MessageIconActionsProps {
   /** Parent layout class composed onto the actions row. */
   className?: string | undefined
   /**
+   * Slot-rendered actions owned by independent plugins, placed *before* the
+   * built-in copy control. A collections-style save affordance reads this
+   * seat so it appears where a reader reaches for the message text controls.
+   */
+  leadingActions?: ReactNode
+  /**
    * Slot-rendered actions owned by independent plugins, placed between the
    * built-in copy and branch controls.
    */
@@ -33,6 +39,18 @@ export interface MessageIconActionsProps {
    * branch control at the end of the icon cluster.
    */
   usageAction?: ReactNode
+  /**
+   * The model a completed Turn's reply came from, seated in the end metadata
+   * cluster right after the usage pill and before the clock, so the row reads
+   * usage → model → time.
+   */
+  modelLabel?: ReactNode
+  /**
+   * Slot-rendered actions seated after the branch control and before the usage
+   * pill. A feature that belongs beside the row's other message actions — such
+   * as a save control to the right of the branch/share icon — reads this seat.
+   */
+  trailingActions?: ReactNode
   /** The owning view's locale seat, passed down as a plain prop. */
   t: ChatViewSlotProps['t']
 }
@@ -44,7 +62,7 @@ export interface MessageIconActionsProps {
  */
 export function MessageIconActions({
   text, time, clock, onBranch, branchUnavailable = false, className,
-  extraActions, usageAction, t,
+  leadingActions, extraActions, trailingActions, usageAction, modelLabel, t,
 }: MessageIconActionsProps) {
   const day = useCalendarDay()
   const reasonId = useId()
@@ -57,6 +75,7 @@ export function MessageIconActions({
   return (
     <div className={className === undefined ? css.actions : `${css.actions} ${className}`} data-clock={clock}>
       {clock === 'start' ? clockEl : null}
+      {leadingActions}
       <Tooltip label={copied ? t('copied') : t('copy')} side="bottom">
         <button type="button" className={css.action} aria-label={copied ? t('copied') : t('copy')} onClick={onCopy}>
           {copied ? <IconCheckOutlineRegular /> : <IconCopyOutlineRegular />}
@@ -82,8 +101,9 @@ export function MessageIconActions({
       {onBranch !== undefined && branchUnavailable && (
         <span id={reasonId} className={css.visuallyHidden}>{t('message.branchUnavailable')}</span>
       )}
+      {trailingActions}
       {clock === 'end'
-        ? <span className={css.endInfo}>{usageAction}{clockEl}</span>
+        ? <span className={css.endInfo}>{usageAction}{modelLabel}{clockEl}</span>
         : usageAction}
     </div>
   )

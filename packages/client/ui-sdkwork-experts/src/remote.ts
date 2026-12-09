@@ -14,13 +14,13 @@ import { PersonaError } from './persona-error.js'
 import type { ProposalRegistry, StoredProposal, LatestProposal } from './creation-tools.js'
 import { settingsNamespaceCompat } from './settings-compat.js'
 import { AGENCY_LIBRARY_SERVICE, type AgencyExpertLibrary } from './expert-library.js'
-import type { CatalogSnapshot, CustomExpertInput, ExpertSummary } from './expert-contract.js'
-import { SDKWORK_CATALOG_SYNC_SERVICE, type SdkworkCatalogSync, type SdkworkTeamInput } from './sdkwork-catalog-sync.js'
+import type { CatalogSnapshot, CustomExpertInput } from './expert-contract.js'
+import { SDKWORK_CATALOG_SYNC_SERVICE, type SdkworkCatalogSync } from './sdkwork-catalog-sync.js'
 import { AGENCY_SUMMON_SERVICE, type SummonBinding, type SummonBindingSnapshot, type SummonedExpert } from './summon-binding.js'
 
 export { readExpertPrompt, readLocalizedExpertPrompt } from './index.js'
 
-const AGENCY_SETTINGS_NAMESPACE = settingsNamespaceCompat('agency-agents')
+const AGENCY_SETTINGS_NAMESPACE = settingsNamespaceCompat('sdkwork-experts')
 
 function personaSource(ctx: Context, locale: TeamLocale): AgencyPersonaSource {
   try {
@@ -49,7 +49,7 @@ export default class AgencyAgentsRemote extends TypertRemoteService {
   static inject = ['settings', 'typert']
 
   constructor(ctx: Context) {
-    super(ctx, 'agencyAgents')
+    super(ctx, 'sdkworkExperts')
     this.ctx.typert.register(TYPERT)
   }
 
@@ -61,7 +61,7 @@ export default class AgencyAgentsRemote extends TypertRemoteService {
   @Remote('getTeams')
   async getTeams(): Promise<TeamSnapshot> {
     const snapshot = await this.teams().snapshot()
-    const engine = this.ctx.get('agencyAgentsTeamEngine') as (() => TeamEngineStatus) | undefined
+    const engine = this.ctx.get('sdkworkExpertsTeamEngine') as (() => TeamEngineStatus) | undefined
     const nativeMembers = Object.fromEntries(
       snapshot.teams.flatMap(team => team.members.map(member => [
         nativeTeamMemberName(team.id, member.expertSlug), member.expertSlug,
@@ -87,9 +87,15 @@ export default class AgencyAgentsRemote extends TypertRemoteService {
     return sync
   }
 
-  /** Replace the expert and team overlay with the catalog served by sdkwork-agents. */
+  /**
+   * Replace the expert and team overlay with the catalog served by
+   * sdkwork-agents. Rows arrive as the catalog authored them; the overlay keeps
+   * the ones the DSH contracts accept and returns those counts.
+   */
   @Remote('syncSdkworkCatalog')
-  async syncSdkworkCatalog(payload: { experts: ExpertSummary[]; teams: SdkworkTeamInput[] }): Promise<{ experts: number; teams: number }> {
+  async syncSdkworkCatalog(
+    payload: { experts: readonly unknown[]; teams: readonly unknown[] },
+  ): Promise<{ experts: number; teams: number }> {
     const sync = this.catalogSync()
     return { experts: sync.ingestExperts(payload.experts), teams: sync.ingestTeams(payload.teams) }
   }

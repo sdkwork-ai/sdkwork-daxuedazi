@@ -31,7 +31,7 @@ interface Workflow {
     uses?: string
     if?: string
     with?: Record<string, unknown>
-    needs?: string
+    needs?: string | string[]
     permissions?: Record<string, string>
     outputs?: Record<string, string>
     env?: Record<string, string>
@@ -103,7 +103,8 @@ for (const [file, jobIds] of [['release.yml', ['dependencies', 'pack']], ['relea
     const release = workflow(file)
     it('preserves the logical jobs, rehearsal events and read-only permission', () => {
       expect(Object.keys(release.jobs)).toEqual(jobIds)
-      expect(release.on).toEqual({ pull_request: null, push: { branches: ['master'] }, workflow_dispatch: null })
+      // The fork's default branch is `main`; upstream still rehearses on `master`.
+      expect(release.on).toEqual({ pull_request: null, push: { branches: ['main'] }, workflow_dispatch: null })
       expect(release.permissions).toEqual({ contents: 'read' })
       expect(release.concurrency).toEqual({ group: '${{ github.workflow }}-${{ github.ref }}', 'cancel-in-progress': true })
     })
@@ -166,14 +167,18 @@ for (const [file, jobIds] of [['release.yml', ['dependencies', 'pack']], ['relea
             expect(job.steps[0]?.with?.['fetch-depth']).toBe(0)
             expect(commands).toContain('pnpm run release:verify --family ' + family)
             expect(commands).toContain(family === 'dsh'
-              ? "${{ github.event_name == 'pull_request' && 'pnpm run build:artifacts --profile official' || 'pnpm run build:official' }}"
+              ? "${{ github.event_name == 'pull_request' && 'pnpm run build:artifacts --profile official --stage-dsh-docs' || 'pnpm run build:official' }}"
               : "${{ github.event_name == 'pull_request' && 'pnpm exec tsx scripts/compile-referenced-projects.ts host-libraries' || 'pnpm run build:lib:host' }}")
             expect(commands).toContain('pnpm run release:pack --family ' + family + ' --out ' + output + ' --concurrency 8')
             expect(commands).toContain('pnpm run release:verify-packed-install --family ' + family + ' --from ' + output
               + (family === 'dsh' ? ' --from dist/npm-vendor --from dist/npm-landlock' : ''))
             expect(job.steps.at(-1)).toMatchObject({ uses: 'actions/upload-artifact@v7.0.1', with: { path: output + '/*', 'retention-days': 7 } })
           }
-          expect(JSON.stringify(job)).not.toMatch(/secrets\.|release:publish|npm-publish/)
+          // FORK DIVERGENCE: every lane clones the SDKWork sibling checkouts with
+          // one read-only GitHub token. That is not a publication credential, so
+          // it is exempted explicitly instead of weakening the check itself.
+          expect(JSON.stringify(job).replaceAll('${{ secrets.SDKWORK_GITHUB_TOKEN }}', ''))
+            .not.toMatch(/secrets\.|release:publish|npm-publish/)
         })
       })
     }
@@ -223,6 +228,7 @@ it.each(['macos', 'windows'])('uploads an artifact named for the %s helper and i
   const build = platform === 'macos' ? '${{ steps.build-inputs.outputs.build-key }}' : '${{ steps.metadata.outputs.build-key }}'
   expect(upload?.with?.name).toBe([`cua-helper-${platform}`, '${{ github.run_id }}', '${{ github.run_attempt }}', build].join('-'))
 })
+
 
 it('checks out the Actions run commit and exposes only the preset on the manual helper form', () => {
   const helper = workflow('cua-helper-package-macos.yml')

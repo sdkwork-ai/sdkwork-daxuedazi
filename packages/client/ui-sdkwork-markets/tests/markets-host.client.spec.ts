@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { createElement } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { createTokenManager } from '@sdkwork/sdk-common'
 import { act, cleanup, fireEvent, render } from '@testing-library/react'
 
 // The embed double records the props this adapter hands the catalog, so a case
@@ -144,6 +145,7 @@ function harness(initial: {
   }
   return {
     env, iam, locale, theme, openSignIn, openSignInOverlay,
+    tokenManager: createTokenManager(),
     fireEnvironment: () => { environmentListener?.() },
     fireIam: () => { iamListener?.() },
     fireLocale: () => { localeListener?.() },
@@ -190,14 +192,13 @@ describe('MarketsHostRuntime', () => {
     expect(sdkMocks.createPluginsAppClient).toHaveBeenCalledWith(expect.objectContaining({
       baseUrl: 'https://gw.example/',
       authMode: 'dual-token',
-      tokenManager: sdkMocks.tokenManager,
+      tokenManager: h.tokenManager,
     }))
     expect(sdkMocks.createDriveAppClient).toHaveBeenCalledWith(expect.objectContaining({
       baseUrl: 'https://gw.example/',
       authMode: 'dual-token',
-      tokenManager: sdkMocks.tokenManager,
+      tokenManager: h.tokenManager,
     }))
-    expect(sdkMocks.syncTokens).toHaveBeenCalledWith(null, 'static-token')
     adapter.dispose()
   })
 
@@ -225,9 +226,8 @@ describe('MarketsHostRuntime', () => {
     expect(sdkMocks.createSkillsAppClient).toHaveBeenCalledWith(expect.objectContaining({
       baseUrl: 'https://gw.example',
       authMode: 'dual-token',
-      tokenManager: sdkMocks.tokenManager,
+      tokenManager: h.tokenManager,
     }))
-    expect(sdkMocks.syncTokens).toHaveBeenCalledWith(session, '')
     adapter.dispose()
   })
 
@@ -239,10 +239,11 @@ describe('MarketsHostRuntime', () => {
     const adapter = createMarketsHostRuntime(h)
     adapter.start()
     const onClearSearch = vi.fn()
-    const onInstalledOnlyChange = vi.fn()
     const onInstalledCountChange = vi.fn()
     const onAdded = vi.fn()
     const onAddFailed = vi.fn()
+    const onImported = vi.fn()
+    const onCloseInstalled = vi.fn()
     const actions = adapter.skillsCatalog
     const requestSignIn = () => { adapter.requestSignIn() }
     const renderCatalog = (snapshot: ReturnType<typeof adapter.getHostSnapshot>) => (
@@ -251,11 +252,13 @@ describe('MarketsHostRuntime', () => {
         snapshot,
         actions,
         requestSignIn,
-        installedOnly: true,
-        onInstalledOnlyChange,
         onInstalledCountChange,
         onAdded,
         onAddFailed,
+        onImported,
+        importRequest: 2,
+        installedOpen: true,
+        onCloseInstalled,
         searchQuery: 'docs',
         onClearSearch,
       })
@@ -267,11 +270,15 @@ describe('MarketsHostRuntime', () => {
         actions,
         searchQuery: 'docs',
         onClearSearch,
-        installedOnly: true,
-        onInstalledOnlyChange,
         onInstalledCountChange,
         onAdded,
         onAddFailed,
+        onImported,
+        importRequest: 2,
+        // The installed page's switch travels through this surface to the page;
+        // dropping it here leaves the chip press with nowhere to land.
+        installedOpen: true,
+        onCloseInstalled,
         locale: 'zh-CN',
       })
       expect(skillsPage.render.mock.calls[0][0].actions).toBe(actions)
@@ -352,8 +359,6 @@ describe('MarketsHostRuntime', () => {
         snapshot: adapter.getHostSnapshot(),
         actions: adapter.skillsCatalog,
         requestSignIn: () => { adapter.requestSignIn() },
-        installedOnly: false,
-        onInstalledOnlyChange: vi.fn(),
         onInstalledCountChange: vi.fn(),
         onAdded: vi.fn(),
         onAddFailed: vi.fn(),

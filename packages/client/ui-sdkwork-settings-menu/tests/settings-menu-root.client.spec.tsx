@@ -90,6 +90,20 @@ function openMenu() {
   act(() => { fireEvent.pointerEnter(trigger()) })
 }
 
+/** Row labels of the card behind the trigger, in render order. */
+function menuLabels(): string[] {
+  const card = screen.getByRole('menu')
+  return [...card.querySelectorAll<HTMLElement>('[role="menuitem"]')].map(row => row.textContent ?? '')
+}
+
+/** Hover a row to open the flyout it parents, then return the flyout's body. */
+function openFlyout(name: string): HTMLElement {
+  act(() => { fireEvent.mouseEnter(screen.getByRole('menuitem', { name })) })
+  const menus = screen.getAllByRole('menu')
+  expect(menus).toHaveLength(2)
+  return menus[1] as HTMLElement
+}
+
 describe('SettingsMenuRoot', () => {
   it('renders the rail trigger with the trigger slot content and menu semantics', () => {
     const { renderSlot } = root()
@@ -100,20 +114,27 @@ describe('SettingsMenuRoot', () => {
     expect(screen.queryByRole('menu')).toBeNull()
   })
 
-  it('opens the hover menu with no account identity header, the product command group, and a disabled sign-out footer', () => {
+  it('opens the hover menu with no account identity header, settings and one support family, and a disabled sign-out footer', () => {
     const { logout } = root()
     openMenu()
     expect(screen.getByRole('menu')).not.toBeNull()
     // No account identity header while signed out: the signed-out surface is
     // the sign-in row, which the anonymous default does not advertise.
     expect(screen.queryByText('未登录')).toBeNull()
-    // The command group is the whole product menu, in row order: settings,
-    // appearance, then the pinned sign-out footer.
-    expect(screen.getAllByRole('menuitem').map(item => item.textContent)).toEqual([
-      '设置',
-      '外观',
-      '退出登录',
-    ])
+    // Settings stays flat; Appearance and About live in the non-empty support
+    // family. The pinned footer owns sign-out.
+    expect(menuLabels()).toEqual(['设置', '偏好与支持', '退出登录'])
+    const support = screen.getByRole('menuitem', { name: '偏好与支持' })
+    expect(support.getAttribute('aria-haspopup')).toBe('menu')
+    expect(support.getAttribute('aria-expanded')).toBe('false')
+    // The administration families have no visible children in this fork, so
+    // they are not painted as empty groups.
+    for (const family of ['账号与平台', '业务与部署']) {
+      expect(screen.queryByRole('menuitem', { name: family })).toBeNull()
+    }
+    expect(screen.queryByRole('menuitem', { name: '外观' })).toBeNull()
+    expect(screen.queryByRole('menuitem', { name: '帮助' })).toBeNull()
+    expect(screen.queryByRole('menuitem', { name: '反馈' })).toBeNull()
     // No update row without the desktop preload surface; no account group.
     expect(screen.queryByRole('menuitem', { name: '检查更新' })).toBeNull()
     expect(screen.queryByRole('menuitem', { name: '会员等级' })).toBeNull()
@@ -128,6 +149,7 @@ describe('SettingsMenuRoot', () => {
   it('opens the About dialog from the app menu row when the About service is mounted', () => {
     const { openAbout } = root({ aboutAvailable: true })
     openMenu()
+    openFlyout('偏好与支持')
     act(() => { screen.getByRole('menuitem', { name: '关于' }).click() })
     expect(openAbout).toHaveBeenCalledTimes(1)
     expect(screen.queryByRole('menu')).toBeNull()
@@ -136,12 +158,17 @@ describe('SettingsMenuRoot', () => {
   it('hides the About row without the About service', () => {
     root()
     openMenu()
+    openFlyout('偏好与支持')
     expect(screen.queryByRole('menuitem', { name: '关于' })).toBeNull()
   })
 
   it('keeps the cloud-console, help, feedback, and persona rows out of the product menu', () => {
     root()
     openMenu()
+    const support = openFlyout('偏好与支持')
+    // Appearance is the only support child without the optional About service.
+    expect([...support.querySelectorAll<HTMLElement>('[role="menuitem"]')].map(row => row.textContent))
+      .toEqual(['外观'])
     const labels = screen.getAllByRole('menuitem').map(item => item.textContent ?? '')
     // The console surfaces (WeChat accounts, domain, certificate, deployments,
     // relay credential) are administration rather than product commands, the
@@ -151,10 +178,12 @@ describe('SettingsMenuRoot', () => {
     // seat table is the runtime grant. The persona feature is not removed: its
     // picker still opens on first run and its seam is still provided.
     const hidden = [
-      '公众号账号', '小程序账号', '域名管理', '证书管理', '我的应用部署', '中转站 API Key 管理', '帮助', '反馈',
-      '角色与兴趣',
+      '公众号账号', '小程序账号', '域名管理', '证书管理', '我的应用', '我的应用部署', '中转站 API Key 管理',
+      '帮助', '反馈', '角色与兴趣',
     ]
-    expect(hidden.filter(label => labels.includes(label))).toEqual([])
+    const visibleHidden = labels.filter(label => hidden.some(hiddenLabel =>
+      label === hiddenLabel || label.startsWith(`${hiddenLabel} · `)))
+    expect(visibleHidden).toEqual([])
     for (const seat of [
       'settings.officialAccounts', 'settings.miniPrograms', 'settings.dns',
       'settings.certificates', 'settings.myDeployments', 'settings.apiKeys',
@@ -299,7 +328,10 @@ describe('SettingsMenuRoot', () => {
   it('switches the theme through the appearance submenu with the current preference checked', () => {
     const { setTheme } = root({ theme: { preference: 'light', revision: 2 } })
     openMenu()
+    openFlyout('偏好与支持')
+    // Appearance is a third level: its own flyout opens from the support family.
     act(() => { fireEvent.mouseEnter(screen.getByRole('menuitem', { name: '外观' })) })
+    expect(screen.getAllByRole('menu')).toHaveLength(3)
     const dark = screen.getByRole('menuitem', { name: '深色' })
     const light = screen.getByRole('menuitem', { name: '浅色' })
     const system = screen.getByRole('menuitem', { name: '跟随系统' })
@@ -427,11 +459,14 @@ describe('SettingsMenuRoot', () => {
   })
 
   it('reopens the menu after a selection closes it', () => {
-    root({ updatesAvailable: true })
+    root({ aboutAvailable: true })
     openMenu()
-    act(() => { screen.getByRole('menuitem', { name: '检查更新' }).click() })
+    openFlyout('偏好与支持')
+    act(() => { screen.getByRole('menuitem', { name: '关于' }).click() })
     expect(screen.queryByRole('menu')).toBeNull()
     openMenu()
     expect(screen.getByRole('menu')).not.toBeNull()
+    // The flyout does not survive the reopen: only the root card comes back.
+    expect(screen.getAllByRole('menu')).toHaveLength(1)
   })
 })

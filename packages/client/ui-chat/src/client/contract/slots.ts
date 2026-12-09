@@ -15,6 +15,7 @@ import type {
   HostObservable, InjectFace, KeyedSnapshotSelectorHook, PropsLocale, PropsRenderSlots, PropsRuntime,
   PropsRenderFactories, PropsStore, SlotHookFactory, SnapshotSelectorHook,
 } from '@deepseek-ai/dsh-client-ui-slots/client'
+import type { TurnTokenUsageRoute } from './chat-nodes.ts'
 import type { ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
 import type { ConnectionStateSource } from '@deepseek-ai/dsh-client-connection/client'
 import type { FileDragActions, MarkdownDelegateFenceInfo, MarkdownFileMentions, MarkdownLabels } from '@deepseek-ai/dsh-client-ui-primitives/client'
@@ -65,6 +66,20 @@ export interface TurnTailOwnerProps {
 
 /** Owner currency of finalized-assistant actions. */
 export interface AssistantActionOwnerProps {
+  messageId: MessageId
+}
+
+/** Owner currency of controls rendered after the branch (share) control. */
+export interface MessageLeadingActionOwnerProps {
+  /** Durable message the control acts on. */
+  messageId: MessageId
+  /** Plain text of the message, exactly as the copy control would write it. */
+  text: string
+}
+
+/** Owner currency of durable user-message actions. */
+export interface UserActionOwnerProps {
+  /** Durable identity of the message; a synthetic projection without one offers no actions. */
   messageId: MessageId
 }
 
@@ -224,6 +239,7 @@ export interface ChatNodeHookContext {
   readonly turnData: ConversationLocationDataStore<ConversationTurnDataMap> | undefined
   readonly disclosureReset: ObservableSnapshot<number>
   readonly useGroupAction: UseGroupAction
+  readonly usePresentation: UsePresentation
 }
 
 /** Slot-level Hook factories for keyed Chat renderers. */
@@ -232,6 +248,8 @@ export interface ChatNodeInjected {
     turnData: SlotHookFactory<'conversation.chat.node', UseChatNodeTurnData>
     disclosure: SlotHookFactory<'conversation.chat.node', UseDisclosure>
     groupAction: SlotHookFactory<'conversation.chat.node', UseGroupAction>
+    /** Live work-details policy, for renderers whose presentation depends on the mode. */
+    presentation: SlotHookFactory<'conversation.chat.node', UsePresentation>
   }
 }
 
@@ -304,14 +322,6 @@ export interface TurnProcessOwnerProps {
   setOpen(open: boolean): void
 }
 
-/** Shared presentation policy source for renderers that depend on the work-details mode. */
-export interface PresentationInjected {
-  hooks: {
-    /** Live presentation policy derived from the accepted work-details mode. */
-    presentation: ObservableSnapshot<ChatPresentationPolicy>
-  }
-}
-
 /** Full props of one keyed Chat renderer. */
 export type ChatNodeViewProps<Kind extends ChatNodeKind = ChatNodeKind> =
   PropsRuntime<'conversation.chat.node', Kind> & PropsLocale<'chat'> & PropsRenderFactories
@@ -341,6 +351,18 @@ export interface PerformanceUsageInjected {
     /** Accepted performance and usage detail preference. */
     performanceUsage: ObservableSnapshot<PerformanceUsageMode>
   }
+}
+
+/** The completed-Turn footer's route names. */
+export interface TurnModelInjected {
+  /**
+   * Names the Session recorded for the given routes, keyed
+   * `provider\u0000model`. A route whose Session recorded no name is absent
+   * from the map, and the footer then names the bare model id.
+   * @param routes - the Turn's routes, in the order its requests ran.
+   * @returns the recorded names of the routes that have one.
+   */
+  modelNames: (routes: readonly TurnTokenUsageRoute[]) => ReadonlyMap<string, string>
 }
 
 /** Business callbacks injected into the Chat view. */
@@ -536,6 +558,31 @@ declare module '@deepseek-ai/dsh-client-ui-slots/client' {
      */
     'conversation.chat.assistant-actions': { kind: 'list'; scope: 'session'; owner: AssistantActionOwnerProps }
     /**
+     * Actions rendered after the branch (share) control on one finalized
+     * assistant message. Each entry renders one control that acts on the
+     * message itself, such as saving it to a collection; a fresh `id` adds an
+     * entry and reusing one replaces that entry. The owner supplies the durable
+     * message id and the message's plain text, so a contribution never reads
+     * the Session log to recover them.
+     */
+    'conversation.chat.message.trailing': {
+      kind: 'list'
+      scope: 'session'
+      owner: MessageLeadingActionOwnerProps
+    }
+    /**
+     * Actions rendered after the copy control on one finalized user message.
+     * The user side keeps its own seat because a slot is declared by exactly
+     * one entry and the assistant tail already owns
+     * `conversation.chat.message.trailing`; the owner share is identical, so a
+     * contribution can register both seats and render the same control.
+     */
+    'conversation.chat.user.trailing': {
+      kind: 'list'
+      scope: 'session'
+      owner: MessageLeadingActionOwnerProps
+    }
+    /**
      * The in-sentence fix a terminal failure row offers for a missing model
      * credential: a feature makes the phrase the row already carries act as a
      * sign-in link, or leaves it plain text when it has no such gesture. The
@@ -552,6 +599,12 @@ declare module '@deepseek-ai/dsh-client-ui-slots/client' {
      * standing alone instead of naming an action nobody can perform.
      */
     'conversation.chat.turn-error.top-up': { kind: 'single'; scope: 'session'; owner: TurnErrorRepairOwnerProps }
+    /**
+     * Ordered actions for one durable user message. Each entry receives the
+     * message id; a fresh `id` adds an action and reusing one replaces that
+     * entry. With no entries, the standard action row remains unchanged.
+     */
+    'conversation.chat.user-actions': { kind: 'list'; scope: 'session'; owner: UserActionOwnerProps }
     /**
      * Frame-wide quota notice chain. The Chat-owned host in `shell.overlay`
      * offers the one live notice; the first entry whose selector claims its

@@ -1,7 +1,7 @@
-import { teamFieldsSchema, teamInputSchema, teamSnapshotSchema } from './team-contract.js'
+import { teamInputSchema, teamSnapshotSchema } from './team-contract.js'
 import type { InvocationDescriptor, InvocationParameterDescriptor, TypertCodec } from '@deepseek-ai/dsh-typert-protocol'
 import { z } from 'zod'
-import { CUSTOM_EXPERT_SLUG, catalogSnapshotSchema, customExpertInputSchema, expertEditSchema, expertSummarySchema } from './expert-contract.js'
+import { CUSTOM_EXPERT_SLUG, catalogSnapshotSchema, customExpertInputSchema, expertEditSchema } from './expert-contract.js'
 import { storedProposalSchema, latestProposalSchema } from './creation-tools.js'
 
 const enabledArraySchema = z.array(z.string())
@@ -36,21 +36,23 @@ function jsonParameter(name: string, typeSymbol: string, schema: BoundarySchema,
 /** 新接口仍沿用宿主 Typert 严格参数校验与既有鉴权入口。 */
 function catalogMethod(method: string, parameters: InvocationDescriptor['parameters']): InvocationDescriptor {
   return {
-    id: `@deepseek-ai/dsh-client-ui-sdkwork-experts#agencyAgents/${method}`,
-    service: 'agencyAgents', namespace: 'agencyAgents', method,
+    id: `@deepseek-ai/dsh-client-ui-sdkwork-experts#sdkworkExperts/${method}`,
+    service: 'sdkworkExperts', namespace: 'sdkworkExperts', method,
     invocation: { kind: 'direct' }, parameters,
     result: strictCodec('AgencyAgentsCatalog', catalogSnapshotSchema),
   }
 }
-/** One expert as delivered by the SDKWork Agents App API. */
-const sdkworkCatalogExpertSchema = expertSummarySchema
-/** One built-in team as delivered by the SDKWork Agents App API (id required). */
-const sdkworkCatalogTeamSchema = teamFieldsSchema.extend({
-  id: z.string().min(1).max(128),
-})
 const sdkworkCatalogPayloadSchema = z.object({
-  experts: z.array(sdkworkCatalogExpertSchema).max(2000),
-  teams: z.array(sdkworkCatalogTeamSchema).max(200),
+  // Row shapes are the overlay's decision, not the wire's: `ingestExperts` and
+  // `ingestTeams` (`sdkwork-catalog-sync.ts`) validate each row against their
+  // own row contracts, keep the rows the DSH contracts accept, and report what
+  // they accepted. Re-checking the rows here as well
+  // meant one catalog row with an over-long description or a fourth tag threw
+  // away every expert and persona travelling in the same sync. The wire keeps
+  // only what it can decide before dispatch: each row is an object and the
+  // batch is bounded.
+  experts: z.array(z.record(z.string(), z.unknown())).max(2000),
+  teams: z.array(z.record(z.string(), z.unknown())).max(200),
 }).strict()
 const sdkworkCatalogSyncResultSchema = z.object({
   experts: z.number().int().min(0),
@@ -69,6 +71,8 @@ const sdkworkPersonaSyncResultSchema = z.object({
 const summonedExpertSchema = z.object({
   slug: z.string().regex(/^[a-z0-9][a-z0-9-]{1,127}$/u),
   name: z.string().trim().min(1).max(64),
+  // Presentation only: the market card's avatar the composer chip draws.
+  emoji: z.string().trim().max(64).optional(),
 }).strict()
 const summonBindingSnapshotSchema = z.object({
   sessionId: z.string(),
@@ -85,19 +89,19 @@ export const AGENCY_AGENTS_DESCRIPTORS = [
     { method: 'setTeamEnabled', parameters: [jsonParameter('id', 'string', z.string().min(1).max(128)), jsonParameter('enabled', 'boolean', z.boolean()), revisionParameter] },
     { method: 'deleteTeam', parameters: [jsonParameter('id', 'string', z.string().min(1).max(128)), revisionParameter] },
   ].map(({ method, parameters }): InvocationDescriptor => ({
-    id: `@deepseek-ai/dsh-client-ui-sdkwork-experts#agencyAgents/${method}`, service: 'agencyAgents', namespace: 'agencyAgents', method,
+    id: `@deepseek-ai/dsh-client-ui-sdkwork-experts#sdkworkExperts/${method}`, service: 'sdkworkExperts', namespace: 'sdkworkExperts', method,
     invocation: { kind: 'direct' }, parameters, result: strictCodec('AgencyTeamsSnapshot', teamSnapshotSchema),
   })),
   {
-    id: '@deepseek-ai/dsh-client-ui-sdkwork-experts#agencyAgents/syncSdkworkCatalog',
-    service: 'agencyAgents', namespace: 'agencyAgents', method: 'syncSdkworkCatalog',
+    id: '@deepseek-ai/dsh-client-ui-sdkwork-experts#sdkworkExperts/syncSdkworkCatalog',
+    service: 'sdkworkExperts', namespace: 'sdkworkExperts', method: 'syncSdkworkCatalog',
     invocation: { kind: 'direct' },
     parameters: [jsonParameter('payload', 'SdkworkCatalogPayload', sdkworkCatalogPayloadSchema)],
     result: strictCodec('SdkworkCatalogSyncResult', sdkworkCatalogSyncResultSchema),
   },
   {
-    id: '@deepseek-ai/dsh-client-ui-sdkwork-experts#agencyAgents/syncSdkworkPersonas',
-    service: 'agencyAgents', namespace: 'agencyAgents', method: 'syncSdkworkPersonas',
+    id: '@deepseek-ai/dsh-client-ui-sdkwork-experts#sdkworkExperts/syncSdkworkPersonas',
+    service: 'sdkworkExperts', namespace: 'sdkworkExperts', method: 'syncSdkworkPersonas',
     invocation: { kind: 'direct' },
     parameters: [jsonParameter('payload', 'SdkworkPersonaPayload', sdkworkPersonaPayloadSchema)],
     result: strictCodec('SdkworkPersonaSyncResult', sdkworkPersonaSyncResultSchema),
@@ -109,24 +113,24 @@ export const AGENCY_AGENTS_DESCRIPTORS = [
   ]),
   catalogMethod('deleteCustomExpert', [customSlugParameter, revisionParameter]),
   {
-    id: '@deepseek-ai/dsh-client-ui-sdkwork-experts#agencyAgents/getCustomExpert',
-    service: 'agencyAgents', namespace: 'agencyAgents', method: 'getCustomExpert',
+    id: '@deepseek-ai/dsh-client-ui-sdkwork-experts#sdkworkExperts/getCustomExpert',
+    service: 'sdkworkExperts', namespace: 'sdkworkExperts', method: 'getCustomExpert',
     invocation: { kind: 'direct' }, parameters: [customSlugParameter],
     result: strictCodec('CustomExpertInput', expertEditSchema),
   },
   {
-    id: '@deepseek-ai/dsh-client-ui-sdkwork-experts#agencyAgents/getEnabled',
-    service: 'agencyAgents',
-    namespace: 'agencyAgents',
+    id: '@deepseek-ai/dsh-client-ui-sdkwork-experts#sdkworkExperts/getEnabled',
+    service: 'sdkworkExperts',
+    namespace: 'sdkworkExperts',
     method: 'getEnabled',
     invocation: { kind: 'direct' },
     parameters: [],
     result: strictCodec('AgencyAgentsEnabledState', enabledStateSchema),
   },
   {
-    id: '@deepseek-ai/dsh-client-ui-sdkwork-experts#agencyAgents/setEnabled',
-    service: 'agencyAgents',
-    namespace: 'agencyAgents',
+    id: '@deepseek-ai/dsh-client-ui-sdkwork-experts#sdkworkExperts/setEnabled',
+    service: 'sdkworkExperts',
+    namespace: 'sdkworkExperts',
     method: 'setEnabled',
     invocation: { kind: 'direct' },
     parameters: [
@@ -136,9 +140,9 @@ export const AGENCY_AGENTS_DESCRIPTORS = [
     result: strictCodec('AgencyAgentsEnabledState', enabledStateSchema),
   },
   {
-    id: '@deepseek-ai/dsh-client-ui-sdkwork-experts#agencyAgents/getPrompt',
-    service: 'agencyAgents',
-    namespace: 'agencyAgents',
+    id: '@deepseek-ai/dsh-client-ui-sdkwork-experts#sdkworkExperts/getPrompt',
+    service: 'sdkworkExperts',
+    namespace: 'sdkworkExperts',
     method: 'getPrompt',
     invocation: { kind: 'direct' },
     parameters: [
@@ -148,18 +152,18 @@ export const AGENCY_AGENTS_DESCRIPTORS = [
     result: strictCodec('AgencyAgentsPrompt', expertPromptSchema),
   },
   {
-    id: '@deepseek-ai/dsh-client-ui-sdkwork-experts#agencyAgents/getPendingProposal',
-    service: 'agencyAgents',
-    namespace: 'agencyAgents',
+    id: '@deepseek-ai/dsh-client-ui-sdkwork-experts#sdkworkExperts/getPendingProposal',
+    service: 'sdkworkExperts',
+    namespace: 'sdkworkExperts',
     method: 'getPendingProposal',
     invocation: { kind: 'direct' },
     parameters: [jsonParameter('id', 'string', z.string().min(1).max(128))],
     result: strictCodec('PendingProposalResult', storedProposalSchema),
   },
   {
-    id: '@deepseek-ai/dsh-client-ui-sdkwork-experts#agencyAgents/getLatestProposal',
-    service: 'agencyAgents',
-    namespace: 'agencyAgents',
+    id: '@deepseek-ai/dsh-client-ui-sdkwork-experts#sdkworkExperts/getLatestProposal',
+    service: 'sdkworkExperts',
+    namespace: 'sdkworkExperts',
     method: 'getLatestProposal',
     invocation: { kind: 'direct' },
     parameters: [
@@ -169,9 +173,9 @@ export const AGENCY_AGENTS_DESCRIPTORS = [
     result: strictCodec('LatestProposalResult', latestProposalSchema),
   },
   {
-    id: '@deepseek-ai/dsh-client-ui-sdkwork-experts#agencyAgents/setSummoned',
-    service: 'agencyAgents',
-    namespace: 'agencyAgents',
+    id: '@deepseek-ai/dsh-client-ui-sdkwork-experts#sdkworkExperts/setSummoned',
+    service: 'sdkworkExperts',
+    namespace: 'sdkworkExperts',
     method: 'setSummoned',
     invocation: { kind: 'direct' },
     parameters: [
@@ -181,9 +185,9 @@ export const AGENCY_AGENTS_DESCRIPTORS = [
     result: strictCodec('SummonBindingSnapshot', summonBindingSnapshotSchema),
   },
   {
-    id: '@deepseek-ai/dsh-client-ui-sdkwork-experts#agencyAgents/getSummoned',
-    service: 'agencyAgents',
-    namespace: 'agencyAgents',
+    id: '@deepseek-ai/dsh-client-ui-sdkwork-experts#sdkworkExperts/getSummoned',
+    service: 'sdkworkExperts',
+    namespace: 'sdkworkExperts',
     method: 'getSummoned',
     invocation: { kind: 'direct' },
     parameters: [jsonParameter('sessionId', 'string', z.string().trim().min(1).max(128))],

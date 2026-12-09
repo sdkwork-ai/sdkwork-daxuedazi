@@ -40,7 +40,7 @@
  * the scope snapshot rather than from a local copy of the click.
  */
 
-import { useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { useCallback, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import clsx from 'clsx'
 import {
   IconChevronDownOutlineRegular, IconCloseOutlineRegular, IconSearchOutlineRegular, IconSkillOutlineRegular, Input, Switch,
@@ -248,10 +248,10 @@ function SkillRowView({
 /**
  * The locale key naming a row's root class.
  *
- * The market is named by provider rather than by the wire source: the market
- * declares `source: 'skill-market'`, which the Host's closed wire vocabulary
- * honestly reports as `unknown`, so the provider is the one fact that says
- * where the skill came from.
+ * The market is named by provider rather than by the wire source: the SDKWork
+ * SkillHub installer declares `source: 'skillhub'`, which the Host's closed wire
+ * vocabulary honestly reports as `unknown`, so the provider is the one fact
+ * that says where the skill came from.
  * @param row - the catalog row.
  * @returns the dictionary key.
  */
@@ -406,14 +406,16 @@ export function SkillsSection({
     [rows, disabledNames],
   )
 
-  const toggleExpanded = (name: string): void => {
+  const toggleExpanded = useCallback((name: string): void => {
     setExpanded((previous) => {
       const next = new Set(previous)
       if (next.has(name)) next.delete(name)
       else next.add(name)
       return next
     })
-  }
+  }, [])
+  const changeShowSceneTags = useCallback((next: boolean): void => { setShowSceneTags(next) }, [])
+  const changeQuery = useCallback((event: { target: { value: string } }): void => { setQuery(event.target.value) }, [])
 
   const setGroup = (items: readonly SkillCatalogRow[], enabled: boolean): void => {
     for (const row of items) {
@@ -449,7 +451,7 @@ export function SkillsSection({
             checked={showSceneTags}
             disabled={!writable || showSceneTagsPending}
             label={t('strip.switch')}
-            onChange={(next) => { setShowSceneTags(next) }}
+            onChange={changeShowSceneTags}
           />
         </div>
       )}
@@ -462,7 +464,7 @@ export function SkillsSection({
           icon={<IconSearchOutlineRegular size={14} />}
           aria-label={t('search.label')}
           placeholder={t('search.placeholder')}
-          onChange={(event) => { setQuery(event.target.value) }}
+          onChange={changeQuery}
         />
         {query !== '' && (
           <button
@@ -555,8 +557,11 @@ export function SkillsSection({
                 busy={busyNames.has(row.name)}
                 writable={writable}
                 expanded={expanded.has(row.name)}
+                // oxlint-disable-next-line react-perf/jsx-no-new-function-as-prop -- row identity inside a map.
                 onToggleExpanded={() => { toggleExpanded(row.name) }}
+                // oxlint-disable-next-line react-perf/jsx-no-new-function-as-prop -- row identity inside a map.
                 onToggleEnabled={(next) => { setEnabled(row.name, next) }}
+                // oxlint-disable-next-line react-perf/jsx-no-new-function-as-prop -- row identity inside a map.
                 onToggleSuggested={(next) => { setSuggested(row.name, next, hasStripSeat(row.name)) }}
                 t={t}
               />

@@ -2,6 +2,7 @@
 /** Generated-assets apply contract: keyed navigation contributions shadow the placeholders at a lower priority and unwind on disposal. */
 import { Context } from '@deepseek-ai/cordis'
 import { describe, expect, it, vi } from 'vitest'
+import { createTokenManager } from '@sdkwork/sdk-common'
 import { SlotRegistry } from '@deepseek-ai/dsh-client-runtime/client'
 import { LocaleRuntime } from '@deepseek-ai/dsh-client-locale/client'
 import { apply, inject } from '@deepseek-ai/dsh-client-ui-sdkwork-generations-assets/client'
@@ -12,16 +13,15 @@ import type { AssetsPageInjected, AssetsGenerationsRailEntryInjected } from '@de
 vi.mock('@sdkwork/agents-pc-assets', () => ({
   AssetsView: () => null,
 }))
-vi.mock('@sdkwork/drive-app-sdk', () => ({
-  createClient: vi.fn(),
-}))
 vi.mock('@sdkwork/agents-pc-core/sdk/driveAppSdkClient', () => ({
-  configureDriveAppSdkClientProvider: vi.fn(),
+  initDriveAppSdkClient: vi.fn(),
+}))
+vi.mock('@sdkwork/agents-pc-core/sdk/voiceAppSdkClient', () => ({
+  initVoiceAppSdkClient: vi.fn(),
 }))
 vi.mock('@sdkwork/agents-pc-core/session', () => ({
   clearAppSdkSessionTokens: vi.fn(),
   createSdkworkChatRequestContextInterceptors: vi.fn(() => ({})),
-  getSdkworkChatGlobalTokenManager: vi.fn(() => ({})),
   persistAppSdkSessionTokens: vi.fn(),
 }))
 
@@ -53,6 +53,7 @@ async function bench(declare = true) {
   ctx.provide('locale', new LocaleRuntime(ctx))
   ctx.provide('env', fakeEnv())
   ctx.provide('iam', fakeIam())
+  ctx.provide('sdkworkTokenManager', createTokenManager())
   ctx.provide('theme', { getSnapshot: () => ({ value: { preference: 'light' } }), subscribe: () => () => {}, set: async () => {} } as never)
   const slots = ctx.get('slots') as SlotRegistry
   if (declare) {
@@ -73,7 +74,7 @@ async function bench(declare = true) {
 
 describe('ui-sdkwork-generations-assets apply', () => {
   it('declares the environment and IAM services', () => {
-    expect(inject).toEqual(['slots', 'locale', 'env', 'iam', 'theme'])
+    expect(inject).toEqual(['slots', 'locale', 'env', 'iam', 'theme', 'sdkworkTokenManager'])
   })
 
   it('registers the generated-assets rail entry and page by key with the shadow priority', async () => {

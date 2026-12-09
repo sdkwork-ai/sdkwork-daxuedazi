@@ -102,6 +102,22 @@ export const SearchIcon = ({ size = 24, className }: ModeIconProps) => (
   </svg>
 )
 
+/**
+ * Favourite toggle: an outline star when the record is not kept, a filled one
+ * when it is. One component for both states keeps the tile's metric stable.
+ */
+export const StarIcon = ({ size = 24, className, filled = false }: ModeIconProps & { filled?: boolean }) => (
+  <svg width={size} height={size} className={className} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path
+      d="m12 3.8 2.5 5.1 5.6.8-4.1 4 1 5.6-5-2.6-5 2.6 1-5.6-4.1-4 5.6-.8z"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinejoin="round"
+      fill={filled ? 'currentColor' : 'none'}
+    />
+  </svg>
+)
+
 /** The my-catalog affordance glyph. */
 export const MineIcon = ({ size = 24, className }: ModeIconProps) => (
   <svg width={size} height={size} className={className} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -137,6 +153,24 @@ export const UploadIcon = ({ size = 24, className }: ModeIconProps) => (
     <path d="M7.5 8.4V6.6a1.2 1.2 0 0 1 1.2-1.2h6.6a1.2 1.2 0 0 1 1.2 1.2v1.8" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
     <rect x="4.2" y="8.4" width="15.6" height="10.8" rx="1.4" stroke="currentColor" strokeWidth="1.7" />
     <path d="M12 15.6V11m0 0-2.1 2.1M12 11l2.1 2.1" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+)
+
+/**
+ * The import dialog's folder-upload glyph: a package tray with an outbound
+ * arrow. It reads as "send this package up", which is what the drop target
+ * does, where the plain upload glyph reads as "send this file up" and would
+ * say the wrong thing for a folder.
+ */
+export const FolderUploadIcon = ({ size = 24, className }: ModeIconProps) => (
+  <svg width={size} height={size} className={className} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path
+      d="M3.4 7.2a1.6 1.6 0 0 1 1.6-1.6h3.5l1.6 1.9h7.9a1.6 1.6 0 0 1 1.6 1.6v8.2a1.6 1.6 0 0 1-1.6 1.6H5a1.6 1.6 0 0 1-1.6-1.6V7.2Z"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinejoin="round"
+    />
+    <path d="M12 16.1v-4.4m0 0-2 2m2-2 2 2" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 )
 

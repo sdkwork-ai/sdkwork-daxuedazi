@@ -7,12 +7,12 @@
  * reads the generated Skills SDK directly; the Experts and Connectors cloud
  * catalogs render their SDKWork App Store pages through the host adapter
  * configured from the shared environment, IAM, and locale services. Each cloud
- * catalog is the category's landing view. Behind it the page draws the
- * third-party panels described below: the expert market on the Experts tab,
- * the SkillHub market on the Skills tab, and the MCP connector on the Connectors
- * tab. The Plugins tab hosts the SDKWork Plugins catalog and this application's
- * own plugin management surface. Create requests dispatch a composed prompt
- * into a fresh conversation through sessions/workspaces.
+ * catalog is the category's landing view. The Skills tab is that catalog end to
+ * end — no second package owns the SkillHub surface. The MCP connector on the
+ * Connectors tab is the one embedded third-party panel. The Plugins tab hosts
+ * the SDKWork Plugins catalog and this application's own plugin management
+ * surface. Create requests dispatch a composed prompt into a fresh
+ * conversation through sessions/workspaces.
  *
  * The Plugins tab is also the product's plugin surface, so this plugin declares
  * the seven seats the upstream Plugins page declares — `plugins.item`,
@@ -30,12 +30,12 @@
  * contributes a configuration card registers against the same contract it
  * always did.
  *
- * The Skills tab hosts the SkillHub market, which is the independent
- * `@montersy123/dsh-skill-market` plugin's own panel: this plugin reads that
- * registration off the live `main` ledger, draws the panel inside the tab, and
- * tells the fork sidebar that the panel's row is not a second entry to the same
- * page. Nothing of that market is copied here, and the package stays
- * unmodified ([skillMarketPanel.ts](./skillMarketPanel.ts)).
+ * The Skills tab hosts the SDKWork skill market itself: the cloud catalog of
+ * `SkillsCatalogPage` plus the local installer routes of
+ * `@deepseek-ai/dsh-sdkwork-skillhub` (install, update, enable/disable,
+ * uninstall, upstream detail). The third-party `@montersy123/dsh-skill-market`
+ * panel this tab used to embed is retired; nothing here reads a foreign
+ * `main` panel for skills.
  *
  * The Experts tab hosts the expert market, which is the built-in
  * `@deepseek-ai/dsh-client-ui-sdkwork-experts` package's own roster panel: the
@@ -67,8 +67,8 @@ import type {} from '@deepseek-ai/dsh-client-locale/client'
 // Type-only: pulls the sessions/workspaces Context merges (the prompt
 // dispatch's services, provided by the runtime plugin).
 import type {} from '@deepseek-ai/dsh-client-runtime/client'
-import type { IWorkspaces as RuntimeWorkspaces } from '@deepseek-ai/dsh-client-runtime/client'
-import type { IWorkspaces as ApiWorkspaces, WorkspaceId } from '@deepseek-ai/dsh-api-workspace-controller/client'
+import type { WorkspaceId } from '@deepseek-ai/dsh-api-workspace-controller/client'
+import type { SessionId } from '@deepseek-ai/dsh-session/types'
 // Type-only: pulls ctx.env and ctx.iam into this program (the SDKWork host
 // adapter's services).
 import type {} from '@deepseek-ai/dsh-client-ui-sdkwork-env/client'
@@ -99,7 +99,7 @@ import type { ExpertCatalogSyncRemote } from './expertCatalogSync.ts'
 import { startExpertCatalogSync } from './expertCatalogSyncRunner.ts'
 export type { OfficialItem } from './configItems.ts'
 import { MarketsAction, type MarketsActionInjected } from './MarketsAction.tsx'
-import { pluginSettingsPrompt } from './skillPrompts.ts'
+import { pluginSettingsPrompt, skillTryDraft } from './skillPrompts.ts'
 import { MarketsPage, type MarketsPageInjected } from './MarketsPage.tsx'
 import type {
   ExpertRecord, ExpertsCatalogActions, ExpertTeamRecord,
@@ -110,7 +110,6 @@ import { configLedgerSource } from './configItems.ts'
 import { createConfigForms, isServed, namespaceOfEntry } from './settingsForms.ts'
 import { createPluginStore } from './pluginStore.ts'
 import { createPluginNavigation } from './plugin-navigation.ts'
-import { SKILL_MARKET_PANEL_ID } from './skillMarketPanel.ts'
 import { EXPERT_LIBRARY_PANEL_ID } from './expertUsage.ts'
 import { createMcpConnectorPanelSource, MCP_CONNECTOR_PANEL_ID } from './mcpConnectorPanel.ts'
 import { createMcpConnectorBridge } from './connectorBridge.ts'
@@ -133,13 +132,7 @@ export type {
   ExpertRecord, ExpertsCatalogActions, ExpertsCatalogPageProps,
 } from './ExpertsCatalogPage.tsx'
 export type {
-  SkillMarketSurfaceProps,
-} from './SkillMarketSurface.tsx'
-export type {
-  SkillMarketPanel, SkillMarketPanelLedger, SkillMarketPanelSource,
-} from './skillMarketPanel.ts'
-export type {
-  McpConnectorPanel, McpConnectorPanelLedger, McpConnectorPanelSource, McpConnectorWorkspace,
+  McpConnectorPanel, McpConnectorPanelSource, McpConnectorWorkspace,
 } from './mcpConnectorPanel.ts'
 export type {
   McpConnectorBridge, McpConnectorBridgeServices, McpConnectorWorkspaceSnapshot,
@@ -180,24 +173,19 @@ declare module '@deepseek-ai/dsh-client-ui-slots/client' {
 const NS = 'markets'
 
 /** Services required by the Markets mode plugin. */
-export const inject = [
-  'slots', 'locale', 'layout', 'sessions', 'workspaces', 'env', 'iam', 'theme',
-  // The local/installed plugin tabs read this deployment's own plugin tree
+export const inject = ['slots', 'locale', 'layout', 'sessions', 'workspaces', 'env', 'iam', 'theme', // The local/installed plugin tabs read this deployment's own plugin tree
   // through the Host inventory (the same read-only source the Settings
   // plugin-inventory tab uses), so the market is a view over the running
   // application's plugin system rather than a second, divergent roster.
-  'remote', 'remote.pluginInventory',
-  // The roster's per-row switches write through the same manager Remote the
+  'remote', 'remote.pluginInventory', // The roster's per-row switches write through the same manager Remote the
   // upstream Plugins page uses: the profile's desired enablement is persisted
   // and applied to the live tree, and the inventory read above observes the
   // result. The manager Remote mounts whether or not this Host manages a
   // profile; the inventory's `managementAvailable` says which.
-  'remote.pluginManager',
-  // The installed tab's Settings affordance resolves against the namespaces
+  'remote.pluginManager', // The installed tab's Settings affordance resolves against the namespaces
   // the Host actually serves, so a row offers configuration only when this
   // deployment has one for it.
-  'configForms',
-]
+  'configForms', 'sdkworkTokenManager']
 
 /** How long the create/add flows wait for the New Session connect to land a current session. */
 const DISPATCH_TIMEOUT_MS = 15000
@@ -228,6 +216,53 @@ interface ConnectorSessionOpener {
 }
 
 /**
+ * The one Workspace-navigation call the market's "try it" hand-off makes: a
+ * blank conversation whose composer already holds the draft. The capability
+ * belongs to ui-workspace; this composition reads it as an optional service, so
+ * the shape the hand-off needs is stated here instead of importing the whole
+ * navigation contract.
+ */
+interface MarketDraftOpener {
+  /**
+   * Open a blank conversation with `prompt` in its composer, unsent.
+   * @param workspaceId - target Workspace; undefined takes the current one.
+   * @param options - the initial text and how it treats an existing draft.
+   */
+  startSession(
+    workspaceId: WorkspaceId | undefined,
+    options: { readonly prompt: string; readonly whenDraftExists: 'replace' },
+  ): void
+}
+
+/**
+ * The one Workspace-navigation call the create/add flows make: start a fresh
+ * conversation. The capability belongs to ui-workspace; the runtime workspaces
+ * provision this plugin also injects is its read face, which has no
+ * session-flow method.
+ */
+interface MarketSessionStarter {
+  /**
+   * Start (or reuse) a blank conversation and navigate to it.
+   * @param workspaceId - target Workspace; undefined takes the current one.
+   */
+  startSession(workspaceId?: WorkspaceId): void
+}
+
+/**
+ * The Workspace-navigation call that opens a fresh conversation and reports
+ * the session it landed in. The New Session flow may reuse a blank member, so
+ * only this navigation face can name the destination before it opens.
+ */
+interface MarketWorkspaceNavigator {
+  /**
+   * Connect a Workspace and open its conversation.
+   * @param workspaceId - target Workspace.
+   * @param beforeOpen - receives the session the flow created or reused.
+   */
+  openWorkspace(workspaceId: WorkspaceId, beforeOpen?: (sessionId: SessionId) => void): Promise<void>
+}
+
+/**
  * Client plugin body: register the sidebar entry and the market page, each
  * once its slot declaration is on the ledger.
  * @param ctx - client root context.
@@ -250,6 +285,7 @@ export function apply(ctx: ClientContext): void {
     iam: ctx.get('iam') as MarketsHostIamFace,
     locale: ctx.locale,
     theme,
+    tokenManager: ctx.sdkworkTokenManager,
   })
   ctx.effect(() => () => { adapter.dispose() }, 'ui-sdkwork-markets: SDKWork host adapter')
 
@@ -266,6 +302,7 @@ export function apply(ctx: ClientContext): void {
     iam: ctx.get('iam') as ExpertsCreateHostIam,
     locale: ctx.locale,
     theme,
+    tokenManager: ctx.sdkworkTokenManager,
   })
   ctx.effect(() => () => { expertsAdapter.dispose() }, 'ui-sdkwork-markets: SDKWork experts create host adapter')
 
@@ -277,7 +314,7 @@ export function apply(ctx: ClientContext): void {
     adapter: expertsAdapter,
     resolveRemote: () => {
       try {
-        return ctx.get('remote.agencyAgents') as ExpertCatalogSyncRemote | undefined
+        return ctx.get('remote.sdkworkExperts') as ExpertCatalogSyncRemote | undefined
       } catch {
         return undefined
       }
@@ -345,28 +382,40 @@ export function apply(ctx: ClientContext): void {
       ...params,
       locale: params.locale === 'en-US' ? 'en-US' : 'zh-CN',
     }, options),
-    listCollections: (...args) => getAgentsAppSdkClient().ai.expertCollections.list(...args),
+    // The collection endpoint localizes its member labels server-side and names
+    // the same two catalog locales, so the surface's UI locale narrows here too.
+    listCollections: (params, options) => getAgentsAppSdkClient().ai.expertCollections.list({
+      ...params,
+      locale: params.locale === 'en-US' ? 'en-US' : 'zh-CN',
+    }, options),
   }
 
   // "Use this expert" enables the expert in the built-in package and starts a
   // conversation that mentions it. The mention text is the package's own
   // contract (`@<display name>` + a no-break space), so a conversation started
   // here reads exactly like one started from the composer's @ picker.
+  const expertDisplayName = (expert: Pick<ExpertRecord, 'name' | 'nameEn'>): string => {
+    const english = ctx.locale.getSnapshot().active !== 'zh'
+    // A mixed-version deployment may still serve the pre-translation payload.
+    const translated = (expert as { nameEn?: string }).nameEn?.trim() ?? ''
+    if (english) return translated === '' ? expert.name : translated
+    return expert.name.trim() === '' ? translated : expert.name
+  }
   const useExpert = (expert: ExpertRecord): void => {
     void (async () => {
       try {
-        const remote = ctx.get('remote.agencyAgents') as AgencyExpertsRemote | undefined
+        const remote = ctx.get('remote.sdkworkExperts') as AgencyExpertsRemote | undefined
         if (remote !== undefined) await enableExpert(remote, expert.slug)
       } catch (error) {
         console.warn('[markets] could not enable the catalog expert:', error)
       }
-      dispatchPrompt(expertMention(expert.name))
+      dispatchPrompt(expertMention(expertDisplayName(expert)))
     })()
   }
   const useTeam = (team: ExpertTeamRecord): void => {
     void (async () => {
       try {
-        const remote = ctx.get('remote.agencyAgents') as AgencyExpertsRemote | undefined
+        const remote = ctx.get('remote.sdkworkExperts') as AgencyExpertsRemote | undefined
         if (remote !== undefined) await enableTeam(remote, team.teamId)
       } catch (error) {
         console.warn('[markets] could not enable the catalog team:', error)
@@ -386,14 +435,14 @@ export function apply(ctx: ClientContext): void {
   // fabricates a chip nothing owns.
 
   // The MCP connector is the first-party SDKWork MCP connector plugin's own
-  // surface: a keyed `main` panel whose page the plugin's Host half serves at
-  // `/mcp-connector/ui/`. The Connectors tab embeds that page, so the panel's
-  // presence is all this page needs from the ledger — the same live read the
-  // skill market uses, for the same reason: the plugin may activate after this
-  // page, and a profile overlay that disables its row swaps the tab to the
+  // surface: a page its Host half serves at `/mcp-connector/ui/`. The plugin
+  // registers no panel of its own for this page to watch — the Connectors
+  // category is its only surface — so the source asks the Host route whether
+  // the panel is mounted once, and a disabled row leaves the tab on its
   // unavailable notice.
-  const mcpConnectorPanel = createMcpConnectorPanelSource(ctx.slots)
+  const mcpConnectorPanel = createMcpConnectorPanelSource()
   ctx.effect(() => () => { mcpConnectorPanel.dispose() }, 'ui-sdkwork-markets: MCP connector panel')
+
 
   // What the connector panel's page asks its embedding frame for. The
   // Workspace scope comes from the same snapshots this page already reads, and
@@ -424,18 +473,13 @@ export function apply(ctx: ClientContext): void {
     copy: t,
   })
 
-  // The market's content now lives on the Skills tab, so the plugin's own
-  // sidebar row would be a second navigation entry to the same page. The fork
-  // sidebar publishes which panel rows the column draws, and this is where the
-  // embedding surface declares that it owns that panel's navigation. Optional:
-  // a deployment without the fork column (a bare web shell) has no panel list
-  // to filter.
+  // A tab that embeds another package's panel makes that panel's own sidebar
+  // row a second navigation entry to the same page. The fork sidebar publishes
+  // which panel rows the column draws, and this is where the embedding surface
+  // declares which ones it owns. Optional: a deployment without the fork column
+  // (a bare web shell) has no panel list to filter.
   ctx.inject(['sdkworkSidebar'], (scope: ClientContext) => {
-    scope.effect(
-      () => scope.sdkworkSidebar.suppressPanel(SKILL_MARKET_PANEL_ID),
-      'ui-sdkwork-markets: embedded skill market sidebar row',
-    )
-    // The Connectors tab embeds the connector's page the same way, so the
+    // The Connectors tab embeds the connector's page, so the
     // plugin's row is that panel's second entry and the column leaves it out.
     scope.effect(
       () => scope.sdkworkSidebar.suppressPanel(MCP_CONNECTOR_PANEL_ID),
@@ -457,15 +501,52 @@ export function apply(ctx: ClientContext): void {
   // fresh session to become current. The wait is bounded: a connect failure
   // (or no Workspace at all) leaves the frame on the conversation surface where
   // the user can act directly.
-  const openConversation = (): Promise<string | undefined> => {
+  const openConversation = async (): Promise<string | undefined> => {
     ctx.layout.setMode('code')
-    const before = ctx.sessions.list.getSnapshot().current
-    // The workspaces provision carries two faces — the api controller's read
-    // face (the Context merge's type) and the runtime's session-flow face —
-    // so the New Session entry is taken through a narrowing view of the same
-    // provision.
-    const workspaces = ctx.workspaces as ApiWorkspaces & Pick<RuntimeWorkspaces, 'startSession'>
-    workspaces.startSession()
+    const workspaces = ctx.workspaces.list.getSnapshot()
+    const current = ctx.sessions.list.getSnapshot().current
+    const currentWorkspaceId = current === undefined
+      ? undefined
+      : workspaces.items.find(item => item.sessionIds.includes(current))?.workspaceId
+    const workspaceId = currentWorkspaceId ?? workspaces.recentWorkspaceId ?? workspaces.items[0]?.workspaceId
+    // New Session is the Workspace surface's navigation capability, not the
+    // workspaces read face this plugin also injects (that one has no
+    // session-flow method). `openWorkspace` also names the session it reused
+    // or created, which is the only way to pin an expert to the conversation
+    // before the reader types.
+    const navigator = ctx.get('uiWorkspace') as MarketWorkspaceNavigator | undefined
+    if (workspaceId !== undefined && navigator !== undefined && typeof navigator.openWorkspace === 'function') {
+      let landed: SessionId | undefined
+      try {
+        await navigator.openWorkspace(workspaceId, (sessionId) => { landed = sessionId })
+      } catch (error) {
+        console.warn('[markets] could not open the summon conversation:', error)
+        return undefined
+      }
+      if (landed === undefined) return undefined
+      // The navigation may have been superseded; make this summon's
+      // destination current rather than trusting a later selection.
+      try {
+        ctx.sessions.open(landed)
+      } catch (error) {
+        console.warn('[markets] could not select the summon conversation:', error)
+      }
+      return landed
+    }
+    // Fallback for a Workspace surface that predates `openWorkspace`: start
+    // the New Session flow and wait for the session to become current.
+    const before = current
+    const opener = ctx.get('uiWorkspace') as MarketSessionStarter | undefined
+    if (opener !== undefined && typeof opener.startSession === 'function') {
+      opener.startSession()
+    } else {
+      const runtime = ctx.workspaces as { startSession?: () => void } | undefined
+      if (typeof runtime?.startSession !== 'function') {
+        console.warn('[markets] new session skipped: no Workspace session surface')
+        return undefined
+      }
+      runtime.startSession()
+    }
     return new Promise<string | undefined>((resolve) => {
       // finish hoists (a synchronous list tick cannot touch an uninitialized
       // binding); the timer lands before the subscription so any synchronous
@@ -476,10 +557,29 @@ export function apply(ctx: ClientContext): void {
         resolve(value)
       }
       const timer = setTimeout(() => { finish(undefined) }, DISPATCH_TIMEOUT_MS)
-      const unsubscribe = ctx.sessions.list.subscribe(() => {
-        const current = ctx.sessions.list.getSnapshot().current
-        if (current !== undefined && current !== before) finish(current)
-      })
+      // New Session reuses the first reusable blank member, which can be the
+      // session already selected. That reused blank session is the destination
+      // the dispatch must address, so an unchanged current is a result once it
+      // is blank.
+      const destination = (): string | undefined => {
+        const snapshot = ctx.sessions.list.getSnapshot()
+        const current = snapshot.current
+        if (current === undefined) return undefined
+        if (current !== before) return current
+        if (snapshot.byId[current]?.blank === true) return current
+        // Blank sessions are hidden from the list snapshot until their first
+        // prompt, so the mounted session face is the authoritative bit for a
+        // reused blank member.
+        const scope = ctx.sessions.scope(current)
+        const face = scope === undefined ? undefined : ctx.sessions.sessionOf(scope)
+        return face?.getSnapshot().blank === true ? current : undefined
+      }
+      const settle = (): void => {
+        const current = destination()
+        if (current !== undefined) finish(current)
+      }
+      const unsubscribe = ctx.sessions.list.subscribe(settle)
+      settle()
     })
   }
 
@@ -514,7 +614,7 @@ export function apply(ctx: ClientContext): void {
 
   const summonExpert = createSummonExpertAction({
     enable: async (slug) => {
-      const remote = ctx.get('remote.agencyAgents') as AgencyExpertsRemote | undefined
+      const remote = ctx.get('remote.sdkworkExperts') as AgencyExpertsRemote | undefined
       if (remote !== undefined) await enableExpert(remote, slug)
     },
     openConversation,
@@ -567,6 +667,11 @@ export function apply(ctx: ClientContext): void {
         'plugins.detail.actions': { kind: 'list', scope: 'root' },
         'plugins.detail.badge': { kind: 'list', scope: 'root' },
         'plugins.detail.section': { kind: 'list', scope: 'root' },
+        // The Connectors built-in view's seat only. That view declares the tab's
+        // own children (`connectors.actions`, `connectors.custom`) itself: a slot
+        // has exactly one declarer, so declaring them here too fails at
+        // registration with "slot is already declared".
+        'connectors.builtin': { kind: 'single', scope: 'root' },
       },
       inject: (): MarketsPageInjected => ({
         mode: 'markets',
@@ -579,7 +684,9 @@ export function apply(ctx: ClientContext): void {
         onBundleRequestHandled: () => { pluginNavigation.handled() },
         expertsCatalog,
         onUseExpert: useExpert,
-        onSummonExpert: summonExpert,
+        onSummonExpert: (expert) => {
+          summonExpert({ slug: expert.slug, name: expertDisplayName(expert), emoji: expert.emoji })
+        },
         onUseTeam: useTeam,
         mcpConnectorPanel,
         connectorBridge,
@@ -588,8 +695,31 @@ export function apply(ctx: ClientContext): void {
         requestSignIn: () => { adapter.requestSignIn() },
         onSkillAdded: (name) => { skillsToast.report({ kind: 'added', name }) },
         onSkillAddFailed: () => { skillsToast.report({ kind: 'failed' }) },
+        // "Try it" opens a blank conversation with the skill in its composer,
+        // unsent: the reader sees the skill reference in the input box and
+        // finishes the sentence. The literal `/name` is the name the installed
+        // `SKILL.md` registers (`ui-skill`'s onPick uses the same one), and the
+        // Host's pre-step boundary resolves it into the skill's body when the
+        // message is sent — so the page never has to know how a skill is
+        // loaded, only which identity the installed file declares.
+        onTrySkill: (skill, identity) => {
+          const draft = skillTryDraft(t, skill, identity)
+          const opener = ctx.get('uiWorkspace') as MarketDraftOpener | undefined
+          if (opener === undefined) {
+            // A composition without the Workspace surface still gets the request
+            // through: the same text leaves as a sent prompt.
+            dispatchPrompt(draft)
+            return
+          }
+          ctx.layout.setMode('code')
+          opener.startSession(undefined, { prompt: draft, whenDraftExists: 'replace' })
+        },
       }),
     }, MarketsPage)
+    // The entry registers the page itself, never a wrapper: the page owns both
+    // its content and its child seats, and a component between the entry and the
+    // page splits that ownership (packages/client/AGENTS.md, "The SDKWork market
+    // is one surface").
     // The other half of the contract this page took over: `pluginNavigation` is
     // provided beside the declaration and disposed with it, exactly as upstream
     // provided it beside its own page registration, so an upstream consumer

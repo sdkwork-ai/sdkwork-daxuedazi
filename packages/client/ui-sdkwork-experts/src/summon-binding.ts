@@ -15,9 +15,9 @@
  */
 
 /** Service name carrying one deployment's summon pins. */
-export const AGENCY_SUMMON_SERVICE = 'agencyAgentsSummon'
+export const AGENCY_SUMMON_SERVICE = 'sdkworkExpertsSummon'
 
-/** Pinned experts one session may hold; matches `summon_experts`' per-call ceiling. */
+/** Pinned experts one session may hold; matches `sdkwork_summon_experts`' per-call ceiling. */
 export const MAX_SUMMONED_EXPERTS = 8
 
 /** Sessions whose pins are retained before the oldest is dropped. */
@@ -27,8 +27,13 @@ const MAX_PINNED_SESSIONS = 256
 export interface SummonedExpert {
   /** Stable expert slug the roster resolves. */
   slug: string
-  /** Display name the model passes to `summon_expert`; never a slug. */
+  /** Display name the model passes to `sdkwork_summon_expert`; never a slug. */
   name: string
+  /**
+   * The emoji the market card showed for this expert. It is presentation only:
+   * the composer chip draws it, and prompt assembly ignores it.
+   */
+  emoji?: string
 }
 
 /** One session's pin as the Host reports it. */
@@ -50,6 +55,8 @@ export interface SummonBinding {
 const SESSION_ID_PATTERN = /^[\w.:-]{1,128}$/u
 const EXPERT_SLUG_PATTERN = /^[a-z0-9][a-z0-9-]{1,127}$/u
 const EXPERT_NAME_LIMIT = 64
+/** A card avatar is one glyph or a short ZWJ sequence, never a text field. */
+const EXPERT_EMOJI_LIMIT = 16
 
 /**
  * Normalize one expert pin, rejecting anything the roster could not resolve.
@@ -58,12 +65,16 @@ const EXPERT_NAME_LIMIT = 64
  */
 function normalizeExpert(value: unknown): SummonedExpert | undefined {
   if (value === null || typeof value !== 'object') return undefined
-  const candidate = value as { slug?: unknown; name?: unknown }
+  const candidate = value as { slug?: unknown; name?: unknown; emoji?: unknown }
   const slug = typeof candidate.slug === 'string' ? candidate.slug.trim() : ''
   const name = typeof candidate.name === 'string' ? candidate.name.trim() : ''
   if (!EXPERT_SLUG_PATTERN.test(slug) || name === '') return undefined
   if (Array.from(name).length > EXPERT_NAME_LIMIT) return undefined
-  return { slug, name }
+  const emojiCandidate = typeof candidate.emoji === 'string' ? candidate.emoji.trim() : ''
+  const emoji = emojiCandidate !== '' && Array.from(emojiCandidate).length <= EXPERT_EMOJI_LIMIT
+    ? emojiCandidate
+    : undefined
+  return emoji === undefined ? { slug, name } : { slug, name, emoji }
 }
 
 /**
@@ -131,7 +142,7 @@ export function createSummonBinding(): SummonBinding {
 export function summonBindingText(experts: readonly SummonedExpert[]): string {
   if (experts.length === 0) return ''
   const names = experts.map(expert => expert.name).join(', ')
-  const tool = experts.length === 1 ? 'summon_expert' : 'summon_experts'
+  const tool = experts.length === 1 ? 'sdkwork_summon_expert' : 'sdkwork_summon_experts'
   return '## Summoned expert for this conversation\n'
     + `The user summoned ${names} from the expert market as a standing assignment for this conversation, and the composer shows it as a removable chip beside the permission control. `
     + `Delegate every task-bearing user message to ${names} with ${tool}: pass the user's goal, constraints and file paths as a short brief, and let the expert read the files and produce the work. `

@@ -21,11 +21,8 @@
 import type { AppRoutingModelGroupDefault } from '@sdkwork/cloudrouter-app-sdk'
 import { createClient as createAppClient } from '@sdkwork/cloudrouter-app-sdk'
 import { createClient as createOpenClient } from '@sdkwork/cloudrouter-open-sdk'
+import type { AuthTokenManager } from '@sdkwork/sdk-common'
 import { createSnapshotStore, type SnapshotStore } from '@deepseek-ai/dsh-client-store'
-import {
-  getSdkworkGlobalTokenManager,
-  syncSdkworkGlobalTokenManager,
-} from '@deepseek-ai/dsh-client-ui-sdkwork-iam/sdkwork-global-token-manager'
 
 /** Provider route whose models carry account-group (price-group) pools. */
 export const BIRDCODER_PROVIDER = 'birdcoder'
@@ -39,6 +36,13 @@ export interface PriceGroupOption {
   readonly code: string
   /** Operator-authored group name. */
   readonly name: string
+  /**
+   * The group's sale multiplier ("倍率") as the open-api spells it — what a
+   * caller on this group pays relative to the catalog price, `1.00` being list
+   * price. Null when the catalog did not send one, so the row can fall back to
+   * the list-price caption instead of inventing a number.
+   */
+  readonly multiplier: string | null
   /** Whether the account level declares this group as its default. */
   readonly isDefault: boolean
   /** Whether this group is the caller's effective default for the model. */
@@ -99,8 +103,14 @@ export interface PriceGroupApi {
 export interface ModelPriceGroupServiceOptions {
   env: PriceGroupEnvironment
   iam: PriceGroupIam
+  /**
+   * The SDKWork credential transport, handed in by the plugin from
+   * `ctx.sdkworkTokenManager`. Reading it by runtime-importing `ui-sdkwork-iam`
+   * is what the client-bundle purity gate rejects.
+   */
+  tokenManager: AuthTokenManager
   /** Transport factory; defaults to the generated CloudRouter app client. */
-  createApi?: (env: PriceGroupEnvironment, iam: PriceGroupIam) => PriceGroupApi
+  createApi?: (env: PriceGroupEnvironment, iam: PriceGroupIam, tokenManager: AuthTokenManager) => PriceGroupApi
 }
 
 const IDLE: PriceGroupState = {
@@ -137,14 +147,14 @@ export function vendorCodeOf(model: string): string {
 export function createCloudRouterPriceGroupApi(
   env: PriceGroupEnvironment,
   iam: PriceGroupIam,
+  tokenManager: AuthTokenManager,
 ): PriceGroupApi {
   const origin = env.apiBaseUrl().trim().replace(/\/+$/u, '')
   if (origin === '') throw new Error('the SDKWork gateway origin is not configured')
-  syncSdkworkGlobalTokenManager(iam.controller.getState().session, env.accessToken())
   const common = {
     baseUrl: origin,
     platform: 'pc',
-    tokenManager: getSdkworkGlobalTokenManager(),
+    tokenManager,
   } as const
   const app = createAppClient(common)
   const open = createOpenClient(common)
@@ -154,6 +164,7 @@ export function createCloudRouterPriceGroupApi(
       return (list.data ?? []).map(group => ({
         code: group.code,
         name: group.name === '' ? group.code : group.name,
+        multiplier: normalizeMultiplier(group.saleMultiplier),
         isDefault: false,
         selected:  group.defaultForModel,
       }))
@@ -186,6 +197,63 @@ export function pinnedGroupOf(
 ): string | null {
   const rule = defaults.find(entry => entry.scope === 'model' && entry.model === model)
   return rule === undefined || rule.accountGroupCode === '' ? null : rule.accountGroupCode
+}
+
+/**
+ * Read a 倍率 off the open-api row, rejecting anything that is not a plain
+ * positive number so a malformed catalog row degrades to "no multiplier"
+ * instead of printing something nonsensical next to a group name.
+ * @param raw - the `saleMultiplier` the open-api sent, when it sent one.
+ * @returns the number as written, or null.
+ */
+export function normalizeMultiplier(raw: string | undefined): string | null {
+  const text = raw?.trim() ?? ''
+  if (text === '' || !/^\d+(?:\.\d+)?$/u.test(text)) return null
+  return Number(text) > 0 ? text : null
+}
+
+/**
+ * The 倍率 caption shown beside a group name.
+ *
+ * One decimal is the convention the console uses for the same number (`×1.0`,
+ * `×1.5`), and it is what the person comparing groups needs: a trailing
+ * hundredths digit is noise when the choice is between `×1.0` and `×1.5`.
+ * @param multiplier - a value from {@link PriceGroupOption.multiplier}.
+ * @returns the caption, or null when there is no usable multiplier.
+ */
+export function multiplierLabel(multiplier: string | null): string | null {
+  if (multiplier === null) return null
+  const value = Number(multiplier)
+  if (!Number.isFinite(value) || value <= 0) return null
+  return `×${value.toFixed(1)}`
+}
+
+/**
+ * The 倍率 of the group a model routes to when it follows its account default,
+ * i.e. the group the "follow the default" row stands for.
+ * @param state - loaded price-group state.
+ * @returns the caption, or null when no group is marked as the effective one.
+ */
+export function inheritedMultiplierLabel(state: PriceGroupState): string | null {
+  if (state.status !== 'ready') return null
+  const effective = state.groups.find(group => group.selected)
+    ?? state.groups.find(group => group.isDefault)
+  return multiplierLabel(effective?.multiplier ?? null)
+}
+
+/**
+ * The 倍率 of whichever group the model actually routes to: the pinned group
+ * when the person chose one, otherwise the group the account default resolves
+ * to. Used by the summary row, which describes the effective choice rather
+ * than any single list entry.
+ * @param state - loaded price-group state.
+ * @returns the caption, or null before the groups are known.
+ */
+export function effectiveMultiplierLabel(state: PriceGroupState): string | null {
+  if (state.status !== 'ready') return null
+  if (state.pinned === null) return inheritedMultiplierLabel(state)
+  const pinned = state.groups.find(group => group.code === state.pinned)
+  return multiplierLabel(pinned?.multiplier ?? null)
 }
 
 /**
@@ -280,7 +348,11 @@ export class ModelPriceGroupService {
   }
 
   #api(): PriceGroupApi {
-    return (this.#options.createApi ?? createCloudRouterPriceGroupApi)(this.#options.env, this.#options.iam)
+    return (this.#options.createApi ?? createCloudRouterPriceGroupApi)(
+      this.#options.env,
+      this.#options.iam,
+      this.#options.tokenManager,
+    )
   }
 
   async #load(model: string): Promise<PriceGroupState | undefined> {

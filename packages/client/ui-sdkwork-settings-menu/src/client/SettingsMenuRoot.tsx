@@ -5,11 +5,11 @@
  * hover/focus/click: a header row with the account identity, the account
  * group (the usage card, the Token Plan wallet card, a sign-in row while a
  * provider advertises one, membership/points rows when the account provider
- * publishes them), the feature group (settings →
- * panel, appearance → theme submenu), the desktop shell group (desktop plugins
- * → plugin manager window, check-for-updates → desktop updater, quit) migrated
- * from the native application menu the shell hides on Windows/Linux, and the
- * pinned sign-out footer row.
+ * publishes them), the settings destination and the 偏好与支持 family
+ * (appearance → theme submenu, About when available), the desktop shell group
+ * (desktop plugins → plugin manager window, check-for-updates → desktop
+ * updater, quit) migrated from the native application menu the shell hides on
+ * Windows/Linux, and the pinned sign-out footer row.
  *
  * The SDKWork cloud-console surfaces are deliberately absent from this
  * popover: 公众号账号, 小程序账号, 域名管理, 证书管理, 我的应用部署, and
@@ -20,7 +20,9 @@
  * whose grant is missing throws `SlotOwnershipError` and takes the whole
  * `mode.rail.settings` entry down, so the seat table is the runtime permission
  * for those plugins, not an entry list. Bringing an entry back is therefore a
- * row plus its host slot here, not a contract change.
+ * row plus its host slot here, not a contract change. The upstream 账号与平台
+ * and 业务与部署 families are consequently not mounted: every child they could
+ * contain is hidden, and an empty family must not be painted.
  *
  * The 角色与兴趣 persona row is absent for the same product reason: this build
  * keeps the picker to its first-run gate, so the popover offers no entry for
@@ -29,11 +31,16 @@
  * row means restoring its injected share (the `persona` hook and
  * `openPersona`) together with the row, not rebuilding the feature.
  *
- * Modal open state, active section id, and menu open state are component-local
- * viewing state; the onboarding coordinator mounts exactly one ordered
- * registrant while the sessions-derived empty-Hero fact is active. Visible
- * dialog chrome belongs to the step, so a mounted-but-deciding step paints
- * nothing here.
+ * The wallet card's top-up action opens the points purchase modal the
+ * token-plan plugin contributes through `settings.pointsRecharge`; it is a
+ * seat of its own because the popover unmounts its content on close and a
+ * payment surface must outlive it.
+ * Modal open state, active section id, and the provider row a deep link asks
+ * the section to reveal live in the declared store; the popover's own open
+ * state stays component-local viewing state. The onboarding coordinator mounts
+ * exactly one ordered registrant while the sessions-derived empty-Hero fact is
+ * active. Visible dialog chrome belongs to the step, so a mounted-but-deciding
+ * step paints nothing here.
  */
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import clsx from 'clsx'
@@ -41,13 +48,13 @@ import {
   IconAgentPresetOutlineRegular, IconCloseOutlineRegular, IconDarkOutlineRegular,
   IconDataOutlineRegular, IconFollowsystemOutlineRegular, IconInfoOutlineRegular,
   IconLightOutlineRegular, IconPanelLeftOutlineRegular, IconPersonalizationOutlineRegular,
-  IconRefreshOutlineRegular, IconSettingsOutlineRegular, IconSkillOutlineRegular,
-  IconUserOutlineRegular,
+  IconQuestionOutlineRegular, IconRefreshOutlineRegular, IconSettingsOutlineRegular,
+  IconSkillOutlineRegular, IconUserOutlineRegular,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { IconCoinOutline16, IconCrownOutline16, IconLogoutOutline14, IconPowerOutline14 } from './sdkwork-icons.tsx'
 import { IconCheckOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import { SubmenuMenu } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { MenuEntry } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { MENU_FLYOUT_WIDTH, SubmenuMenu } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import type { MenuEntry, SubmenuEntry } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { SettingsMenuRootComponentProps, SettingsSectionRow } from './shell-contract.ts'
 import css from './SettingsMenuRoot.module.css'
 
@@ -58,6 +65,9 @@ function navIcon(id: string) {
   if (id === 'about') return <IconInfoOutlineRegular className={css.navIcon} size={16} />
   // The sidebar's own page (`ui-sdkwork-sidebar`) draws the column's glyph.
   if (id === 'sidebar-layout') return <IconPanelLeftOutlineRegular className={css.navIcon} size={16} />
+  // The account's own page (`ui-sdkwork-profile`): the person glyph matches
+  // the identity row the popover shows for the same account.
+  if (id === 'profile') return <IconUserOutlineRegular className={css.navIcon} size={16} />
   if (id === 'models') return <IconDataOutlineRegular className={css.navIcon} size={16} />
   // The Token Plan plugin's plan/points page: same coin glyph as the wallet
   // card so the settings row and the account summary agree.
@@ -161,12 +171,18 @@ export function SettingsMenuRoot(props: SettingsMenuRootComponentProps) {
     useStore, actions,
   } = props
   const [menuOpen, setMenuOpen] = useState(false)
+  const [pointsRechargeOpen, setPointsRechargeOpen] = useState(false)
   const [completedOnboarding, setCompletedOnboarding] = useState<ReadonlySet<string>>(() => new Set())
   // Dialog visibility, the active section, and the row a deep link asked to
   // reveal live in the declared store: a surface outside the rail opens the
   // same dialog through `ctx.settingsMenu`.
   const { dialogOpen, activeId, focusProvider } = useStore(state => state)
   const close = actions.close
+  const closePointsRecharge = useCallback(() => { setPointsRechargeOpen(false) }, [])
+  // The wallet card requests the purchase modal and dismisses the menu itself
+  // (the `close` contract above), so this stays a pure visibility write: the
+  // modal lives outside the popover and keeps rendering after the menu unmounts.
+  const openPointsRecharge = useCallback(() => { setPointsRechargeOpen(true) }, [])
   const openSection = useCallback((id: string) => { actions.openSection(id) }, [actions])
 
   const rows = useSections(s => s)
@@ -196,11 +212,12 @@ export function SettingsMenuRoot(props: SettingsMenuRootComponentProps) {
   // The account group carries the sign-in row while a provider advertises one
   // and the membership/points rows a signed-in provider publishes; the
   // anonymous default renders the settings/feature group directly. The
-  // command list is the product menu: settings, appearance, and the desktop
-  // shell group — no cloud-console administration rows and no persona row (see
-  // the header note: their seats stay declared, their entries do not ship).
-  const items = useMemo<readonly MenuEntry[]>(() => {
-    const entries: MenuEntry[] = []
+  // command list is the product menu: settings, appearance/About under the
+  // support family, and the desktop shell group — no cloud-console
+  // administration rows, no help/feedback rows, and no persona row (see the
+  // header note: their seats stay declared, their entries do not ship).
+  const items = useMemo<readonly SubmenuEntry[]>(() => {
+    const entries: SubmenuEntry[] = []
     if (account.signedIn && account.username !== undefined) {
       entries.push({ type: 'label', id: 'account-identity', text: account.username })
     }
@@ -216,13 +233,16 @@ export function SettingsMenuRoot(props: SettingsMenuRootComponentProps) {
       node: renderSlot('settings.menu.account', { close: closeMenu }),
     })
     // The wallet card sits immediately after the usage card: the same account
-    // group answers "what did I spend" and "what do I have left", and its
-    // upgrade/top-up actions leave for the Token Plan surface through the same
-    // `close` contract. Absent without the token-plan feature mounted.
+    // group answers "what did I spend" and "what do I have left". Its upgrade
+    // action leaves for the Token Plan surface through the same `close`
+    // contract; its top-up action closes the menu through `close` too and then
+    // asks the shell for the purchase modal, which is why the seat carries
+    // `openPointsRecharge` on top of `close`. Absent without the token-plan
+    // feature mounted.
     entries.push({
       type: 'block',
       id: 'account-plan',
-      node: renderSlot('settings.menu.plan', { close: closeMenu }),
+      node: renderSlot('settings.menu.plan', { close: closeMenu, openPointsRecharge }),
     })
     if (!account.signedIn && account.signInAvailable === true) {
       entries.push({ id: 'sign-in', label: t('menu.signIn'), icon: <IconUserOutlineRegular size={14} /> })
@@ -234,46 +254,58 @@ export function SettingsMenuRoot(props: SettingsMenuRootComponentProps) {
       entries.push({ id: 'points', label: t('menu.points'), icon: <IconCoinOutline16 size={16} /> })
     }
     if (entries.length > 0) entries.push({ type: 'separator', id: 'account-separator' })
+    // Settings stays a flat destination. Upstream's account/platform and
+    // business/deployment families are omitted because all their children are
+    // hidden console administration rows; only the non-empty preference family
+    // is adopted below.
     entries.push({ id: 'settings', label: t('menu.settings'), icon: <IconSettingsOutlineRegular size={14} /> })
-    entries.push({
-      id: 'appearance',
-      label: t('menu.appearance'),
-      icon: <IconLightOutlineRegular size={16} />,
-      submenu: [
-        {
-          id: 'light',
-          label: t('menu.appearance.light'),
-          icon: theme.preference === 'light'
-            ? <><IconLightOutlineRegular size={16} /><IconCheckOutlineRegular className={css.check} size={14} /></>
-            : <IconLightOutlineRegular size={16} />,
-        },
-        {
-          id: 'dark',
-          label: t('menu.appearance.dark'),
-          icon: theme.preference === 'dark'
-            ? <><IconDarkOutlineRegular size={16} /><IconCheckOutlineRegular className={css.check} size={14} /></>
-            : <IconDarkOutlineRegular size={16} />,
-        },
-        {
-          id: 'system',
-          label: t('menu.appearance.system'),
-          icon: theme.preference === 'system'
-            ? <><IconFollowsystemOutlineRegular size={16} /><IconCheckOutlineRegular className={css.check} size={14} /></>
-            : <IconFollowsystemOutlineRegular size={16} />,
-        },
-      ],
-    })
+    // 偏好与支持: appearance and, when mounted, About. Help and feedback stay
+    // absent in this fork, so neither is rebuilt merely to fill the family.
+    // The appearance choices are a third level under this family, which the
+    // flyout opens on hover the same way it opens any other child.
+    const support: MenuEntry[] = [
+      {
+        id: 'appearance',
+        label: t('menu.appearance'),
+        icon: <IconLightOutlineRegular size={16} />,
+        submenu: [
+          {
+            id: 'light',
+            label: t('menu.appearance.light'),
+            icon: theme.preference === 'light'
+              ? <><IconLightOutlineRegular size={16} /><IconCheckOutlineRegular className={css.check} size={14} /></>
+              : <IconLightOutlineRegular size={16} />,
+          },
+          {
+            id: 'dark',
+            label: t('menu.appearance.dark'),
+            icon: theme.preference === 'dark'
+              ? <><IconDarkOutlineRegular size={16} /><IconCheckOutlineRegular className={css.check} size={14} /></>
+              : <IconDarkOutlineRegular size={16} />,
+          },
+          {
+            id: 'system',
+            label: t('menu.appearance.system'),
+            icon: theme.preference === 'system'
+              ? <><IconFollowsystemOutlineRegular size={16} /><IconCheckOutlineRegular className={css.check} size={14} /></>
+              : <IconFollowsystemOutlineRegular size={16} />,
+          },
+        ],
+      },
+    ]
     // The desktop application menu's About command in the web surface: the row
     // opens the same About dialog ui-sdkwork-about seats on the shell overlay
     // layer, so the settings page and the app menu share one design. Absent
     // without the plugin.
     if (aboutAvailable) {
-      entries.push({ id: 'about', label: t('menu.about'), icon: <IconInfoOutlineRegular size={16} /> })
+      support.push({ id: 'about', label: t('menu.about'), icon: <IconInfoOutlineRegular size={16} /> })
     }
+    entries.push({ id: 'support', label: t('menu.support'), icon: <IconQuestionOutlineRegular size={16} />, submenu: support })
     // The desktop shell group: the entries the native application menu owned
     // before the shell dropped its menu bar (Windows/Linux). Each row is
     // gated on its bridge face, so web compositions render neither the rows
-    // nor the group separator.
+    // nor the group separator. They stay flat: the group is short, and the
+    // updater and quit are one-click commands rather than destinations.
     if (updatesAvailable || desktopPluginsAvailable || quitAvailable) {
       entries.push({ type: 'separator', id: 'desktop-separator' })
     }
@@ -294,7 +326,7 @@ export function SettingsMenuRoot(props: SettingsMenuRootComponentProps) {
     return entries
   }, [
     account.membership, account.points, account.signInAvailable, account.signedIn, account.username,
-    t, renderSlot, closeMenu, aboutAvailable,
+    aboutAvailable, theme.preference, t, renderSlot, closeMenu, openPointsRecharge,
     updatesAvailable, desktopPluginsAvailable, desktopPluginsUsable, quitAvailable,
   ])
 
@@ -356,9 +388,19 @@ export function SettingsMenuRoot(props: SettingsMenuRootComponentProps) {
         footer={footer}
         selectedIds={[theme.preference]}
         onSelect={onSelect}
-        onClose={() => { setMenuOpen(false) }}
+        onClose={closeMenu}
+        // The card's own width stays with the shell stylesheet; only the
+        // family cards a row opens get a fixed narrow width, so a card holding
+        // two short destinations is not as wide as the account card above it.
+        submenuWidth={MENU_FLYOUT_WIDTH}
         listClassName={css.menuPanel}
       />
+      {/* The points purchase modal is the wallet card's own wider surface: the
+          card closes the menu and asks for it, and it lives here so a settled
+          payment order keeps rendering after the popover is gone. Render it
+          ahead of the settings panel so the panel, when both are open, stays
+          the last-mounted dialog. */}
+      {renderSlot('settings.pointsRecharge', { open: pointsRechargeOpen, onClose: closePointsRecharge })}
       {dialogOpen && (
         <SettingsPanel
           rows={rows}

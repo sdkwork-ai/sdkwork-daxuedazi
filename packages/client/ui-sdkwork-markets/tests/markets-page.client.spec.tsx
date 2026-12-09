@@ -2,7 +2,7 @@
 /**
  * Markets page spec: the page is public — it renders its catalog chrome
  * without any IAM gate face — the header renders the four market categories
- * with Plugins selected first plus the per-category search field, the storefront
+ * with Experts selected first plus the per-category search field, the storefront
  * categories land on their cloud catalog (Skills and Connectors lead their chip
  * rows with it; Experts is that catalog), the Plugins tab lands on the community
  * SDKWork Plugins catalog, the Plugins tab carries
@@ -49,22 +49,36 @@ vi.mock('../src/client/marketsHost.ts', async () => {
         Market surface {page} {t(`panel.${page}.empty`)}
       </div>
     ),
-    // The catalog double stands in for the real panel: it obeys the page's
-    // installed filter, publishes the count the header chip reads, and reports
-    // its own filtering so the page contract can be asserted without the SDK.
-    SkillsCatalogSurface: ({ searchQuery, t, installedOnly, onInstalledCountChange }: {
+    // The catalog double stands in for the real panel: it takes the header's
+    // search query, publishes the count the header chip reads, and takes the
+    // import request the header's add menu raises, so the page contract can be
+    // asserted without the SDK.
+    SkillsCatalogSurface: ({
+      searchQuery, importRequest, installedOpen, onCloseInstalled, t, onInstalledCountChange, onFavoriteCountChange,
+      favoritesOnly,
+    }: {
       searchQuery?: string
+      importRequest?: number
+      installedOpen?: boolean
+      onCloseInstalled?: () => void
       t: (key: string) => string
-      installedOnly: boolean
       onInstalledCountChange: (count: number) => void
+      onFavoriteCountChange?: (count: number) => void
+      favoritesOnly?: boolean
     }) => (
       <div
         data-testid="markets-app-skills"
-        data-installed-only={installedOnly ? 'true' : 'false'}
+        data-import-request={String(importRequest ?? 0)}
+        data-installed-open={String(installedOpen ?? false)}
+        data-favorites-only={String(favoritesOnly ?? false)}
         {...(searchQuery === undefined ? {} : { 'data-search-query': searchQuery })}
       >
         Market surface skills {t('panel.skills.empty')}
         <button type="button" onClick={() => { onInstalledCountChange(3) }}>catalog.report.installed</button>
+        <button type="button" onClick={() => { onFavoriteCountChange?.(2) }}>catalog.report.favorites</button>
+        {installedOpen === true && onCloseInstalled !== undefined && (
+          <button type="button" onClick={onCloseInstalled}>catalog.back.market</button>
+        )}
       </div>
     ),
     // The cloud expert catalog double stands in for the real page: it renders
@@ -540,8 +554,15 @@ function page(options: {
   translate?: MarketsPageProps['t']
   /** The store read the market gate branches on. A ready read by default. */
   read?: PluginReadState
-  /** Leave the new SDKWork market page open instead of entering plugin management. */
+  /** Leave the Plugins tab on the new SDKWork market view instead of entering plugin management. */
   startOnMarketplace?: boolean
+  /** Stay on the page's own landing tab (Experts) instead of entering the Plugins surface. */
+  onLanding?: boolean
+  /**
+   * Whether the host holds a usable user session. True by default: the
+   * catalogs mount. A signed-out build renders the sign-in face instead.
+   */
+  authenticated?: boolean
   /**
    * Whether the MCP connector plugin registered its panel. True by default for
    * the same reason: the Connectors tab frames the page that plugin serves, and
@@ -563,7 +584,10 @@ function page(options: {
       mode="markets"
       t={options.translate ?? t}
       dispatchPrompt={dispatchPrompt}
-      useHostSnapshot={bindSnapshotSelector(createSnapshotStore(hostSnapshot))}
+      useHostSnapshot={bindSnapshotSelector(createSnapshotStore({
+        ...hostSnapshot,
+        authenticated: options.authenticated ?? true,
+      }))}
       skillsCatalog={skillsCatalog}
       requestSignIn={requestSignIn}
       onSkillAdded={onSkillAdded}
@@ -617,9 +641,17 @@ function page(options: {
       }}
     />,
   )
-  if (!options.startOnMarketplace) {
-    fireEvent.click(view.getByRole('button', { name: 'manage.plugins' }))
-    clickPluginSubTab(view, 'official')
+  // The page lands on Experts; this suite's subject is the Plugins surface, so
+  // every case enters it first. A case that says `onLanding` stays where the
+  // page put itself.
+  if (options.onLanding !== true) {
+    const pluginsTab = view.container.querySelector<HTMLElement>('[data-market-tab="plugins"]')
+    if (pluginsTab === null) throw new Error('the category row drew no Plugins tab')
+    fireEvent.click(pluginsTab)
+    if (!options.startOnMarketplace) {
+      fireEvent.click(view.getByRole('button', { name: 'manage.plugins' }))
+      clickPluginSubTab(view, 'official')
+    }
   }
   return view
 }
@@ -640,6 +672,36 @@ function clickTab(view: ReturnType<typeof page>, name: string): void {
 function clickPluginSubTab(view: ReturnType<typeof page>, id: 'market' | 'official' | 'installed'): void {
   const chip = view.container.querySelector(`[data-plugin-subtab="${id}"]`) as HTMLElement
   fireEvent.click(chip)
+}
+
+/** The connector panel's frame, when the Connectors tab drew one. */
+function connectorFrameOf(view: ReturnType<typeof page>): HTMLIFrameElement {
+  const frame = view.container.querySelector<HTMLIFrameElement>('[data-mcp-connector-frame]')
+  if (frame === null) throw new Error('the page drew no connector frame')
+  return frame
+}
+
+/** The box the connector surface fills, so a case can see it step aside. */
+function connectorFrameHostOf(view: ReturnType<typeof page>): HTMLElement {
+  const host = view.container.querySelector<HTMLElement>('[data-connector-frame-host]')
+  if (host === null) throw new Error('the page drew no connector frame host')
+  return host
+}
+
+/**
+ * Post one state report to the page as the framed connector page would.
+ * @param view - the rendered page.
+ * @param state - the report's members beyond its message type.
+ */
+function reportConnectorState(view: ReturnType<typeof page>, state: Record<string, unknown>): void {
+  const frame = connectorFrameOf(view)
+  act(() => {
+    window.dispatchEvent(new MessageEvent('message', {
+      data: { type: 'mcp-connector:host-state', ...state },
+      origin: window.location.origin,
+      source: frame.contentWindow,
+    }))
+  })
 }
 
 /** Click one Experts sub-tab chip by its data-expert-subtab id. */
@@ -672,7 +734,7 @@ function rowOf(view: ReturnType<typeof page>, tail: string): HTMLElement {
 }
 
 describe('MarketsPage', () => {
-  it('keeps the shared four-category tabs on the plugin catalog landing', () => {
+  it('keeps the shared four-category tabs in product order on the Experts landing', () => {
     const labels: Record<string, string> = {
       'tab.plugins': '插件',
       'tab.experts': '专家',
@@ -680,27 +742,38 @@ describe('MarketsPage', () => {
       'tab.connectors': '连接器',
     }
     const view = page({
-      startOnMarketplace: true,
+      onLanding: true,
       translate: ((key: string) => labels[key] ?? key),
     })
     expect(view.container.querySelector('[data-mode-page="markets"]')).not.toBeNull()
+    // Experts leads the row and is the page's landing tab: the Plugins
+    // marketplace is one tab away, not the first screen.
+    expect(view.getByTestId('markets-app-experts')).toBeTruthy()
+    expect(view.container.querySelector('[data-sdkwork-marketplace]')).toBeNull()
+    const tabList = view.getByRole('tablist', { name: 'tabs.label' })
+    const tabs = Array.from(tabList.querySelectorAll<HTMLElement>('[role="tab"]'))
+    expect(tabs.map(tab => tab.textContent)).toEqual(['专家', '技能', '插件', '连接器'])
+    expect(tabs.map(tab => tab.getAttribute('aria-selected'))).toEqual(['true', 'false', 'false', 'false'])
+    // The header draws the landing category's own tools.
+    expect(view.getByRole('searchbox', { name: 'search.experts' })).not.toBeNull()
+    expect(view.getByRole('button', { name: 'mine.experts' })).not.toBeNull()
+
+    fireEvent.keyDown(tabs[0], { key: 'ArrowRight' })
+    expect(tabs[1].getAttribute('aria-selected')).toBe('true')
+    expect(document.activeElement).toBe(tabs[1])
+  })
+
+  it('keeps the Plugins tab on the shared category row, not a toolbar of its own', () => {
+    const view = page({ startOnMarketplace: true })
     expect(view.container.querySelector('[data-sdkwork-marketplace]')).not.toBeNull()
     expect(view.container.querySelector('[data-plugin-market]')).not.toBeNull()
     expect(view.container.querySelector('[data-markets-tab]')).toBeNull()
-    const tabList = view.getByRole('tablist', { name: 'tabs.label' })
-    const tabs = Array.from(tabList.querySelectorAll<HTMLElement>('[role="tab"]'))
-    expect(tabs.map(tab => tab.textContent)).toEqual(['插件', '专家', '技能', '连接器'])
-    expect(tabs.map(tab => tab.getAttribute('aria-selected'))).toEqual(['true', 'false', 'false', 'false'])
     expect(view.getByRole('searchbox', { name: 'search.market' })).not.toBeNull()
     // The catalog draws no toolbar of its own: the row above owns the search
     // and the Manage / Add pair, exactly as it does for the other categories.
     expect(view.container.querySelector('[data-market-toolbar]')).toBeNull()
     expect(view.getByRole('button', { name: 'manage.plugins' })).not.toBeNull()
     expect(view.getByRole('button', { name: 'add.aria' })).not.toBeNull()
-
-    fireEvent.keyDown(tabs[0], { key: 'ArrowRight' })
-    expect(tabs[1].getAttribute('aria-selected')).toBe('true')
-    expect(document.activeElement).toBe(tabs[1])
   })
 
   it('routes marketplace navigation to the existing Skills and Experts pages', () => {
@@ -751,15 +824,17 @@ describe('MarketsPage', () => {
     expect(view.queryByRole('button', { name: 'mine.skills' })).toBeNull()
 
     clickTab(view, 'tab.connectors')
-    // The Connectors tab is one surface: the connector panel itself, framed in
-    // place. Its toolbar lives in this header row (the Skills arrangement): the
-    // three views with their counts, the search field and the add action.
-    expect(view.container.querySelector('[data-mcp-connector-embedded]')).not.toBeNull()
-    expect(view.container.querySelector('[data-mcp-connector-frame]')).not.toBeNull()
-    expect(view.getByRole('searchbox', { name: 'search.connectors' }).getAttribute('placeholder'))
-      .toBe('search.connectors')
-    expect(view.container.querySelector('[data-markets-add="connectors"]')).not.toBeNull()
+    // The Connectors row is the page's whole chrome: the three connector views,
+    // the search field the page obeys, and the add and refresh actions, with the
+    // framed page's own copies hidden behind the host toolbar.
+    expect(view.container.querySelector('[data-connector-view]')?.getAttribute('data-connector-view')).toBe('market')
     expect(view.container.querySelectorAll('[data-connector-view]')).toHaveLength(3)
+    expect(view.getByRole('searchbox', { name: 'search.connectors' })).not.toBeNull()
+    expect(view.container.querySelector('[data-markets-add="connectors"]')).not.toBeNull()
+    expect(view.container.querySelector('[data-connector-refresh]')).not.toBeNull()
+    // The official connectors are the rail's local category, not a view.
+    expect(view.container.querySelector('[data-connector-category="official"]')).not.toBeNull()
+    expect(view.queryByText('connectors.builtin:root')).toBeNull()
     expect(view.queryByRole('button', { name: 'mine.connectors' })).toBeNull()
     // The skills filter and add belong to the skills row, not to every category.
     expect(view.container.querySelector('[data-skills-installed]')).toBeNull()
@@ -777,7 +852,7 @@ describe('MarketsPage', () => {
     expect(view.container.querySelector('[data-markets-tab]')).toBeNull()
   })
 
-  it('drives the skills installed filter and its count from the header chip', () => {
+  it('shows the skills installed count in the header and opens the installed page from it', () => {
     const view = page()
     clickTab(view, 'tab.skills')
     const chip = view.container.querySelector('[data-skills-installed]') as HTMLElement
@@ -786,20 +861,77 @@ describe('MarketsPage', () => {
     expect(chip.textContent).toContain(spelled('skills.catalog.installedCount', '0'))
     fireEvent.click(view.getByRole('button', { name: 'catalog.report.installed' }))
     expect(chip.textContent).toContain(spelled('skills.catalog.installedCount', '3'))
+    // It is a route into the installed shelf, not a filter: pressing it must
+    // not narrow the catalog, or the records a person installs from would
+    // disappear.
+    expect(chip.tagName).toBe('BUTTON')
+    expect(chip.getAttribute('aria-pressed')).toBeNull()
+    expect(chip.getAttribute('aria-label')).toBe('skills.installed.open')
 
-    const surface = view.getByTestId('markets-app-skills')
-    expect(surface.getAttribute('data-installed-only')).toBe('false')
+    // The press opens the shelf, which is a page of its own: the category row
+    // and its tools step aside, and the shelf's back control is the only exit.
+    const catalog = view.getByTestId('markets-app-skills')
+    const header = view.container.querySelector('[data-markets-header]') as HTMLElement
+    expect(catalog.getAttribute('data-installed-open')).toBe('false')
+    expect(header.hasAttribute('hidden')).toBe(false)
+    fireEvent.click(chip)
+    expect(catalog.getAttribute('data-installed-open')).toBe('true')
+    expect(header.hasAttribute('hidden')).toBe(true)
+    // Leaving the shelf restores the row — and the tab it was on.
+    fireEvent.click(view.getByRole('button', { name: 'catalog.back.market' }))
+    expect(catalog.getAttribute('data-installed-open')).toBe('false')
+    expect(header.hasAttribute('hidden')).toBe(false)
+    expect(view.getByRole('tab', { name: 'tab.skills' }).getAttribute('aria-selected')).toBe('true')
+  })
+
+  it('keeps the category row when a signed-out reader presses the installed count', () => {
+    const view = page({ authenticated: false })
+    clickTab(view, 'tab.skills')
+    const header = view.container.querySelector('[data-markets-header]') as HTMLElement
+    const chip = view.container.querySelector('[data-skills-installed]') as HTMLElement
+    fireEvent.click(chip)
+    // The signed-out surface is the sign-in face, which carries no back
+    // control: stepping the row aside would strand the reader.
+    expect(header.hasAttribute('hidden')).toBe(false)
+    expect(view.getByTestId('markets-app-skills').getAttribute('data-installed-open')).toBe('false')
+  })
+
+  it('puts the favourites filter in the header row, ahead of the installed count', () => {
+    const view = page()
+    clickTab(view, 'tab.skills')
+    const chip = view.container.querySelector('[data-favorites-filter]') as HTMLElement
+    // The toggle narrows the same catalog the installed count describes, so it
+    // shares that row instead of spending a rail of its own below the tabs.
+    expect(chip.tagName).toBe('BUTTON')
+    expect(chip.textContent).toContain('skills.favorites.title')
+    // It leads the row: the installed count follows it.
+    const installed = view.container.querySelector('[data-skills-installed]') as HTMLElement
+    expect(chip.compareDocumentPosition(installed) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+
+    // The count is the catalog's published fact, not a local guess.
+    expect(chip.textContent).toContain('0')
+    fireEvent.click(view.getByRole('button', { name: 'catalog.report.favorites' }))
+    expect(chip.textContent).toContain('2')
+
+    // Pressing it is the filter the catalog page obeys.
     expect(chip.getAttribute('aria-pressed')).toBe('false')
     fireEvent.click(chip)
     expect(chip.getAttribute('aria-pressed')).toBe('true')
-    expect(view.getByTestId('markets-app-skills').getAttribute('data-installed-only')).toBe('true')
+    expect(view.getByTestId('markets-app-skills').getAttribute('data-favorites-only')).toBe('true')
+  })
 
-    // Leaving the category retires the filter with the row that showed it.
-    clickTab(view, 'tab.experts')
+  it('asks the catalog page to open its import dialog on every add-menu pick', () => {
+    const view = page()
     clickTab(view, 'tab.skills')
-    const restored = view.container.querySelector('[data-skills-installed]') as HTMLElement
-    expect(restored.getAttribute('aria-pressed')).toBe('false')
-    expect(view.getByTestId('markets-app-skills').getAttribute('data-installed-only')).toBe('false')
+    const surface = view.getByTestId('markets-app-skills')
+    expect(surface.getAttribute('data-import-request')).toBe('0')
+    fireEvent.click(view.getByRole('button', { name: 'skills.add.aria' }))
+    fireEvent.click(view.getByRole('menuitem', { name: 'skills.upload.title' }))
+    expect(view.getByTestId('markets-app-skills').getAttribute('data-import-request')).toBe('1')
+    // A second pick is a second request, not the same value again.
+    fireEvent.click(view.getByRole('button', { name: 'skills.add.aria' }))
+    fireEvent.click(view.getByRole('menuitem', { name: 'skills.upload.title' }))
+    expect(view.getByTestId('markets-app-skills').getAttribute('data-import-request')).toBe('2')
   })
 
   it('lands the Experts tab on one cloud catalog with no sub-tab split', () => {
@@ -834,57 +966,99 @@ describe('MarketsPage', () => {
     expect(view.getByTestId('markets-app-experts')).toBeTruthy()
   })
 
-  it('frames the MCP connector\'s own page as the whole Connectors tab', () => {
+  it('lands the Connectors tab on the connector market, with the official connectors as the first category', () => {
     const view = page()
     clickTab(view, 'tab.connectors')
-    // The Connectors tab is the connector itself: its panel page, framed in
-    // place, with no cloud catalog in front of it.
-    const frame = view.container.querySelector('[data-mcp-connector-frame]')
-    expect(frame?.getAttribute('src')).toBe('/mcp-connector/ui/')
+    // The market is the connector plugin's page, framed in place.
+    const frame = connectorFrameOf(view)
+    expect(frame.getAttribute('src')).toBe('/mcp-connector/ui/')
     // The frame carries the product name as its accessible name.
-    expect(frame?.getAttribute('title')).toBe('connectors.surface.title')
-    // No second storefront page rides along; the header's tools are the
-    // connector's own (view switch, search, add), not a cloud catalog's.
-    expect(view.queryByTestId('markets-app-mcp')).toBeNull()
-    expect(view.container.querySelectorAll('[data-connector-view]')).toHaveLength(3)
-    expect(view.container.querySelector('[data-connector-search]')).not.toBeNull()
+    expect(frame.getAttribute('title')).toBe('connectors.surface.title')
+    expect(view.queryByText('connectors.builtin:root')).toBeNull()
+    // The view chips are the framed page's own three views; the official
+    // connectors are a category, drawn by this page because one of its
+    // categories is this page's.
+    expect(
+      [...view.container.querySelectorAll('[data-connector-view]')].map(chip => chip.getAttribute('data-connector-view')),
+    ).toEqual(['market', 'installed', 'tools'])
+    expect(
+      [...view.container.querySelectorAll('[data-connector-category]')].map(chip => chip.getAttribute('data-connector-category')),
+    ).toEqual(['official'])
+    // A category narrows the market view only: the installed list has nothing
+    // to narrow, so the rail steps out with the view switch.
+    fireEvent.click(view.container.querySelector('[data-connector-view="installed"]') as HTMLElement)
+    expect(view.container.querySelector('[data-connector-categories]')).toBeNull()
+    fireEvent.click(view.container.querySelector('[data-connector-view="market"]') as HTMLElement)
+    expect(view.container.querySelector('[data-connector-categories]')).not.toBeNull()
   })
 
-  it('drives the connector view chips, search and add from the header', () => {
+  it('draws the official connectors as a category, with the market chrome out of its way', () => {
     const view = page()
     clickTab(view, 'tab.connectors')
-    const market = view.container.querySelector('[data-connector-view="market"]') as HTMLElement
-    const installed = view.container.querySelector('[data-connector-view="installed"]') as HTMLElement
-    // The market view leads; the two list views print the counts the page
-    // reports, so the chips and the panel can never disagree.
-    expect(market.getAttribute('aria-selected')).toBe('true')
-    expect(market.textContent).toContain('0')
-    fireEvent.click(installed)
-    expect(installed.getAttribute('aria-selected')).toBe('true')
-    expect(market.getAttribute('aria-selected')).toBe('false')
-
-    const search = view.getByRole('searchbox', { name: 'search.connectors' })
-    fireEvent.change(search, { target: { value: 'qcc' } })
-    expect((search as HTMLInputElement).value).toBe('qcc')
-
-    // The add action is the connector page's own add dialog trigger; the page
-    // only raises the command.
-    expect(view.container.querySelector('[data-markets-add="connectors"]')).not.toBeNull()
+    fireEvent.click(view.container.querySelector('[data-connector-category="official"]') as HTMLElement)
+    // The official connector list another package registers into this page's
+    // seat replaces the framed page, and the market's tools step aside: that
+    // surface carries its own heading and its own add action.
+    expect(view.queryByText('connectors.builtin:root')).not.toBeNull()
+    expect(connectorFrameHostOf(view).hasAttribute('hidden')).toBe(true)
+    expect(view.container.querySelector('[data-connector-view]')).toBeNull()
+    expect(view.queryByRole('searchbox', { name: 'search.connectors' })).toBeNull()
+    expect(view.container.querySelector('[data-markets-add="connectors"]')).toBeNull()
+    expect(view.container.querySelector('[data-connector-refresh]')).toBeNull()
+    // The rail stays: it is the only way back to the catalog.
+    expect(view.container.querySelector('[data-connector-categories]')).not.toBeNull()
   })
 
-  it('names a deployment that disabled the connector row instead of framing a missing route', () => {
+  it('reports the connector market categories in the page order and drives them by code', () => {
+    const view = page()
+    clickTab(view, 'tab.connectors')
+    const frame = connectorFrameOf(view)
+    const posts: Array<{ type?: unknown; category?: unknown }> = []
+    Object.defineProperty(frame.contentWindow!, 'postMessage', {
+      configurable: true,
+      value: (message: { type?: unknown; category?: unknown }) => { posts.push(message) },
+    })
+    reportConnectorState(view, {
+      view: 'market',
+      category: '',
+      categories: [
+        { code: '', label: '全部' },
+        { code: 'recommended', label: '推荐' },
+        { code: 'enterprise-data', label: '企业数据' },
+      ],
+      counts: { market: 6, installed: 0 },
+    })
+    // The page's own rail keeps its order and its localized labels, and the
+    // local official category sits right after the leading `全部` chip.
+    expect(
+      [...view.container.querySelectorAll('[data-connector-category]')].map(chip => chip.getAttribute('data-connector-category')),
+    ).toEqual(['', 'official', 'recommended', 'enterprise-data'])
+    expect(view.container.querySelector('[data-connector-category=""]')?.textContent).toBe('全部')
+    expect(view.container.querySelector('[data-connector-category=""]')?.getAttribute('aria-selected')).toBe('true')
+    expect(view.container.querySelector('[data-connector-view="market"]')?.textContent).toContain('6')
+
+    fireEvent.click(view.container.querySelector('[data-connector-category="enterprise-data"]') as HTMLElement)
+    expect(view.container.querySelector('[data-connector-category="enterprise-data"]')?.getAttribute('aria-selected'))
+      .toBe('true')
+    expect(posts.at(-1)).toMatchObject({ type: 'mcp-connector:host-category', category: 'enterprise-data' })
+    expect(view.queryByText('connectors.builtin:root')).toBeNull()
+  })
+
+  it('keeps only the official category when no connector page is registered', () => {
     const view = page({ connector: false })
     clickTab(view, 'tab.connectors')
-    // No panel is registered, so the tab states that rather than pointing a
-    // frame at a route nobody serves — and the header offers no connector tools
-    // that could not reach anything.
-    expect(view.container.querySelector('[data-mcp-connector-frame]')).toBeNull()
-    expect(view.container.querySelector('[data-mcp-connector-unavailable]')).not.toBeNull()
-    expect(view.getByText('connectors.unavailable.title')).not.toBeNull()
-    expect(view.getByText('connectors.unavailable.detail')).not.toBeNull()
-    expect(view.container.querySelector('[data-connector-views]')).toBeNull()
-    expect(view.queryByRole('searchbox')).toBeNull()
-    expect(view.container.querySelector('[data-markets-add="connectors"]')).toBeNull()
+    // No connector page is registered, so the header offers none of its views
+    // or tools; the local official category still describes what this page can
+    // draw, and the notice names the missing page.
+    expect(view.container.querySelector('[data-connector-view]')).toBeNull()
+    expect(view.container.querySelector('[data-connector-refresh]')).toBeNull()
+    expect(view.queryByText('connectors.unavailable.title')).not.toBeNull()
+    expect(view.queryByText('connectors.builtin:root')).toBeNull()
+    fireEvent.click(view.container.querySelector('[data-connector-category="official"]') as HTMLElement)
+    expect(view.queryByText('connectors.builtin:root')).not.toBeNull()
+    // The notice stays mounted with the surface it describes; its box steps
+    // aside exactly as the framed page's does.
+    expect(connectorFrameHostOf(view).hasAttribute('hidden')).toBe(true)
   })
 
   it('opens the skills add menu from the page header', () => {
@@ -898,7 +1072,9 @@ describe('MarketsPage', () => {
     expect(titles).toEqual(['skills.find.title', 'skills.upload.title', 'skills.create.title'])
     fireEvent.click(view.getByRole('menuitem', { name: 'skills.upload.title' }))
     expect(view.queryByRole('menu')).toBeNull()
-    expect(view.getByRole('dialog', { name: 'dialog.skill.title' })).not.toBeNull()
+    // The import dialog belongs to the catalog page (it uploads to the Host
+    // installer), so the header only raises the request.
+    expect(view.getByTestId('markets-app-skills').getAttribute('data-import-request')).toBe('1')
   })
 
   it('opens the my-experts page from the experts tab and returns through back', () => {
@@ -1214,46 +1390,6 @@ describe('MarketsPage', () => {
     expect(dispatchPrompt).toHaveBeenCalledTimes(1)
     expect(dispatchPrompt).toHaveBeenCalledWith('prompt.skills.create')
     expect(view.queryByRole('menu')).toBeNull()
-  })
-
-  it('opens the import-skill dialog from the skills add menu and submits after a file pick', () => {
-    const view = page()
-    clickTab(view, 'tab.skills')
-    fireEvent.click(view.getByRole('button', { name: 'skills.add.aria' }))
-    fireEvent.click(view.getByRole('menuitem', { name: 'skills.upload.title' }))
-    expect(view.queryByRole('menu')).toBeNull()
-
-    const dialog = view.getByRole('dialog', { name: 'dialog.skill.title' })
-    expect(dialog).not.toBeNull()
-
-    // The gated submit: no file picked keeps the button disabled.
-    const submit = view.getByRole('button', { name: 'dialog.skill.submit' }) as HTMLButtonElement
-    expect(submit.disabled).toBe(true)
-
-    // Picking a file through the hidden input arms the submit.
-    const input = dialog.querySelector('input[type="file"]') as HTMLInputElement
-    expect(input).not.toBeNull()
-    Object.defineProperty(input, 'files', { value: [new File(['x'], 'my-skill.zip')] })
-    fireEvent.change(input)
-    expect(view.getByRole('button', { name: 'dialog.skill.submit' }).textContent)
-      .toBe('dialog.skill.submit')
-    expect((view.getByRole('button', { name: 'dialog.skill.submit' }) as HTMLButtonElement).disabled)
-      .toBe(false)
-
-    fireEvent.click(view.getByRole('button', { name: 'dialog.skill.submit' }))
-    expect(dispatchPrompt).toHaveBeenCalledTimes(1)
-    expect(dispatchPrompt).toHaveBeenCalledWith('prompt.skills.import')
-    expect(view.queryByRole('dialog')).toBeNull()
-  })
-
-  it('dismisses the import-skill dialog without dispatching', () => {
-    const view = page()
-    clickTab(view, 'tab.skills')
-    fireEvent.click(view.getByRole('button', { name: 'skills.add.aria' }))
-    fireEvent.click(view.getByRole('menuitem', { name: 'skills.upload.title' }))
-    fireEvent.click(view.getByRole('button', { name: 'dialog.cancel' }))
-    expect(view.queryByRole('dialog')).toBeNull()
-    expect(dispatchPrompt).not.toHaveBeenCalled()
   })
 
   it('filters the cloud skills catalog on Enter without dispatching a conversation prompt', () => {

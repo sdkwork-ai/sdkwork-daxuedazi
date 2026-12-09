@@ -20,17 +20,28 @@ internal static class SharedRuntime
         return $"dsh-cua-{scope}-{runtime}";
     }
 
+    // The service outlives its Host, and the Windows installer replaces the application directory by
+    // renaming it: Windows refuses that rename while any process's working directory is inside the tree.
+    // Starting the service in a per-user directory that no installation owns keeps the application
+    // directory replaceable while the service is still alive.
+    private static string SharedDirectory()
+    {
+        var directory = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+        return directory.Length != 0 && Directory.Exists(directory) ? directory : Path.GetTempPath();
+    }
+
     internal static async Task Connect(string launcherId, string runtime, int timeoutMs, int graceMs)
     {
         using var deadline = new CancellationTokenSource(timeoutMs);
-        using var pipe = new NamedPipeClientStream(".", PipeName(runtime), PipeDirection.InOut, PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly);
+        using var pipe = new NamedPipeClientStream(".", PipeName(runtime), PipeDirection.InOut, PipeOptions.Asynchronous);
         try { pipe.Connect(0); }
         catch (TimeoutException)
         {
             await using var sta = new StaDispatcher();
             var executable = Environment.ProcessPath!;
             await sta.Invoke(() => ShellBroker.Launch(executable,
-                $"--shared-server --runtime-key {runtime} --connect-timeout-ms {timeoutMs} --grace-ms {graceMs}", 0), deadline.Token);
+                $"--shared-server --runtime-key {runtime} --connect-timeout-ms {timeoutMs} --grace-ms {graceMs}", 0,
+                SharedDirectory()), deadline.Token);
             await pipe.ConnectAsync(deadline.Token);
         }
         var pid = VerifyServer(pipe, runtime);
@@ -50,7 +61,7 @@ internal static class SharedRuntime
         }, WireJson.Options));
         await Console.Out.FlushAsync();
         // Console.In's synchronized reader can block before it returns an asynchronous result.
-        var parent = Task.Run(() => Console.In.ReadLine());
+        var parent = Task.Run<string?>(() => Console.In.ReadLine());
         var stopped = reader.ReadAsync(8192, CancellationToken.None);
         if (await Task.WhenAny(parent, stopped) == stopped)
             throw new NativeFailure("NATIVE_EXITED", "The shared desktop service stopped; select applications again");
@@ -62,7 +73,7 @@ internal static class SharedRuntime
     {
         using var deadline = new CancellationTokenSource(timeoutMs);
         using var pipe = new NamedPipeClientStream(".", PipeName(runtime), PipeDirection.InOut,
-            PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly);
+            PipeOptions.Asynchronous);
         await pipe.ConnectAsync(deadline.Token);
         VerifyServer(pipe, runtime);
         using var input = Console.OpenStandardInput();
@@ -85,6 +96,7 @@ internal static class SharedRuntime
 
     private static uint VerifyServer(NamedPipeClientStream pipe, string runtime)
     {
+        FrameworkIpc.RequireCurrentUser(pipe);
         if (!GetNamedPipeServerProcessId(pipe.SafePipeHandle, out var pid))
             throw new NativeFailure("NATIVE_PROTOCOL", "The Windows pipe server identity is unavailable");
         var path = Applications.RunningExecutable(checked((int)pid));
@@ -95,7 +107,7 @@ internal static class SharedRuntime
 
     internal static void Serve(string runtime, int timeoutMs, int graceMs)
     {
-        using var mutex = new Mutex(false, PipeName(runtime), new NamedWaitHandleOptions { CurrentUserOnly = true, CurrentSessionOnly = true });
+        using var mutex = FrameworkIpc.CreateMutex(PipeName(runtime));
         bool acquired;
         try { acquired = mutex.WaitOne(0); }
         catch (AbandonedMutexException) { acquired = true; }

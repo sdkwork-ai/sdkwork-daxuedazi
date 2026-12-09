@@ -20,7 +20,7 @@ export interface GlobalDraftDialogOptions {
   isCurrent: () => boolean
   revalidate: () => Promise<boolean>
   onClose?: () => void
-  t: TranslateNS<'agency'>
+  t: TranslateNS<'sdkwork-experts'>
   onSaved?: (catalog?: CatalogSnapshot) => void
 }
 
@@ -69,6 +69,13 @@ export function openGlobalDraftEditor(options: GlobalDraftDialogOptions): () => 
       return () => { active = false }
     }, [])
 
+    const close = React.useCallback(() => { cleanup() }, [cleanup])
+    const saved = React.useCallback((savedCatalog: CatalogSnapshot): void => {
+      acceptCatalog(options.remote, savedCatalog)
+      options.onSaved?.(savedCatalog)
+      cleanup()
+    }, [cleanup, options])
+
     if (cleaned || !options.isCurrent() || loading || !catalog) return null
 
     return (
@@ -81,12 +88,8 @@ export function openGlobalDraftEditor(options: GlobalDraftDialogOptions): () => 
         t={options.t}
         locale={personaLocale(options.locale)}
         divisionLocale={options.locale}
-        onClose={cleanup}
-        onSaved={(savedCatalog) => {
-          acceptCatalog(options.remote, savedCatalog)
-          options.onSaved?.(savedCatalog)
-          cleanup()
-        }}
+        onClose={close}
+        onSaved={saved}
       />
     )
   }
@@ -122,6 +125,15 @@ export function openGlobalDraftEditor(options: GlobalDraftDialogOptions): () => 
       return () => { active = false }
     }, [fetchAll])
 
+    const close = React.useCallback(() => { cleanup() }, [cleanup])
+    const save = React.useCallback(async (value: TeamInput, enabled: boolean, revision?: number): Promise<void> => {
+      if (data === null) return
+      const rev = revision ?? data.teams.revision
+      await unwrap(saveTeam(value, enabled, rev))
+      options.onSaved?.()
+      cleanup()
+    }, [cleanup, data, options, saveTeam])
+
     if (cleaned || !options.isCurrent() || loading || !data) return null
 
     return (
@@ -131,14 +143,9 @@ export function openGlobalDraftEditor(options: GlobalDraftDialogOptions): () => 
           experts={data.catalog.experts}
           enabled={true}
           enabledExperts={data.teams.enabledExperts ?? []}
-          close={cleanup}
-          refresh={() => fetchAll()}
-          save={async (value, enabled, revision) => {
-            const rev = revision ?? data.teams.revision
-            await unwrap(saveTeam(value, enabled, rev))
-            options.onSaved?.()
-            cleanup()
-          }}
+          close={close}
+          refresh={fetchAll}
+          save={save}
         />
       </TeamLocaleContext.Provider>
     )

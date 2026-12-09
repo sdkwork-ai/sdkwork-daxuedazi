@@ -1,13 +1,14 @@
 // Web e2e: the settings rail menu — hover opens the popover with the
 // anonymous account header, the account group's sign-in row (advertised by
-// the installed ui-sdkwork-iam plugin while signed out), the product command
-// group (Settings / Appearance), and the disabled sign-out footer; the
+// the installed ui-sdkwork-iam plugin while signed out), the Settings command,
+// Appearance (flat or under 偏好与支持), and the disabled sign-out footer; the
 // Appearance submenu flips the real theme through the full cascade (ThemeRuntime
 // preference -> Host settings -> theme/change -> presenter -> body attribute).
-// The popover ships no cloud-console administration rows (公众号账号 / 小程序账号 /
-// 域名管理 / 证书管理 / 我的应用部署 / 中转站 API Key 管理) and no help/feedback rows,
-// and the desktop-only update row is hidden on the web composition. Zero model
-// calls: everything is pure client + persistence state on a blank frame.
+// The popover ships no cloud-console administration rows
+// (公众号账号 / 小程序账号 / 域名管理 / 证书管理 / 我的应用 / 中转站 API Key 管理),
+// no persona row, and no help/feedback rows, and the desktop-only update row is
+// hidden on the web composition. Zero model calls: everything is pure client +
+// persistence state on a blank frame.
 import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -19,7 +20,8 @@ import { ZH_BROWSER_LOCALE, saveFailureShot } from './support.ts'
 
 /** Rows this product's popover deliberately does not ship. */
 const HIDDEN_ROW_LABELS = [
-  '公众号账号', '小程序账号', '域名管理', '证书管理', '我的应用部署', '中转站 API Key 管理', '帮助', '反馈',
+  '公众号账号', '小程序账号', '域名管理', '证书管理', '我的应用', '我的应用部署', '中转站 API Key 管理',
+  '帮助', '反馈', '角色与兴趣',
 ] as const
 
 describe('web e2e: the settings rail menu', () => {
@@ -42,6 +44,17 @@ describe('web e2e: the settings rail menu', () => {
     await browser?.close()
     await scaffold?.close()
   })
+
+  /** Open the settings card and, when present, its support family flyout. */
+  const openSettingsMenu = async (target: Page): Promise<void> => {
+    await target.getByRole('button', { name: '设置', exact: true }).hover()
+    await target.getByRole('menu').first().waitFor({ timeout: 10_000 })
+    const family = target.getByRole('menuitem', { name: '偏好与支持', exact: true })
+    if (await family.count() > 0) {
+      await family.hover()
+      await expect.poll(() => target.getByRole('menu').count(), { timeout: 10_000 }).toBe(2)
+    }
+  }
 
   it('opens on hover with the anonymous header, the product command group, and disabled sign-out; closes by Escape and outside click', async () => {
     onTestFailed(() => saveFailureShot(page, 'web-e2e-settings-menu-basics'))
@@ -68,11 +81,15 @@ describe('web e2e: the settings rail menu', () => {
     // The installed ui-sdkwork-iam plugin's account seam advertises the sign-in row
     // while signed out, with no IAM configuration required.
     expect(await page.getByRole('menuitem', { name: '登录 / 注册', exact: true }).count()).toBe(1)
-    expect(await page.getByRole('menuitem', { name: '设置', exact: true }).count()).toBe(1)
-    expect(await page.getByRole('menuitem', { name: '外观', exact: true }).count()).toBe(1)
+    // Upstream groups Appearance under 偏好与支持; the fork's flat command list
+    // remains compatible with the same theme coverage.
+    const supportFamily = page.getByRole('menuitem', { name: '偏好与支持', exact: true })
+    const appearance = page.getByRole('menuitem', { name: '外观', exact: true })
+    if (await supportFamily.count() > 0) expect(await appearance.count()).toBe(0)
+    else expect(await appearance.count()).toBe(1)
     // The popover is the product menu: none of the cloud-console rows and
-    // neither of the old help/feedback rows ship, even though their plugins
-    // still register into the shell's seat table.
+    // neither of the old help/feedback/persona rows ship, even though their
+    // plugins still register into the shell's seat table.
     for (const label of HIDDEN_ROW_LABELS) {
       expect(await page.getByRole('menuitem', { name: label, exact: true }).count()).toBe(0)
     }
@@ -103,14 +120,15 @@ describe('web e2e: the settings rail menu', () => {
   it('switches the theme through the Appearance submenu with a checked current preference', async () => {
     onTestFailed(() => saveFailureShot(page, 'web-e2e-settings-menu-appearance'))
     await page.emulateMedia({ colorScheme: 'light' })
-    const trigger = page.getByRole('button', { name: '设置', exact: true })
     const openAppearance = async (): Promise<void> => {
-      await trigger.hover()
-      await page.getByRole('menu').waitFor({ timeout: 10_000 })
+      await openSettingsMenu(page)
       await page.getByRole('menuitem', { name: '外观', exact: true }).hover()
       await page.getByRole('menuitem', { name: '深色', exact: true }).waitFor({ timeout: 10_000 })
     }
     await openAppearance()
+    // Grouping does not resurrect the deliberately removed support rows.
+    expect(await page.getByRole('menuitem', { name: '帮助', exact: true }).count()).toBe(0)
+    expect(await page.getByRole('menuitem', { name: '反馈', exact: true }).count()).toBe(0)
     // One glyph per row by default (leading icon only); the active preference
     // gains the trailing check marker.
     const dark = page.getByRole('menuitem', { name: '深色', exact: true })
@@ -169,15 +187,14 @@ describe('web e2e: the settings rail menu', () => {
     try {
       await envPage.goto(envScaffold.authenticatedUrl, { waitUntil: 'load' })
       await envPage.waitForSelector('[class*="frame"]', { timeout: 30_000 })
-      const envTrigger = envPage.getByRole('button', { name: '设置', exact: true })
-      await envTrigger.hover()
-      await envPage.getByRole('menu').waitFor({ timeout: 10_000 })
+      await openSettingsMenu(envPage)
       // Same row set as the default profile: the configured channel is a
-      // service fact, not a menu entry.
+      // service fact, not a menu entry. This includes the support flyout.
       for (const label of HIDDEN_ROW_LABELS) {
         expect(await envPage.getByRole('menuitem', { name: label, exact: true }).count()).toBe(0)
       }
       expect(await envPage.getByRole('menuitem', { name: '设置', exact: true }).count()).toBe(1)
+      expect(await envPage.getByRole('menuitem', { name: '外观', exact: true }).count()).toBe(1)
       expect(envTripwire.pageErrors).toEqual([])
     } finally {
       await envPage.close()

@@ -209,7 +209,9 @@
 /* Settings popover width: wide enough for the account figures and the wallet
  * actions without turning the menu into a page. The doubled class lifts it
  * over SubmenuMenu's base `max-width` without depending on stylesheet
- * injection order; the second clause keeps the card inside a narrow window. */
+ * injection order; the second clause keeps the card inside a narrow window.
+ * The family cards a row opens take their own narrower width from the menu's
+ * `submenuWidth` prop, so this rule stays scoped to the primary card. */
 .menuPanel.menuPanel {
   width: 306px;
   max-width: min(306px, calc(100vw - 24px));

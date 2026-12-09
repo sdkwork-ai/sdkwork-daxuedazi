@@ -3,7 +3,7 @@ import * as primitives from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { EntryLocation } from '../entry-location.js'
 
 export const BUNDLE_KEY = '@deepseek-ai/dsh-client-ui-sdkwork-experts'
-export const SIDEBAR_PANEL_ID = 'agency-agents'
+export const SIDEBAR_PANEL_ID = 'sdkwork-experts'
 export const SIDEBAR_PANEL_ORDER = 4
 
 export function AgencySidebarIcon(props: { size?: number } = {}): React.ReactElement {
@@ -137,7 +137,7 @@ export function AgencyBundleConfigCardWrapper(props: AgencyBundleConfigWrapperPr
     setLocation(next)
     props.setLocation(next)
       .catch((err) => {
-        console.error('[agency-agents] 设置入口展示位置失败：', err)
+        console.error('[sdkwork-experts] 设置入口展示位置失败：', err)
         setLocation(props.getLocation())
       })
       .finally(() =>{  setSavingLocation(false) })
@@ -149,7 +149,7 @@ export function AgencyBundleConfigCardWrapper(props: AgencyBundleConfigWrapperPr
     setComposerRecommendEnabled(next)
     setComposerRecommend(next)
       .catch((err) => {
-        console.error('[agency-agents] 设置任务智能推荐失败：', err)
+        console.error('[sdkwork-experts] 设置任务智能推荐失败：', err)
         setComposerRecommendEnabled(!next)
       })
       .finally(() =>{  setSavingRecommend(false) })
@@ -168,9 +168,7 @@ export function AgencyBundleConfigCardWrapper(props: AgencyBundleConfigWrapperPr
 
 export interface SetupSidebarOptions {
   callApi: (path: string, options?: RequestInit) => Promise<unknown>
-  renderPanel: (ownerProps: unknown) => React.ReactNode
   ns: string
-  injectProps?: (() => Record<string, unknown>) | Record<string, unknown>
   onComposerRecommendChange?: (enabled: boolean) => void
   onLocationChange?: (location: EntryLocation) => void
 }
@@ -208,11 +206,9 @@ export function setupSidebarEntry(
     }
   }
 
-  const { callApi, renderPanel, ns } = options
+  const { callApi, ns } = options
   let entryLocation: EntryLocation = 'settings'
   let sidebarSupported = false
-  let mainSupported = false
-  let offPanel: (() => void) | null = null
   let offRow: (() => void) | null = null
   let epoch = 0
   let layoutService: {
@@ -236,20 +232,6 @@ export function setupSidebarEntry(
 
   const sync = () => {
     if (isSidebarEnabled()) {
-      if (mainSupported && !offPanel) {
-        try {
-          const res = ctx.slots.register({
-            name: 'main',
-            key: SIDEBAR_PANEL_ID,
-            locale: ns,
-            inject: () => {
-              const extra = typeof options.injectProps === 'function' ? options.injectProps() : options.injectProps
-              return Object.assign({ t: ctx.locale?.bind ? ctx.locale.bind(ns) : undefined }, extra)
-            },
-          }, (ownerProps: unknown) => React.createElement('div', { className: 'aag-main-panel' }, renderPanel(ownerProps)))
-          offPanel = typeof res === 'function' ? res : () => {}
-        } catch {}
-      }
       if (sidebarSupported && !offRow) {
         try {
           const res = ctx.slots.register({
@@ -273,10 +255,6 @@ export function setupSidebarEntry(
       if (offRow) {
         try { offRow() } catch {}
         offRow = null
-      }
-      if (offPanel) {
-        try { offPanel() } catch {}
-        offPanel = null
       }
     }
   }
@@ -336,7 +314,7 @@ export function setupSidebarEntry(
       }
       return next
     } catch (err) {
-      console.error('[agency-agents] 调用 composer-recommend 接口失败：', err)
+      console.error('[sdkwork-experts] 调用 composer-recommend 接口失败：', err)
       if (currentEpoch === recommendEpoch) {
         composerRecommendEnabled = !next
         notify()
@@ -389,17 +367,6 @@ export function setupSidebarEntry(
   }
 
   if (typeof ctx.slots?.inject === 'function') {
-    ctx.slots.inject('main', () => {
-      mainSupported = true
-      sync()
-      return () => {
-        mainSupported = false
-        if (offPanel) {
-          try { offPanel() } catch {}
-          offPanel = null
-        }
-      }
-    })
     ctx.slots.inject('sidebar.panellist', () => {
       sidebarSupported = true
       sync()
@@ -412,7 +379,6 @@ export function setupSidebarEntry(
       }
     })
   } else {
-    mainSupported = true
     sidebarSupported = true
   }
 
@@ -455,14 +421,9 @@ export function setupSidebarEntry(
     destroy: () => {
       listeners.clear()
       sidebarSupported = false
-      mainSupported = false
       if (offRow) {
         try { offRow() } catch {}
         offRow = null
-      }
-      if (offPanel) {
-        try { offPanel() } catch {}
-        offPanel = null
       }
     },
   }

@@ -49,11 +49,11 @@ const MAX_DECL_CHARS = 1200
  * into a manual. Every report also lists one line per standard prop seat of its
  * scope, so the widest Session-scope slot (`tool.call.toolview`, with the
  * global, document, theme, and Session access seats and one occupant line per
- * keyed tool view) sets the current 137. Three of those occupant lines are the
+ * keyed tool view) sets the current 138. Three of those occupant lines are the
  * Office rows registered under the earlier `office_*` tool names, which keep
  * calls recorded before the rename readable, and the fork's own composed tool
  * cards sit beside them in the same list — `sdkwork_deploy_app` is one such
- * occupant line, which is why the fork budget is one line above upstream's 137.
+ * occupant line, which is why the fork budget exceeds the upstream-only report.
  */
 // The composed toolview surface registers every SDKWork tool card, so the
 // entry grows past the upstream-only budget: upstream's widest report (137

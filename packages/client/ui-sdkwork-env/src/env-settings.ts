@@ -36,7 +36,8 @@ export interface SdkworkEnvProfile {
   /**
    * SDKWork IM gateway origin. The IM SDK appends `/im/v3/api` and derives its
    * realtime origin from this value, so each environment points at its own IM
-   * domain. Empty falls back to {@link apiBaseUrl}.
+   * domain. Each tier defaults to its own aidaxuesheng API origin from
+   * {@link DEFAULT_IM_API_BASE_URL}; empty explicitly falls back to {@link apiBaseUrl}.
    */
   imApiBaseUrl: string
   /** Tenant application id reported to the IAM backend. */
@@ -46,9 +47,10 @@ export interface SdkworkEnvProfile {
   /** Static access token for non-interactive API calls; empty falls back to the IAM session. */
   accessToken: string
   /**
-   * URL of the SDKWork IM embed bundle the IM mode pages load at runtime.
-   * Empty means IM is not configured for this deployment and the chat/contacts
-   * pages state that instead of mounting a broken surface.
+   * Override for the SDKWork IM embed bundle the IM mode pages load at runtime.
+   * Empty — the default — loads the bundle this build ships at its own origin
+   * (`/sdkwork-im/im-pc-embed.js`), so a deployment never has to name it. Set it
+   * only when the bundle comes from another origin.
    */
   imEmbedUrl: string
   /**

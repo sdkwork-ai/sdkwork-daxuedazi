@@ -154,6 +154,46 @@
   }
 }
 
+/* Angel plan cards: three across in one row, stated the same way.
+ *
+ * The shared angel surface renders `grid grid-cols-1 gap-5 md:grid-cols-2
+ * lg:grid-cols-3`, and one of the sibling Tailwind sheets in this shell
+ * re-declares `md:grid-cols-2` after this sheet, so above `lg` the two-column
+ * track still wins and the third package drops onto a row of its own. Pin the
+ * three-across track on the attribute the surface puts on every package card,
+ * and keep the single-column fallback for a narrow window. */
+[data-token-plan-catalog] :where(.grid:has([data-angel-package])) {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+}
+
+@media (max-width: 47.99rem) {
+  [data-token-plan-catalog] :where(.grid:has([data-angel-package])) {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+
+/* Angel intro banner: state both surfaces here instead of inheriting them from
+ * the shared component's variants.
+ *
+ * The shared surface paints the banner with the light gradient stops
+ * `from-amber-50` and `to-white` plus `dark:from-amber-500/10
+ * dark:to-zinc-950`, and a sibling Tailwind sheet in this shell re-declares the
+ * base stops after this one. A `dark:` variant carries no extra specificity (it
+ * is a bare `:where(.dark, ...)`), so the cream stops won on the black catalog
+ * while the heading kept `dark:text-white`: white ink on a cream card. Declare
+ * the banner's own fill and border per scheme on the amber-bordered intro
+ * block, which is the only element on this surface carrying `border-amber-200`. */
+[data-token-plan-surface] [data-angel-subscription-surface] > .border-amber-200 {
+  border-color: #fcd9a8;
+  background-image: linear-gradient(135deg, #fffbeb, #ffffff);
+}
+
+[data-token-plan-surface].dark [data-angel-subscription-surface] > .border-amber-200 {
+  border-color: color-mix(in srgb, #f59e0b 30%, transparent);
+  background-image: none;
+  background-color: color-mix(in srgb, #f59e0b 10%, var(--sdk-color-surface-panel, #18181b));
+}
+
 /* Team plan heading: centered like the personal catalog hero above it.
  *
  * The shared team surface lays its heading out as a split row — title and
@@ -176,6 +216,71 @@
 
 [data-token-plan-catalog] [data-team-plan-cards] > :first-child p {
   margin-inline: auto;
+}
+
+/* Organization scope is resolved when the purchase creates its order, never on
+ * the page. The shared team surface still renders its account-scoped header and
+ * organization selector; this surface owns the product rule, so hide those
+ * blocks and route a missing organization into the enterprise certification
+ * flow from the purchase step instead. The buy-first bind panel stays: it is
+ * the only recovery path for a team subscription paid before this rule and
+ * already sitting in the "paid but unbound" state. */
+[data-token-plan-catalog] [data-team-plan-surface] > header,
+[data-token-plan-catalog] [data-team-organization-selector],
+[data-token-plan-catalog] [data-team-plan-error="organization_scope_required"] > :first-child {
+  display: none;
+}
+
+/* The shared confirmation step is a bottom sheet below its `sm` breakpoint.
+ * This shell always presents it as a centered dialog, including on the wide
+ * desktop surface where a bottom sheet leaves the decision detached from the
+ * plan the buyer just tapped. */
+[data-token-plan-catalog] [data-team-organization-confirmation] {
+  align-items: center !important;
+  padding: 1.5rem !important;
+}
+
+[data-token-plan-catalog] [data-team-organization-confirmation] > div {
+  border-radius: 1rem !important;
+  max-height: min(90vh, 760px);
+  overflow-y: auto;
+  /* The shared sheet uses a near-black surface that disappears against this
+   * catalog. Give the decision its own raised, bordered panel. */
+  border: 1px solid var(--sdk-color-border-subtle, rgb(255 255 255 / 14%)) !important;
+  background: var(--sdk-color-surface-panel-raised, #26262a) !important;
+  box-shadow: 0 24px 64px rgb(0 0 0 / 55%) !important;
+}
+
+[data-token-plan-catalog] [data-team-organization-confirmation] {
+  background: rgb(0 0 0 / 62%) !important;
+  backdrop-filter: blur(2px);
+}
+
+/* The plan summary is the one fact the buyer re-reads before paying; keep it
+ * above the surrounding copy in contrast. */
+[data-token-plan-catalog] [data-team-organization-confirmation] .space-y-3 > div:first-child {
+  border-color: var(--sdk-color-border-strong, rgb(255 255 255 / 22%)) !important;
+  background: var(--sdk-color-surface-panel-muted, #2f2f34) !important;
+}
+
+[data-token-plan-catalog] [data-team-organization-confirmation] .space-y-3 > div:first-child > p:first-child {
+  color: var(--sdk-color-text-primary, #f4f4f5) !important;
+  font-weight: 600;
+}
+
+[data-token-plan-catalog] [data-team-organization-confirmation] .space-y-3 > div:first-child > p:last-child {
+  color: var(--sdk-color-text-primary, #ffffff) !important;
+  font-size: 1.25rem;
+  letter-spacing: 0.01em;
+}
+
+/* The confirmation step exists to confirm a payment, not to pick a payer: the
+ * order is always billed to the caller's organization scope. Drop its heading
+ * and its organization list so the step shows only the plan, the amount, any
+ * real failure, and the actions. */
+[data-token-plan-catalog] [data-team-organization-confirmation] > div > div:first-child,
+[data-token-plan-catalog] [data-team-organization-confirmation] .space-y-2 {
+  display: none;
 }
 
 /* Comparison-table group headers. The Membership table gives the header bar

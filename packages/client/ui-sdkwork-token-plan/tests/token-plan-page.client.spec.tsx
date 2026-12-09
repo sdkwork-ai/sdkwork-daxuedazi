@@ -6,11 +6,14 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createSnapshotStore, type SessionListState } from '@deepseek-ai/dsh-client-runtime/client'
 import type { WorkspaceSnapshot } from '@deepseek-ai/dsh-api-workspace-controller/client'
 import { bindSnapshotSelector } from '@deepseek-ai/dsh-client-ui-renderer/client'
+import { createTokenManager } from '@sdkwork/sdk-common'
 import { TokenPlanPage, type TokenPlanPageProps } from '../src/client/TokenPlanPage.tsx'
 
 let capturedTeam: { port: object } | undefined
+let capturedAngel: { translate: (key: string, defaultValue?: string) => string } | undefined
 vi.mock('@sdkwork/membership-pc-subscription/catalog', () => ({
   SdkworkSubscriptionCatalogPage: (props: {
+    angel?: { translate: (key: string, defaultValue?: string) => string }
     currentPoints?: number | null
     notifyOutlet?: () => unknown
     onLoginRequired?: () => void
@@ -18,6 +21,7 @@ vi.mock('@sdkwork/membership-pc-subscription/catalog', () => ({
     team?: { port: object }
   }) => {
     const Outlet = props.notifyOutlet
+    capturedAngel = props.angel
     capturedTeam = props.team
     return (
       <div data-testid="token-plan-catalog">
@@ -88,11 +92,12 @@ vi.mock('../src/client/commerce-components.tsx', () => ({
 let configured = false
 let signedIn = false
 let serviceListener: (() => void) | undefined
+let capturedServiceArgs: unknown[] | undefined
 const openSignIn = vi.fn()
 const openSignInInPlace = vi.fn()
 const teamPort = { kind: 'token-plan-team-port' }
 const readTeamSubscriptionPort = vi.fn(() => teamPort)
-const readComputeAccount = vi.fn()
+const readComputeAccount = vi.fn<() => Promise<unknown>>()
 let pointsPurchasePending = false
 const clearPointsPurchase = vi.fn(() => { pointsPurchasePending = false })
 
@@ -102,6 +107,7 @@ vi.mock('../src/client/token-plan-service.ts', () => ({
   computeAccountTotal: (account?: { available?: number; frozen?: number }) =>
     account?.available === undefined ? undefined : account.available + (account.frozen ?? 0),
   TokenPlanService: class {
+    constructor(...args: unknown[]) { capturedServiceArgs = args }
     isConfigured(): boolean { return configured }
     openSignIn(): void { openSignIn() }
     openSignInInPlace(): void { openSignInInPlace() }
@@ -113,6 +119,19 @@ vi.mock('../src/client/token-plan-service.ts', () => ({
       return () => { serviceListener = undefined }
     }
   },
+}))
+
+vi.mock('../src/client/enterprise-certification.tsx', () => ({
+  EnterpriseCertificationDialog: ({ open }: { open: boolean }) => (
+    open ? <div data-testid="enterprise-certification-dialog" /> : null
+  ),
+}))
+
+// The page mounts the membership catalog's i18next provider. That provider
+// lives in a sibling checkout whose react-i18next resolves its own React copy,
+// which cannot run in this jsdom renderer; the passthrough keeps the tree shape.
+vi.mock('react-i18next', () => ({
+  I18nextProvider: ({ children }: { children?: React.ReactNode }) => children,
 }))
 
 function emptySessions() {
@@ -131,6 +150,7 @@ function emptyWorkspaces() {
 const t = ((key: string) => key) as TokenPlanPageProps['t']
 const standard = { useSessions: emptySessions(), useWorkspaces: emptyWorkspaces() }
 const env = { isConfigured: () => configured, apiBaseUrl: () => '', accessToken: () => '', subscribe: () => () => {} }
+const tokenManager = createTokenManager()
 const iam = {
   controller: {
     getState: () => ({ session: signedIn ? { authToken: 'test-auth-token' } : null }),
@@ -158,6 +178,7 @@ function renderPage(colorScheme: 'light' | 'dark', schemeRef?: { current: 'light
       mode="token-plan"
       t={t}
       theme={theme}
+      tokenManager={tokenManager}
       usePointsPurchase={selector => selector(pointsPurchasePending)}
     />
   )
@@ -177,6 +198,7 @@ describe('TokenPlanPage host chrome', () => {
     cleanup()
     vi.useRealTimers()
     capturedTeam = undefined
+    capturedAngel = undefined
     capturedCommerceOptions = undefined
     openSignIn.mockClear()
     openSignInInPlace.mockClear()
@@ -188,6 +210,37 @@ describe('TokenPlanPage host chrome', () => {
     configured = false
     signedIn = false
     serviceListener = undefined
+    capturedServiceArgs = undefined
+  })
+
+  it('constructs the service with the shared token manager the host injected', () => {
+    renderPage('light')
+    // Regression: the service needs the same transport IAM publishes; without
+    // it every generated client throws before dispatch with
+    // "non-open-api request requires Access-Token".
+    expect(capturedServiceArgs?.[3]).toBe(tokenManager)
+  })
+
+  it('opens the enterprise certification dialog from the team purchase port', () => {
+    configured = true
+    renderPage('light')
+    const openEnterpriseCertification = capturedServiceArgs?.[4] as (() => void) | undefined
+    expect(typeof openEnterpriseCertification).toBe('function')
+    act(() => { openEnterpriseCertification?.() })
+    expect(document.querySelector('[data-testid="enterprise-certification-dialog"]')).not.toBeNull()
+  })
+
+  it('hands the angel membership capability to the catalog even without a team port', () => {
+    configured = true
+    readTeamSubscriptionPort.mockReturnValueOnce(undefined as never)
+    renderPage('light')
+    // The angel catalog is user-scoped, so its capability must not depend on
+    // the organization (team) port being available.
+    expect(capturedTeam).toBeUndefined()
+    expect(typeof capturedAngel?.translate).toBe('function')
+    // The host lookup echoes the key when it has no entry; the shared surface's
+    // default copy is then the correct fallback.
+    expect(capturedAngel?.translate('token_plan.audience.angel', '天使会员')).toBe('天使会员')
   })
 
   it('keeps light mode without the dark class and shows the unconfigured copy', () => {
@@ -212,6 +265,37 @@ describe('TokenPlanPage host chrome', () => {
     expect(css).toContain('[data-token-plan-catalog] .grid[class*="lg:grid-cols-4"]')
     expect(css).toContain('[data-token-plan-catalog] .grid[class*="md:grid-cols-2"][class*="lg:grid-cols-4"]')
     expect(css).toContain('repeat(4, minmax(0, 1fr))')
+  })
+
+  it('pins the angel package row and both intro-banner surfaces', () => {
+    const css = readFileSync(resolve(process.cwd(), 'packages/client/ui-sdkwork-token-plan/src/client/tokenPlan.css'), 'utf8')
+    // Another Tailwind sheet in the shell re-declares `md:grid-cols-2` after this
+    // one, so the shared angel surface's own `lg:grid-cols-3` loses above `lg`
+    // and the third package wraps onto a row of its own.
+    expect(css).toContain('[data-token-plan-catalog] :where(.grid:has([data-angel-package]))')
+    expect(css).toContain('repeat(3, minmax(0, 1fr)) !important')
+    // The same fight costs the banner its `dark:` gradient stops, which leaves
+    // `dark:text-white` heading ink on a cream card.
+    expect(css).toContain('[data-token-plan-surface] [data-angel-subscription-surface] > .border-amber-200')
+    expect(css).toContain('[data-token-plan-surface].dark [data-angel-subscription-surface] > .border-amber-200')
+    expect(css).toContain('var(--sdk-color-surface-panel, #18181b)')
+  })
+
+  it('hides organization chrome but keeps the unbound recovery panel', () => {
+    const css = readFileSync(resolve(process.cwd(), 'packages/client/ui-sdkwork-token-plan/src/client/tokenPlan.css'), 'utf8')
+    expect(css).toContain('[data-team-plan-surface] > header')
+    expect(css).toContain('[data-team-organization-selector]')
+    expect(css).toContain('[data-team-plan-error="organization_scope_required"] > :first-child')
+    // A team subscription paid before this rule must still have a bind path.
+    expect(css).not.toContain('[data-team-organization-bind]')
+  })
+
+  it('centers the purchase-organization confirmation dialog', () => {
+    const css = readFileSync(resolve(process.cwd(), 'packages/client/ui-sdkwork-token-plan/src/client/tokenPlan.css'), 'utf8')
+    expect(css).toContain('[data-team-organization-confirmation]')
+    expect(css).toContain('align-items: center !important')
+    // The step confirms the payment; it never asks the buyer to choose a payer.
+    expect(css).toContain('[data-team-organization-confirmation] .space-y-2')
   })
 
   it('keeps the Tailwind entry structure the catalog utilities compile against', () => {

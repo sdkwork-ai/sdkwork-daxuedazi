@@ -2,6 +2,12 @@
 
 DeepSeek Harness is an all-plugin Cordis agent harness. Read [docs/architecture.md](docs/architecture.md) before changing `packages/`; follow [docs/AGENTS.md](docs/AGENTS.md) for documentation.
 
+## Coding standards
+
+**Read and follow [DSH Core Guidelines](docs/core-guidelines/README.md) when writing code.**
+
+Read [docs/defensive-patterns/README.md](docs/defensive-patterns/README.md) before changing a package surface, remote service, client component or state, conversation or Session behavior, or lifecycle, concurrency, subprocess, and teardown code. Its [review principles](docs/defensive-patterns/README.md#why-these-rules) apply per artifact.
+
 ## Pre-stable APIs and released Session data
 
 Public APIs are pre-stable; update every consumer. Follow [version/status](docs/session-format-status.md) and [type acknowledgements](docs/cookbook/reviewing-persistence-type-changes.md). [Adjacent migration](.agents/notes/implemented/architecture/2026-08-31-released-session-format-migrations.md) may add a version-named successor but never move, overwrite, or delete committed generations; predecessors imply neither fallback nor downgrade support. SQLite uses monotonic `SCHEMA_VERSION`.
@@ -306,6 +312,24 @@ Re-verify: `node scripts/build-sdkwork-mcp-connector.mjs`, `pnpm exec vitest run
 
 **Shared payload dependencies keep one exact version.** A second `@deepseek-ai/libreoffice-kit` pin nests a duplicate Office engine under `dsh-desktop-host/node_modules` and overruns the Windows install budget ([why](apps/desktop/scripts/windows-payload-depth.ts)); bump every exact pin with the engine release, refresh `pnpm-lock.yaml`, and prove it with `pnpm exec vitest run apps/desktop/tests/office-kit-version.spec.ts`.
 
+## SDKWork client credential wiring (merge-stable contract)
+
+Every SDKWork-backed client plugin shares the one `AuthTokenManager` IAM publishes as `ctx.sdkworkTokenManager`, per `sdkwork-specs/APP_SDK_INTEGRATION_SPEC.md`'s TokenManager closure rule. List `sdkworkTokenManager` in the plugin's `inject`, pass that instance to every generated client and to every service whose options require `tokenManager`, and never create a feature-private manager for authenticated app-api traffic. `ui-sdkwork-iam` is the only writer; `ui-sdkwork-access-token` owns pre-login bootstrap managers by design.
+
+Why: generated SDK transports resolve `Access-Token` only from that manager and throw `non-open-api request requires Access-Token before request dispatch` before dispatch when it is absent. The package's emit project sets `noCheck` (the sdkwork closure cannot be named portably in declarations), and unit tests normally pass a manager the production apply site never passes, so the defect is invisible to both `tsc -b` and the unit suite and ships as a page that cannot read anything. The fork has already repeated this class in Token Plan, Collections, and the model price-group; the first two were live purchase/save failures.
+
+Re-verify (both must pass):
+
+```sh
+node ../sdkwork-specs/tools/check-token-manager-bootstrap-fallback.mjs --root .
+node --import tsx/esm scripts/verify-sdkwork-token-manager-wiring.ts
+pnpm run typecheck:sdkwork-contracts
+```
+
+The first command is the `sdkwork-specs` bootstrap-fallback gate that already owns the session-manager rule. The local verifier is syntax-aware and rejects a package that uses a token manager without the shared injection or that constructs a required-token-manager service without `ctx.sdkworkTokenManager`; it runs in `pnpm typecheck` and `check:architecture`. Its exemption map is debt, not a pattern: `ui-sdkwork-about`, `ui-sdkwork-deploy`, and `ui-sdkwork-message-center` still own environment-fed managers and must migrate and leave the map.
+
+Every package that consumes generated SDK source keeps a `tsconfig.tests.json` full-check project as its drift guard. `typecheck:sdkwork-contracts` currently runs IAM's and Token Plan's guards; when another package's guard is green, add it there. `noCheck` in the emit project is not a substitute for that check, and a missing-argument or renamed-export regression must fail the guard instead of reaching a release.
+
 ## Windows installer install mode (merge-stable contract)
 
 The Windows installer installs **for every user of the machine**. `apps/desktop/scripts/electron-builder-config.mjs` resolves `nsis.perMachine` from `DSH_DESKTOP_INSTALL_MODE` (`perMachine` by default; `perUser` only for lanes that must install into a private directory without elevation). The behavior itself lives in two upstream-owned NSIS files, which every upstream merge re-resolves onto upstream's text:
@@ -531,10 +555,6 @@ The root `.env` materializes the default SDKWork profile (`.env.example`; gitign
 - **PR descriptions:** write and update every PR description with [dsh-pr-description](.agents/skills/dsh-pr-description/SKILL.md).
 - TODO markers: `FIXME`/`TODO`/`XXX` by urgency ([semantics](docs/development.md)).
 - Files end with exactly one trailing newline; pre-commit and CI gate it with `git diff --check`.
-
-## Defensive patterns
-
-Read [docs/defensive-patterns/README.md](docs/defensive-patterns/README.md) before changing a package surface, remote service, client component or state, conversation or Session behavior, or lifecycle, concurrency, subprocess, and teardown code. Its [review principles](docs/defensive-patterns/README.md#why-these-rules) apply per artifact.
 
 ## Type safety and documentation
 

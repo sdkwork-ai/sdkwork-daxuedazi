@@ -6,6 +6,7 @@
  * and workspaces services. */
 import { Context } from '@deepseek-ai/cordis'
 import { describe, expect, it, vi } from 'vitest'
+import { createTokenManager } from '@sdkwork/sdk-common'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import { SlotRegistry, createSnapshotStore } from '@deepseek-ai/dsh-client-runtime/client'
 import type { SessionListState } from '@deepseek-ai/dsh-client-runtime/client'
@@ -22,7 +23,7 @@ const ACTIONS = 'sidebar.actions'
 const PAGE = 'mode.page'
 const OVERLAY = 'shell.overlay'
 
-async function bench(declare = true) {
+async function bench(declare = true, withDraftOpener = true) {
   const ctx = new Context()
   await ctx.plugin(SlotRegistry).await()
   ctx.provide('locale', new LocaleRuntime(ctx))
@@ -41,12 +42,31 @@ async function bench(declare = true) {
   const sessions = {
     list: createSnapshotStore<SessionListState>(
       { ids: [], byId: {}, current: undefined, phase: 'ready', subagentsByParent: {}, jobsBySession: {}, currentAddress: undefined }),
+    open: vi.fn(),
     scope: vi.fn(),
     sessionOf: vi.fn(),
   }
   ctx.provide('sessions', sessions)
-  const workspaces = { startSession: vi.fn() }
+  const workspaces = {
+    startSession: vi.fn(),
+    // The create/add flows resolve their target Workspace from this read face
+    // before they hand the navigation to ui-workspace.
+    list: createSnapshotStore({
+      items: [{ workspaceId: 'workspace-1', sessionIds: [] }],
+      archivedSessionIds: [],
+      state: 'idle',
+      phase: 'ready',
+      error: null,
+      baselinesReady: true,
+      recentWorkspaceId: 'workspace-1',
+    } as never),
+  }
   ctx.provide('workspaces', workspaces)
+  // The Workspace navigation face the "try it" hand-off opens a draft through.
+  // A composition without it is a supported case (the hand-off then sends the
+  // same text), so the bench can leave it out.
+  const uiWorkspace = { startSession: vi.fn() }
+  if (withDraftOpener) ctx.provide('uiWorkspace', uiWorkspace)
   // The SDKWork host adapter doubles: the adapter never mounts its App Store
   // runtime in this spec, so only the service keys the apply body reads.
   const env = {
@@ -64,6 +84,7 @@ async function bench(declare = true) {
     openSignIn,
   }
   ctx.provide('iam', iam)
+  ctx.provide('sdkworkTokenManager', createTokenManager())
   const theme = {
     getTheme: () => ({ active: { colorScheme: 'light' as const } }),
   }
@@ -159,14 +180,13 @@ async function bench(declare = true) {
       () => null,
     )
   }
-  return { ctx, slots, layout, sessions, workspaces, manager: pluginManager, remote, sdkworkSidebar, openSignIn }
+  return { ctx, slots, layout, sessions, workspaces, uiWorkspace, manager: pluginManager, remote, sdkworkSidebar, openSignIn }
 }
 describe('ui-sdkwork-markets apply', () => {
   it('declares the services it uses', () => {
     expect(inject).toEqual([
       'slots', 'locale', 'layout', 'sessions', 'workspaces', 'env', 'iam', 'theme',
-      'remote', 'remote.pluginInventory', 'remote.pluginManager', 'configForms',
-    ])
+      'remote', 'remote.pluginInventory', 'remote.pluginManager', 'configForms', 'sdkworkTokenManager'])
   })
 
   it('registers the sidebar entry and the page keyed by the markets mode id', async () => {
@@ -178,14 +198,24 @@ describe('ui-sdkwork-markets apply', () => {
     expect(action?.component).toBe(MarketsAction)
     expect(action?.locale).toBe('markets')
     // The entry both opens the market page and selects its own row, which is
-    // what keeps 插件·专家·技能·连接器 lit in the sidebar.
+    // what keeps 专家·技能·插件·连接器 lit in the sidebar.
     ;(action.inject as unknown as () => MarketsActionInjected)().setMode()
     expect(b.layout.selectPanelSource).toHaveBeenCalledWith('sdkwork-markets', 'markets')
     expect(b.layout.openPanel).not.toHaveBeenCalled()
 
     const [page] = b.slots.entries(PAGE)
     expect(page?.options.key).toBe('markets')
+    // The entry registers the page itself: one surface, one component, and the
+    // child seats are authorized by that same registration. A wrapper between
+    // the entry and the page splits that ownership.
     expect(page?.component).toBe(MarketsPage)
+    // The Connectors built-in view's seats are declared here and its surface lands.
+    // The Connectors built-in view's own seat. Its children (`connectors.actions`,
+    // `connectors.custom`) belong to the view's registration, not this page's:
+    // one declarer per slot.
+    expect(b.slots.spec('connectors.builtin')).toMatchObject({ kind: 'single', scope: 'root' })
+    expect(b.slots.spec('connectors.actions')).toBeUndefined()
+    expect(b.slots.spec('connectors.custom')).toBeUndefined()
     const [toast] = b.slots.entries(OVERLAY)
     expect(toast?.options.id).toBe('sdkwork-skills.toast')
     expect(toast?.component).toBe(SkillsToast)
@@ -226,14 +256,16 @@ describe('ui-sdkwork-markets apply', () => {
     expect(injected.bundleRequest.getSnapshot()).toBe('@deepseek-ai/dsh-experimental-voice-input-bundle')
     injected.onBundleRequestHandled()
     expect(injected.bundleRequest.getSnapshot()).toBeUndefined()
-    // The market's content lives on the Skills tab now, so the plugin's own
-    // sidebar row is suppressed instead of listed twice. The declaration is an
-    // owned effect: unloading this plugin restores the row.
-    expect(b.sdkworkSidebar.suppressPanel).toHaveBeenCalledWith('skill-market')
+    // A tab that embeds another package's panel suppresses that package's own
+    // sidebar row instead of listing it twice. The declaration is an owned
+    // effect: unloading this plugin restores the rows. The Skills tab embeds no
+    // foreign panel any more — its market is this page's own catalog — so no
+    // skill-market key is suppressed here.
+    expect(b.sdkworkSidebar.suppressPanel).not.toHaveBeenCalledWith('skill-market')
     // The expert library's row is suppressed the same way: the Experts tab is
     // the expert navigation entry, so the built-in experts package's own
     // sidebar row would be a second entry to the same experts.
-    expect(b.sdkworkSidebar.suppressPanel).toHaveBeenCalledWith('agency-agents')
+    expect(b.sdkworkSidebar.suppressPanel).toHaveBeenCalledWith('sdkwork-experts')
     // The official group's second source rides the same injection as one live
     // ledger over the three seats the page renders from. With no registrant the
     // projection is empty, not absent. (The registrants' own views are drawn
@@ -404,13 +436,162 @@ describe('ui-sdkwork-markets apply', () => {
     // The flow switched the frame to the conversation surface and ran the
     // shared New Session action.
     expect(b.layout.setMode).toHaveBeenCalledWith('code')
-    expect(b.workspaces.startSession).toHaveBeenCalledTimes(1)
+    expect(b.uiWorkspace.startSession).toHaveBeenCalledTimes(1)
+    expect(b.workspaces.startSession).not.toHaveBeenCalled()
 
     // The fresh session lands on the list (the connect resolves); the
     // dispatch's wait observes it and sends the prompt into the face.
     b.sessions.list.set({ ...b.sessions.list.getSnapshot(), ids: [sessionId], current: sessionId })
     await vi.waitFor(() => {
       expect(session.prompt).toHaveBeenCalledWith([{ type: 'text', text: 'prompt.create' }], 'queue')
+    })
+  })
+
+  it('addresses the blank conversation New Session reuses', async () => {
+    const b = await bench()
+    await b.ctx.plugin({ inject: [...inject], apply }).await()
+    const [page] = b.slots.entries(PAGE)
+    const injected = (page.inject as unknown as () => MarketsPageInjected)()
+
+    const sessionId = 'session-blank' as SessionId
+    const session = { prompt: vi.fn().mockResolvedValue({ ok: true, value: { accepted: true } }) }
+    b.sessions.scope.mockReturnValue({ sessionId })
+    b.sessions.sessionOf.mockReturnValue(session)
+    // New Session reuses the first reusable blank member, which can already be
+    // the selected session; no current-id change follows the call.
+    b.sessions.list.set({
+      ...b.sessions.list.getSnapshot(),
+      ids: [sessionId],
+      current: sessionId,
+      byId: {
+        [sessionId]: { id: sessionId, displayTitle: 'New', running: false, blank: true, updatedAt: 0 },
+      } as never,
+    })
+
+    injected.dispatchPrompt('prompt.reuse')
+    expect(b.uiWorkspace.startSession).toHaveBeenCalledTimes(1)
+    await vi.waitFor(() => {
+      expect(session.prompt).toHaveBeenCalledWith([{ type: 'text', text: 'prompt.reuse' }], 'queue')
+    })
+  })
+
+  it('opens the summon conversation through the Workspace navigator', async () => {
+    const b = await bench()
+    const landedId = 'session-navigator' as SessionId
+    const navigator = b.uiWorkspace as unknown as {
+      openWorkspace: (workspaceId: string, beforeOpen?: (sessionId: SessionId) => void) => Promise<void>
+    }
+    navigator.openWorkspace = vi.fn(async (
+      _workspaceId: string,
+      beforeOpen?: (sessionId: SessionId) => void,
+    ) => { beforeOpen?.(landedId) })
+    await b.ctx.plugin({ inject: [...inject], apply }).await()
+    const [page] = b.slots.entries(PAGE)
+    const injected = (page.inject as unknown as () => MarketsPageInjected)()
+
+    const session = { prompt: vi.fn().mockResolvedValue({ ok: true, value: { accepted: true } }) }
+    b.sessions.scope.mockReturnValue({ sessionId: landedId })
+    b.sessions.sessionOf.mockReturnValue(session)
+
+    injected.dispatchPrompt('prompt.navigator')
+    await vi.waitFor(() => {
+      expect(navigator.openWorkspace).toHaveBeenCalledWith('workspace-1', expect.any(Function))
+    })
+    // The navigator names the destination before it opens, so the caller can
+    // select and address it explicitly.
+    expect(b.sessions.open).toHaveBeenCalledWith(landedId)
+    await vi.waitFor(() => {
+      expect(session.prompt).toHaveBeenCalledWith([{ type: 'text', text: 'prompt.navigator' }], 'queue')
+    })
+  })
+
+  it('addresses a reused blank conversation hidden from the list snapshot', async () => {
+    const b = await bench()
+    await b.ctx.plugin({ inject: [...inject], apply }).await()
+    const [page] = b.slots.entries(PAGE)
+    const injected = (page.inject as unknown as () => MarketsPageInjected)()
+
+    const sessionId = 'session-hidden' as SessionId
+    const session = {
+      prompt: vi.fn().mockResolvedValue({ ok: true, value: { accepted: true } }),
+      getSnapshot: () => ({ blank: true }),
+    }
+    b.sessions.scope.mockReturnValue({ sessionId })
+    b.sessions.sessionOf.mockReturnValue(session)
+    // Blank sessions are hidden from `byId` until their first prompt; the
+    // mounted session face still reports the blank bit New Session reused.
+    b.sessions.list.set({
+      ...b.sessions.list.getSnapshot(),
+      ids: [sessionId],
+      current: sessionId,
+      byId: {},
+    })
+
+    injected.dispatchPrompt('prompt.hidden')
+    expect(b.uiWorkspace.startSession).toHaveBeenCalledTimes(1)
+    await vi.waitFor(() => {
+      expect(session.prompt).toHaveBeenCalledWith([{ type: 'text', text: 'prompt.hidden' }], 'queue')
+    })
+  })
+
+  it('opens a conversation with the skill in its composer when "try it" is chosen', async () => {
+    const b = await bench()
+    await b.ctx.plugin({ inject: [...inject], apply }).await()
+    const [page] = b.slots.entries(PAGE)
+    const injected = (page.inject as unknown as () => MarketsPageInjected)()
+
+    // The record and the installed file's identity reach the plugin's own
+    // hand-off, which composes the draft from them.
+    injected.onTrySkill(
+      {
+        id: 'skill-1',
+        name: 'Alpha',
+        skillKey: 'alpha',
+      } as Parameters<MarketsPageInjected['onTrySkill']>[0],
+      { name: 'alpha-installed', userInvocable: true },
+    )
+
+    // The market leaves for the conversation with the skill in the input box,
+    // unsent: the reader finishes the sentence, and the Host resolves the same
+    // `/name` gesture when they send it.
+    expect(b.layout.setMode).toHaveBeenCalledWith('code')
+    expect(b.uiWorkspace.startSession).toHaveBeenCalledWith(
+      undefined,
+      { prompt: '/alpha-installed ', whenDraftExists: 'replace' },
+    )
+    // Nothing is sent on the reader's behalf.
+    expect(b.workspaces.startSession).not.toHaveBeenCalled()
+  })
+
+  it('sends the request when the composition has no Workspace surface', async () => {
+    const b = await bench(true, false)
+    await b.ctx.plugin({ inject: [...inject], apply }).await()
+    const [page] = b.slots.entries(PAGE)
+    const injected = (page.inject as unknown as () => MarketsPageInjected)()
+
+    const sessionId = 'session-2' as SessionId
+    const session = { prompt: vi.fn().mockResolvedValue({ ok: true, value: { accepted: true } }) }
+    b.sessions.scope.mockReturnValue({ sessionId })
+    b.sessions.sessionOf.mockReturnValue(session)
+
+    injected.onTrySkill(
+      {
+        id: 'skill-1',
+        name: 'Alpha',
+        skillKey: 'alpha',
+      } as Parameters<MarketsPageInjected['onTrySkill']>[0],
+      { name: 'alpha-installed', userInvocable: true },
+    )
+
+    // The degraded path still carries the request: the same draft leaves as a
+    // sent prompt, so a shell without the Workspace surface keeps the flow.
+    expect(b.workspaces.startSession).toHaveBeenCalledTimes(1)
+
+    b.sessions.list.set({ ...b.sessions.list.getSnapshot(), ids: [sessionId], current: sessionId })
+    await vi.waitFor(() => {
+      const call = session.prompt.mock.calls[0] as [{ type: string; text: string }[], string] | undefined
+      expect(call?.[0]?.[0]?.text).toBe('/alpha-installed ')
+      expect(call?.[1]).toBe('queue')
     })
   })
 

@@ -75,6 +75,17 @@ describe('sdkwork catalog overlay', () => {
     expect(sync.persona('expert-b', 'zh-CN')).toBe('en')
   })
 
+  it('skips persona rows with a blank slug or body', () => {
+    const sync = createSdkworkCatalogSync()
+    expect(sync.ingestPersonas('zh-CN', [
+      { slug: 'product-manager', text: 'zh persona' },
+      { slug: '', text: 'orphan body' },
+      { slug: 'blank-body', text: '  ' },
+    ])).toBe(1)
+    expect(sync.stats().personas).toBe(1)
+    expect(sync.persona('blank-body', 'zh-CN')).toBeUndefined()
+  })
+
   it('replaces the overlay on every ingest instead of merging stale rows', () => {
     const sync = createSdkworkCatalogSync()
     sync.ingestExperts([expert('a-expert', 'product'), expert('b-expert', 'product')])
@@ -86,14 +97,56 @@ describe('sdkwork catalog overlay', () => {
     expect(sync.teams().map(entry => entry.id)).toEqual(['team-product'])
   })
 
-  it('rejects a team without an id and a team with fewer than two members', () => {
+  it('skips a team without an id and keeps the teams that satisfy the contract', () => {
     const sync = createSdkworkCatalogSync()
-    expect(() => sync.ingestTeams([{ ...team(), id: '' }])).toThrow(/missing its id/u)
-    expect(() => sync.ingestTeams([{ ...team(), members: team().members.slice(0, 1) }])).toThrow()
+    expect(sync.ingestTeams([team('team-product'), { ...team('team-technical'), id: '' }])).toBe(1)
+    expect(sync.teams().map(entry => entry.id)).toEqual(['team-product'])
   })
 
-  it('rejects an expert summary whose required fields are missing', () => {
+  it('accepts the catalog’s hyphenated team ids, which a person-authored team id may not use', () => {
     const sync = createSdkworkCatalogSync()
-    expect(() => sync.ingestExperts([{ slug: 'broken' } as never])).toThrow()
+    // The catalog names its teams after their division and topic; the narrower
+    // person-authored rule only knows `team-<word>` and `team-custom-<uuid>`.
+    expect(sync.ingestTeams([team('team-product'), team('team-academic-evidence-writing')])).toBe(2)
+    expect(sync.teams().map(entry => entry.id)).toEqual(['team-product', 'team-academic-evidence-writing'])
+  })
+
+  it('skips a team id outside both id shapes', () => {
+    const sync = createSdkworkCatalogSync()
+    expect(sync.ingestTeams([team('not-a-team-id'), team('team-product')])).toBe(1)
+    expect(sync.teams().map(entry => entry.id)).toEqual(['team-product'])
+  })
+
+  it('keeps a custom coordinator only when the catalog authored its prompt', () => {
+    const sync = createSdkworkCatalogSync()
+    const custom = (coordinatorPrompt: string) => ({
+      ...team('team-product'),
+      coordinatorMode: 'custom' as const,
+      coordinatorTemplateId: 'general' as const,
+      coordinatorPrompt,
+    })
+    expect(sync.ingestTeams([custom('统筹各角色意见，输出阶段目标。')])).toBe(1)
+    expect(sync.ingestTeams([custom('  ')])).toBe(0)
+  })
+
+  it('skips a team row that is not an object', () => {
+    const sync = createSdkworkCatalogSync()
+    expect(sync.ingestTeams(['team-product', null, 42, ['team-product'], team('team-product')])).toBe(1)
+    expect(sync.teams().map(entry => entry.id)).toEqual(['team-product'])
+  })
+
+  it('skips a team the contract bounds reject instead of failing the whole payload', () => {
+    const sync = createSdkworkCatalogSync()
+    // The live catalog ships team descriptions longer than 160 characters and
+    // four tags; one such row must not discard every other expert and team.
+    const oversize = { ...team('team-oversize'), description: 'x'.repeat(169), tags: ['a', 'b', 'c', 'd'] }
+    expect(sync.ingestTeams([team('team-product'), oversize])).toBe(1)
+    expect(sync.teams().map(entry => entry.id)).toEqual(['team-product'])
+  })
+
+  it('skips an expert summary whose required fields are missing', () => {
+    const sync = createSdkworkCatalogSync()
+    expect(sync.ingestExperts([expert('product-manager', 'product'), { slug: 'broken' } as never])).toBe(1)
+    expect(sync.experts().map(entry => entry.slug)).toEqual(['product-manager'])
   })
 })

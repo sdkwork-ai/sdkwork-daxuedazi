@@ -118,15 +118,20 @@
   flex-direction: column;
   gap: 8px;
   padding: 16px;
-  border: 1px solid var(--dsw-alias-border-l2);
+  border: 0;
   border-radius: 16px;
-  background: var(--dsw-alias-bg-base);
-  transition: background 120ms ease, border-color 120ms ease;
+  /* The page sits on `bg-base`, which is pure white in the light scheme, so a
+     card tinted with the layer fill would be invisible there. The control wash
+     is theme-derived in both schemes: a faint slate on white, a light lift on
+     the dark page. */
+  background: var(--dsw-alias-interactive-bg-hover);
+  transition: background 120ms ease;
 }
 
-.card:hover {
-  border-color: var(--dsw-alias-border-l3);
-  background: var(--dsw-alias-interactive-bg-hover);
+@media (hover: hover) {
+  .card:hover {
+    background: var(--dsw-alias-interactive-bg-active);
+  }
 }
 
 .featuredCard {
@@ -137,6 +142,45 @@
   display: flex;
   align-items: flex-start;
   gap: 12px;
+}
+
+/* The favourite toggle: a quiet glyph that gains the business tone when the
+   record is kept, so a curated row reads at a glance without a filled button. */
+.favoriteButton {
+  display: inline-flex;
+  width: 26px;
+  height: 26px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 8px;
+  color: var(--dsw-alias-label-tertiary);
+  background: transparent;
+  cursor: pointer;
+}
+
+.favoriteButton:hover {
+  color: var(--dsw-alias-label-primary);
+  background: var(--dsw-alias-interactive-bg-hover);
+}
+
+.favoriteButtonOn {
+  color: var(--dsw-alias-state-business-primary);
+}
+
+/* A local install's name is a fact, not a link: there is no catalog drawer to
+   open for a package that only exists on this machine. */
+.cardNameStatic {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--dsw-alias-label-primary);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .skillIcon {
@@ -286,13 +330,25 @@
   cursor: default;
 }
 
-/* An installed card swaps the add button for the manage actions: enable or
-   disable, then uninstall (armed on the first click). */
-.cardInstalledActions {
-  display: flex;
+/* An installed card swaps the add button for the press this sheet is used for
+   most: using the skill. Uninstalling is the rare press, so it lives in the
+   detail sheet and the installed page instead of on the card. */
+.cardTryAction {
+  display: grid;
+  width: 28px;
+  height: 28px;
   flex: none;
-  align-items: center;
-  gap: 4px;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  border-radius: 8px;
+  background: var(--dsw-alias-interactive-bg-hover);
+  color: var(--dsw-alias-label-primary);
+  cursor: pointer;
+}
+
+.cardTryAction:hover {
+  background: var(--dsw-alias-interactive-bg-active);
 }
 
 .cardMiniAction {
@@ -411,6 +467,17 @@
   background: var(--dsw-alias-interactive-bg-active);
 }
 
+/* A category's record count: a quiet figure on the chip's trailing edge, so a
+   chip says how much it would show before it is pressed. */
+.categoryCount {
+  margin-left: 6px;
+  color: var(--dsw-alias-label-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The favourites chip that used to lead this page's shelf rail lives in the
+   page header now, beside the installed count it narrows against. */
+
 .skeletonCard {
   display: flex;
   min-height: 120px;
@@ -457,6 +524,21 @@
   border-right-color: transparent;
   border-radius: 50%;
   animation: spin 700ms linear infinite;
+}
+
+/* The paging footer under the grid: it is both the sentinel the scroll
+   observer watches and the fallback control. It reserves its own height so
+   the list does not jump when the last page lands and it disappears. */
+.loadMore {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 24px;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 13px;
+  line-height: 18px;
 }
 
 .notice {
@@ -583,6 +665,7 @@
 }
 
 .cardAction:focus-visible,
+.cardTryAction:focus-visible,
 .cardName:focus-visible,
 .category:focus-visible,
 .refresh:focus-visible {
@@ -735,6 +818,118 @@
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+/* The overview: the package's own SKILL.md body, exactly the text the loader
+   runs. Scrolls on its own so a long skill never pushes the actions away. */
+.overview {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.overviewText {
+  max-height: 260px;
+  margin: 0;
+  padding: 12px;
+  overflow: auto;
+  border: 1px solid var(--dsw-alias-border-l2);
+  border-radius: 10px;
+  background: var(--dsw-alias-bg-base);
+  color: var(--dsw-alias-label-primary);
+  font-family: var(--dsw-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 12px;
+  line-height: 18px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* The package's file list: one row per file, the row itself opening the
+   preview in place so the drawer keeps one scroll position. */
+.files {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.fileList {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fileRow {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.filePath {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 30px;
+  padding: 2px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
+  font: inherit;
+  font-size: 13px;
+  line-height: 20px;
+  text-align: start;
+  cursor: pointer;
+}
+
+.filePath:hover {
+  background: var(--dsw-alias-interactive-bg-hover);
+  color: var(--dsw-alias-label-primary);
+}
+
+.filePathActive {
+  background: var(--dsw-alias-interactive-bg-active);
+  color: var(--dsw-alias-label-primary);
+}
+
+.fileName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fileSize {
+  flex: none;
+  color: var(--dsw-alias-label-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+
+.previewBox {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0 8px 6px;
+}
+
+.previewText {
+  max-height: 220px;
+  margin: 0;
+  padding: 10px;
+  overflow: auto;
+  border-radius: 8px;
+  background: var(--dsw-alias-interactive-bg-hover);
+  color: var(--dsw-alias-label-primary);
+  font-family: var(--dsw-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 12px;
+  line-height: 18px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .versionRow {

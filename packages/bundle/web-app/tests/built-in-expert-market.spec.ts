@@ -8,7 +8,7 @@
  *
  * The assertions read the package's committed sources, which are always present:
  * both composed rows, the pinned entry location, the client source that declares
- * the `agency-agents` panel key and registers it under `main` and
+ * the `sdkwork-experts` panel key and registers it under `main` and
  * `sidebar.panellist`. When this checkout has built the package, the same checks
  * are repeated against the shipped `lib/client.js`, so a build that lost the
  * binding fails here too. The panel key is the one soft contract between the two
@@ -16,7 +16,7 @@
  * renders the panel in place.
  *
  * The spec also pins the removal itself: the submodule the expert market used to
- * be (`plugins/sdkwork-dsh-agents`, the `@michengai/dsh-agency-agents` mirror)
+ * be (`plugins/sdkwork-dsh-agents`, the `@michengai/dsh-sdkwork-experts` mirror)
  * must not reappear in `.gitmodules` or on disk. A checkout that re-adds it
  * would silently ship two expert markets, or a market whose data does not come
  * from `sdkwork-agents`.
@@ -31,13 +31,13 @@ import { parseEntryYaml } from '@deepseek-ai/cordis-plugin-include'
 import type { EntryOptions } from '@deepseek-ai/cordis-plugin-loader'
 
 /** Loader row ids and npm names of the built-in expert market. */
-const PANEL_ROW_ID = 'agency-agents'
-const REMOTE_ROW_ID = 'agency-agents-remote'
+const PANEL_ROW_ID = 'sdkwork-experts'
+const REMOTE_ROW_ID = 'sdkwork-experts-remote'
 const PACKAGE_NAME = '@deepseek-ai/dsh-client-ui-sdkwork-experts'
 const REMOTE_NAME = `${PACKAGE_NAME}/remote`
 
 /** The keyed `main` panel the Experts tab embeds (see ui-sdkwork-markets). */
-const PANEL_ID = 'agency-agents'
+const PANEL_ID = 'sdkwork-experts'
 
 /** Committed entries every checkout carries. */
 const SOURCE_ENTRIES = ['./src/index.ts', './src/remote.ts', './src/client/index.ts', './src/client/bundle-config.ts']
@@ -46,7 +46,7 @@ const BUILT_ENTRIES = ['./lib/index.js', './lib/client.js', './lib/remote.js']
 
 /** The submodule the expert market used to be linked as. */
 const REMOVED_SUBMODULE = 'plugins/sdkwork-dsh-agents'
-const REMOVED_PACKAGE = '@michengai/dsh-agency-agents'
+const REMOVED_PACKAGE = '@michengai/dsh-sdkwork-experts'
 
 const bundleRoot = fileURLToPath(new URL('..', import.meta.url))
 const patchPath = join(bundleRoot, 'cordis.patch.yml')
@@ -102,12 +102,16 @@ function entryPaths(manifest: Record<string, unknown>): { index: string; client:
 }
 
 /**
- * The identifier the shipped client binds the panel key to, when it binds one.
+ * Every identifier a source binds the panel key to.
  * @param source - the built `lib/client.js` or the client source.
- * @returns the bound identifier, or undefined when no such binding exists.
+ * @returns the bound identifiers, empty when the source binds none.
  */
-function panelBinding(source: string): string | undefined {
-  return /(?:let|const|var)\s+([A-Za-z_$][\w$]*)\s*=\s*[`'"]agency-agents[`'"]/u.exec(source)?.[1]
+function panelBindings(source: string): string[] {
+  // The panel key is also the settings namespace and the locale namespace, so a
+  // built bundle binds the same string several times; the seat a registration
+  // passes is what tells the panel binding apart from the rest.
+  return [...source.matchAll(/(?:let|const|var)\s+([A-Za-z_$][\w$]*)\s*=\s*[`'"]sdkwork-experts[`'"]/gu)]
+    .map(match => match[1] as string)
 }
 
 /**
@@ -153,33 +157,36 @@ function violations(
   for (const entry of present) {
     if (!entry.exists) found.push(`${PACKAGE_NAME} is missing its source entry ${entry.path}`)
   }
-  // The client source declares the key and registers both seats on it. Read the
-  // two client modules together: bundle-config owns the seats, index the key.
+  // The client source declares the key and registers the sidebar seat on it.
+  // The expert roster's page is the Experts category of the one market surface
+  // (`packages/client/AGENTS.md`), so this package registers no `main` panel of
+  // its own: that would be a second, independent page for the same experts.
   const clientSource = present
     .filter(entry => entry.exists && entry.path.endsWith('bundle-config.ts'))
     .map(entry => entry.source ?? '')
     .join('\n')
   if (clientSource !== '') {
-    const panel = panelBinding(clientSource)
-    if (panel === undefined) {
+    const panels = panelBindings(clientSource)
+    if (panels.length === 0) {
       found.push(`${PACKAGE_NAME} declares no ${PANEL_ID} panel id`)
-    } else if (!/name:\s*['"`]main['"`]/u.test(clientSource) || !/key:\s*[A-Za-z_$][\w$]*/u.test(clientSource)) {
-      found.push(`${PACKAGE_NAME} registers no ${PANEL_ID} main panel`)
     } else if (!/name:\s*['"`]sidebar\.panellist['"`]/u.test(clientSource)) {
       found.push(`${PACKAGE_NAME} registers no ${PANEL_ID} sidebar entry`)
+    } else if (/name:\s*['"`]main['"`]/u.test(clientSource)) {
+      found.push(`${PACKAGE_NAME} registers a ${PANEL_ID} main panel of its own`)
     }
   }
   // A built lane additionally pins the shipped artifact. A checkout that has not
   // built the package skips this arm rather than failing on missing output.
   const builtClient = built.find(entry => entry.path.endsWith('client.js'))
   if (builtClient?.exists === true && builtClient.source !== undefined) {
-    const panel = panelBinding(builtClient.source)
-    if (panel === undefined) {
+    const source = builtClient.source
+    const panels = panelBindings(source)
+    if (panels.length === 0) {
       found.push(`${PACKAGE_NAME} declares no ${PANEL_ID} panel id`)
-    } else if (!new RegExp(`key:\\s*${panel}\\b`, 'u').test(builtClient.source)) {
-      found.push(`${PACKAGE_NAME} registers no ${PANEL_ID} main panel`)
-    } else if (!new RegExp(`id:\\s*${panel}\\b`, 'u').test(builtClient.source)) {
+    } else if (!panels.some(panel => new RegExp(`id:\\s*${panel}\\b`, 'u').test(source))) {
       found.push(`${PACKAGE_NAME} registers no ${PANEL_ID} sidebar entry`)
+    } else if (panels.some(panel => new RegExp(`key:\\s*${panel}\\b`, 'u').test(source))) {
+      found.push(`${PACKAGE_NAME} registers a ${PANEL_ID} main panel of its own`)
     }
   }
   return found
@@ -266,27 +273,37 @@ describe('built-in expert market', () => {
       entry.path.endsWith('bundle-config.ts') ? { ...entry, source: 'export const apply = () => {}' } : entry
     ))))
       .toEqual([`${PACKAGE_NAME} declares no ${PANEL_ID} panel id`])
-    // A key that is declared but never registered under `main` is the other
-    // half of the same break.
-    expect(violations(panelRow, remoteRow, manifest, present.map(entry => (
-      entry.path.endsWith('bundle-config.ts')
-        ? { ...entry, source: 'const SIDEBAR_PANEL_ID = `agency-agents`;ctx.slots.register({name:`sidebar.panellist`,id:SIDEBAR_PANEL_ID})' }
-        : entry
-    ))))
-      .toEqual([`${PACKAGE_NAME} registers no ${PANEL_ID} main panel`])
-    // And a `main` panel with no sidebar row would be listed twice in the left
+    // A `main` panel with no sidebar row would be listed twice in the left
     // column once the market embeds it.
     expect(violations(panelRow, remoteRow, manifest, present.map(entry => (
       entry.path.endsWith('bundle-config.ts')
-        ? { ...entry, source: 'const SIDEBAR_PANEL_ID = `agency-agents`;ctx.slots.register({name:`main`,key:SIDEBAR_PANEL_ID})' }
+        ? { ...entry, source: 'const SIDEBAR_PANEL_ID = `sdkwork-experts`;ctx.slots.register({name:`main`,key:SIDEBAR_PANEL_ID})' }
         : entry
     ))))
       .toEqual([`${PACKAGE_NAME} registers no ${PANEL_ID} sidebar entry`])
+    // The inverse is the split surface this rule now forbids: the sidebar row
+    // alone is right, and a `main` panel beside it is a second experts page.
+    expect(violations(panelRow, remoteRow, manifest, present.map(entry => (
+      entry.path.endsWith('bundle-config.ts')
+        ? { ...entry, source: 'const SIDEBAR_PANEL_ID = `sdkwork-experts`;ctx.slots.register({name:`sidebar.panellist`,id:SIDEBAR_PANEL_ID});ctx.slots.register({name:`main`,key:SIDEBAR_PANEL_ID})' }
+        : entry
+    ))))
+      .toEqual([`${PACKAGE_NAME} registers a ${PANEL_ID} main panel of its own`])
     // A build that loses the shipped binding fails even when the sources agree.
     expect(violations(panelRow, remoteRow, manifest, present, built.map(entry => (
       entry.path.endsWith('client.js') ? { ...entry, source: 'export const apply = () => {}' } : entry
     ))))
       .toEqual([`${PACKAGE_NAME} declares no ${PANEL_ID} panel id`])
+  })
+
+  it('registers no main panel of its own, so the experts keep one surface', () => {
+    // The expert roster's page is the Experts category of the market surface
+    // (`packages/client/AGENTS.md`, "The SDKWork market is one surface"). A
+    // `main` registration in this package would be a second, independent page
+    // for the same experts — a whole-screen panel outside the category row.
+    const root = dirname(require.resolve(`${PACKAGE_NAME}/package.json`))
+    const browserHalf = readFileSync(join(root, 'lib/client.js'), 'utf8')
+    expect(/name:\s*["']main["']/.test(browserHalf), 'the expert package registers a main panel again').toBe(false)
   })
 
   it('stays enabled under every desktop layer a shipped build applies', () => {

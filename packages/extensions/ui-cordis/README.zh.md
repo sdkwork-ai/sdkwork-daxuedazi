@@ -64,6 +64,7 @@ kind: "package-reference"
 | [`src/client/CordisDefineRow.tsx`](src/client/CordisDefineRow.tsx) | 只读的 `cordis_define` 卡片 |
 | [`src/client/CordisRunRow.tsx`](src/client/CordisRunRow.tsx) | `cordis_run` 卡片及其业务视图席位 |
 | [`src/client/CordisActionRow.tsx`](src/client/CordisActionRow.tsx) | `cordis_stop`／`cordis_undefine` 行 |
+| [`src/client/CordisCallHeader.tsx`](src/client/CordisCallHeader.tsx) | 已开始的 `cordis_run`、`cordis_stop` 和 `cordis_undefine` 卡片的 `DisclosureRow` 标题行 |
 | [`src/client/card-model.ts`](src/client/card-model.ts) | 从冻结 call/result 切片派生的可回放视图模型 |
 | [`src/client/inventory.ts`](src/client/inventory.ts) | 单飞清单读取及其重连处理 |
 | [`src/client/status.ts`](src/client/status.ts) | 基于清单与本页 live set 的可见状态读数 |
@@ -72,7 +73,7 @@ kind: "package-reference"
 
 ### 面板如何保持最新
 
-公告（`cordis/dynamic-package`、`cordis/dynamic-retract`、`cordis/request-run`、`cordis/request-run-resolved`）触发清单重读，而不是就地打补丁——因为公告不携带标签，而定义可能在两次公告之间出现或消失。读取是单飞的，因此多条公告同时结算不会放大调用次数；连接重置既丢弃在途读取、又为新读取腾出位置，所以重连绝不会发布旧 host 的行。
+公告（`cordis/dynamic-package`、`cordis/dynamic-retract`、`cordis/request-run`、`cordis/request-run-resolved`）触发清单重读，而不是就地打补丁——因为公告不携带标签，而定义可能在两次公告之间出现或消失。读取是单飞的，因此多条公告同时结算不会放大调用次数；连接重置既丢弃在途读取、又为新读取腾出位置，所以重连绝不会发布旧 host 的行。失败的读取会在面板报告前短暂重试两次：首次读取是页面的第一个 `/api` 调用，在 Host 仍在装载插件树时可能被重置，那是传输结果而不是注册表事实。
 
 </details>
 

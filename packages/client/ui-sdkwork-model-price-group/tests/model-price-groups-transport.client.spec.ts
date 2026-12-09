@@ -7,6 +7,7 @@
 import { createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { expect, it, onTestFinished } from 'vitest'
+import { createTokenManager } from '@sdkwork/sdk-common'
 import {
   ModelPriceGroupService,
   createCloudRouterPriceGroupApi,
@@ -27,6 +28,8 @@ interface GroupRow {
   groupCode: string
   groupId: string
   groupName: string
+  /** The 倍率 the open-api publishes for the group. */
+  saleMultiplier: string
   isDefault: boolean
   selected: boolean
 }
@@ -39,8 +42,8 @@ interface GroupRow {
 async function fakeCloudRouter() {
   const requests: RecordedRequest[] = []
   let groups: GroupRow[] = [
-    { groupCode: 'cheap', groupId: '1', groupName: 'Cheap pool', isDefault: true, selected: true },
-    { groupCode: 'premium', groupId: '2', groupName: 'Premium pool', isDefault: false, selected: false },
+    { groupCode: 'cheap', groupId: '1', groupName: 'Cheap pool', saleMultiplier: '1.00', isDefault: true, selected: true },
+    { groupCode: 'premium', groupId: '2', groupName: 'Premium pool', saleMultiplier: '1.50', isDefault: false, selected: false },
   ]
   let defaults: readonly Record<string, unknown>[] = []
   const server = createServer((request, response) => {
@@ -79,6 +82,7 @@ async function fakeCloudRouter() {
             id: group.groupId,
             code: group.groupCode,
             name: group.groupName,
+            saleMultiplier: group.saleMultiplier,
             defaultForModel: group.selected,
           })),
         })
@@ -122,6 +126,12 @@ function environment(origin: string): PriceGroupEnvironment {
   return { apiBaseUrl: () => origin, accessToken: () => '' }
 }
 
+function manager(): ReturnType<typeof createTokenManager> {
+  const tokens = createTokenManager()
+  tokens.setTokens({ authToken: 'auth-token-value', accessToken: 'access-token-value' })
+  return tokens
+}
+
 function iam(): PriceGroupIam {
   return {
     controller: {
@@ -132,10 +142,12 @@ function iam(): PriceGroupIam {
 
 it('calls the documented app-api operations with the IAM credentials', async () => {
   const cloud = await fakeCloudRouter()
-  const api = createCloudRouterPriceGroupApi(environment(cloud.origin), iam())
+  const api = createCloudRouterPriceGroupApi(environment(cloud.origin), iam(), manager())
 
   const groups = await api.listGroups(MODEL)
   expect(groups.map(group => group.code)).toEqual(['cheap', 'premium'])
+  // The 倍率 rides through the transport untouched; the picker formats it.
+  expect(groups.map(group => group.multiplier)).toEqual(['1.00', '1.50'])
   expect(await api.listDefaults()).toEqual([])
 
   await api.saveDefault({ model: MODEL, vendorCode: 'deepseek', accountGroups: ['premium'] })
@@ -163,7 +175,7 @@ it('calls the documented app-api operations with the IAM credentials', async () 
 
 it('persists the picker choice through the generated SDK', async () => {
   const cloud = await fakeCloudRouter()
-  const service = new ModelPriceGroupService({ env: environment(cloud.origin), iam: iam() })
+  const service = new ModelPriceGroupService({ env: environment(cloud.origin), iam: iam(), tokenManager: manager() })
 
   expect(await service.ensure(MODEL)).toMatchObject({ status: 'ready', model: MODEL, pinned: null })
   await service.select(MODEL, 'premium')
@@ -182,7 +194,7 @@ it('persists the picker choice through the generated SDK', async () => {
 
 it('reports an unknown model from the server as a failed read', async () => {
   const cloud = await fakeCloudRouter()
-  const service = new ModelPriceGroupService({ env: environment(cloud.origin), iam: iam() })
+  const service = new ModelPriceGroupService({ env: environment(cloud.origin), iam: iam(), tokenManager: manager() })
   const state = await service.ensure('unknown/model')
   expect(state).toMatchObject({ status: 'failed', model: 'unknown/model', groups: [] })
   expect(state?.error).toBeTruthy()

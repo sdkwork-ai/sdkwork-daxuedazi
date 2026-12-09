@@ -1,0 +1,39 @@
+/* Save-to-collections control. Flat: a transparent cell that tints on hover,
+   matching the neighbouring message icon buttons. Tokens only. */
+
+.action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: none;
+  border-radius: var(--dsw-radius-xs, 4px);
+  background: transparent;
+  color: var(--dsw-alias-label-tertiary);
+  cursor: pointer;
+}
+
+.action:hover:not(:disabled) {
+  background: var(--dsw-alias-interactive-bg-hover);
+  color: var(--dsw-alias-label-primary);
+}
+
+.action:focus-visible {
+  outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline-offset: 1px;
+}
+
+/* Collected state is an accent ink change, not a badge or border. */
+.action[aria-pressed='true'] {
+  color: var(--dsw-alias-state-business-primary);
+}
+
+.action:disabled {
+  cursor: default;
+}
+
+.action[data-action-ongoing] {
+  opacity: 0.6;
+}

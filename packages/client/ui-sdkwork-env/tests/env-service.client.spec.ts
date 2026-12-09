@@ -111,6 +111,8 @@ describe('EnvService', () => {
     expect(DEFAULT_UI_ENV_SETTINGS.development.imApiBaseUrl).toBe('http://api-dev.aidaxuesheng.com')
     expect(DEFAULT_UI_ENV_SETTINGS.testing.imApiBaseUrl).toBe('https://api-test.aidaxuesheng.com')
     expect(DEFAULT_UI_ENV_SETTINGS.production.imApiBaseUrl).toBe('https://api.aidaxuesheng.com')
+    expect(new EnvService(scopeOf().scope).imApiBaseUrl())
+      .toBe(DEFAULT_UI_ENV_SETTINGS.development.imApiBaseUrl)
   })
 
   it('projects the active environment profile on switch', () => {

@@ -57,6 +57,20 @@ describe('summon binding', () => {
     ])
   })
 
+  it('keeps the card avatar a pin carries and drops one it cannot draw', () => {
+    const binding = createSummonBinding()
+    const stored = binding.bind('session-1', [
+      { slug: 'reviewer', name: '代码审查专家', emoji: '🔍' },
+      { slug: 'architect', name: '架构师', emoji: '   ' },
+      { slug: 'designer', name: '设计师', emoji: 'x'.repeat(17) },
+    ])
+    expect(stored).toEqual([
+      { slug: 'reviewer', name: '代码审查专家', emoji: '🔍' },
+      { slug: 'architect', name: '架构师' },
+      { slug: 'designer', name: '设计师' },
+    ])
+  })
+
   it(`keeps at most ${MAX_SUMMONED_EXPERTS} experts`, () => {
     const binding = createSummonBinding()
     const many = Array.from({ length: MAX_SUMMONED_EXPERTS + 3 }, (_, index) => expert(`expert-${index}`))
@@ -85,8 +99,8 @@ describe('summon binding prompt text', () => {
   it('names a single expert and its tool', () => {
     const text = summonBindingText([expert('reviewer', '代码审查专家')])
     expect(text).toContain('代码审查专家')
-    expect(text).toContain('summon_expert')
-    expect(text).not.toContain('summon_experts')
+    expect(text).toContain('sdkwork_summon_expert')
+    expect(text).not.toContain('sdkwork_summon_experts')
     // The other half of the contract: non-task messages stay with the lead.
     expect(text).toContain('do not summon for those')
   })
@@ -95,7 +109,7 @@ describe('summon binding prompt text', () => {
     const text = summonBindingText([expert('reviewer', '审阅者'), expert('architect', '架构师')])
     expect(text).toContain('审阅者')
     expect(text).toContain('架构师')
-    expect(text).toContain('summon_experts')
+    expect(text).toContain('sdkwork_summon_experts')
     expect(text).toContain('never add a different expert on your own')
   })
 })

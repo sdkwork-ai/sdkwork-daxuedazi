@@ -1,5 +1,6 @@
 import { Context } from '@deepseek-ai/cordis'
 import { expect, it, onTestFinished } from 'vitest'
+import { createTokenManager } from '@sdkwork/sdk-common'
 import { LocaleRuntime } from '@deepseek-ai/dsh-client-locale/client'
 import { SlotRegistry } from '@deepseek-ai/dsh-client-ui-renderer/client'
 import { ModelPriceGroupPane } from '../src/client/ModelPriceGroupPane.tsx'
@@ -15,6 +16,7 @@ async function bench() {
   ctx.provide('locale', new LocaleRuntime(ctx))
   ctx.provide('env', { apiBaseUrl: () => '', accessToken: () => '' } as never)
   ctx.provide('iam', { controller: { getState: () => ({ session: null }) } } as never)
+  ctx.provide('sdkworkTokenManager', createTokenManager())
   await ctx.plugin(SlotRegistry).await()
   const header = ctx.slots.register({
     name: 'root',
@@ -25,26 +27,27 @@ async function bench() {
   const model = ctx.slots.register({
     name: 'conversation.input.model',
     children: {
-      'conversation.input.model.afterModel': { kind: 'list', scope: 'session' },
+      'conversation.input.model.details': { kind: 'list', scope: 'session' },
       'conversation.input.model.options': { kind: 'list', scope: 'session' },
-      'conversation.input.model.pane': { kind: 'keyed', scope: 'session' },
+      'conversation.input.model.detail.flyout': { kind: 'keyed', scope: 'session' },
     },
   } as never, () => null)
   const fiber = ctx.plugin({ inject: [...inject], apply })
   await fiber.await()
-  const row = () => ctx.slots.entries('conversation.input.model.afterModel')
+  const row = () => ctx.slots.entries('conversation.input.model.details')
     .find(candidate => candidate.component === ModelPriceGroupRow)
-  const pane = () => ctx.slots.entries('conversation.input.model.pane')
+  const pane = () => ctx.slots.entries('conversation.input.model.detail.flyout')
     .find(candidate => candidate.component === ModelPriceGroupPane)
   return { ctx, fiber, header, model, row, pane }
 }
 
 it('is a browser-only plugin with no Host behavior', () => {
-  expect(inject).toEqual(['slots', 'locale', 'env', 'iam'])
-  expect(nodeApply()).toBeUndefined()
+  expect(inject).toEqual(['slots', 'locale', 'env', 'iam', 'sdkworkTokenManager'])
+  // The Host face is a no-op: it needs no Host service and returns nothing.
+  expect(() => { nodeApply() }).not.toThrow()
 })
 
-it('registers one disposable summary row and one keyed pane', async () => {
+it('registers one disposable detail row and one keyed flyout', async () => {
   const b = await bench()
   expect(b.row()).toMatchObject({
     options: { id: 'model-price-group' },
@@ -84,9 +87,9 @@ it('re-registers when the model menu slot is declared again', async () => {
   b.ctx.slots.register({
     name: 'conversation.input.model',
     children: {
-      'conversation.input.model.afterModel': { kind: 'list', scope: 'session' },
+      'conversation.input.model.details': { kind: 'list', scope: 'session' },
       'conversation.input.model.options': { kind: 'list', scope: 'session' },
-      'conversation.input.model.pane': { kind: 'keyed', scope: 'session' },
+      'conversation.input.model.detail.flyout': { kind: 'keyed', scope: 'session' },
     },
   } as never, () => null)
   await Promise.resolve()

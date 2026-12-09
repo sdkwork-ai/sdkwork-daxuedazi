@@ -6,16 +6,25 @@
  * downloads, so this module only speaks the small JSON contract.
  */
 import type {
+  SkillhubCategoryCountsPayload,
   SkillhubDetail,
   SkillhubEnabledResult,
+  SkillhubFavorite,
+  SkillhubFavoritesPayload,
+  SkillhubFilePayload,
+  SkillhubImportResult,
   SkillhubInstallResult,
   SkillhubInstalledPayload,
   SkillhubInstalledSkill,
   SkillhubUninstallResult,
 } from '@deepseek-ai/dsh-sdkwork-skillhub/shared'
 import {
+  SKILLHUB_CATEGORY_COUNTS_ROUTE,
   SKILLHUB_DETAIL_ROUTE,
   SKILLHUB_ENABLED_ROUTE,
+  SKILLHUB_FAVORITES_ROUTE,
+  SKILLHUB_FILE_ROUTE,
+  SKILLHUB_IMPORT_ROUTE,
   SKILLHUB_INSTALL_ROUTE,
   SKILLHUB_INSTALLED_ROUTE,
   SKILLHUB_UNINSTALL_ROUTE,
@@ -68,11 +77,25 @@ export async function installSkill(packageKey: string, version?: string): Promis
   })
 }
 
-/** Remove an installed record from both roots. */
+/**
+ * Remove an installed record from both roots.
+ * @param packageKey - the catalog package key of a SkillHub install.
+ */
 export async function uninstallSkill(packageKey: string): Promise<SkillhubUninstallResult> {
   return request<SkillhubUninstallResult>(SKILLHUB_UNINSTALL_ROUTE, {
     method: 'POST',
     body: JSON.stringify({ packageKey }),
+  })
+}
+
+/**
+ * Remove a local install by the directory id the ledger reports.
+ * @param id - the install's directory name under the skill root.
+ */
+export async function uninstallSkillDirectory(id: string): Promise<SkillhubUninstallResult> {
+  return request<SkillhubUninstallResult>(SKILLHUB_UNINSTALL_ROUTE, {
+    method: 'POST',
+    body: JSON.stringify({ id }),
   })
 }
 
@@ -84,9 +107,130 @@ export async function setSkillEnabled(packageKey: string, enabled: boolean): Pro
   })
 }
 
+/**
+ * Move one install between the enabled and disabled roots by directory id.
+ *
+ * A local package — imported from an archive, or copied into the skill root —
+ * has no catalog coordinate, so it is addressed by the directory the Host owns.
+ * This is what lets a batch "disable these" cover every row the installed view
+ * lists, not only the ones that came from the market.
+ * @param id - the install's directory id from the ledger.
+ * @param enabled - target state.
+ */
+export async function setSkillEnabledById(id: string, enabled: boolean): Promise<SkillhubEnabledResult> {
+  return request<SkillhubEnabledResult>(SKILLHUB_ENABLED_ROUTE, {
+    method: 'POST',
+    body: JSON.stringify({ id, enabled }),
+  })
+}
+
+/**
+ * Set one installed record's state through whichever address it has.
+ * @param entry - the installed record.
+ * @param enabled - target state.
+ */
+export async function setInstalledSkillEnabled(
+  entry: SkillhubInstalledSkill,
+  enabled: boolean,
+): Promise<SkillhubEnabledResult> {
+  return entry.packageKey === ''
+    ? setSkillEnabledById(entry.id, enabled)
+    : setSkillEnabled(entry.packageKey, enabled)
+}
+
+/**
+ * Remove one installed record through whichever address it has.
+ * @param entry - the installed record.
+ */
+export async function uninstallInstalledSkill(entry: SkillhubInstalledSkill): Promise<SkillhubUninstallResult> {
+  return entry.packageKey === ''
+    ? uninstallSkillDirectory(entry.id)
+    : uninstallSkill(entry.packageKey)
+}
+
 /** Upstream versions, security reports and file list for one record. */
 export async function fetchSkillDetail(packageKey: string, version?: string): Promise<SkillhubDetail> {
   const query = new URLSearchParams({ packageKey })
   if (version !== undefined) query.set('version', version)
   return request<SkillhubDetail>(`${SKILLHUB_DETAIL_ROUTE}?${query.toString()}`)
+}
+
+/**
+ * Import a skill package picked from disk into this machine's skill root.
+ *
+ * The package travels as base64 inside the JSON body: the Host has one bounded,
+ * owner-gated body reader, and a multipart upload would be a second path for
+ * the same trust decision.
+ * @param file - the picked `.zip` or `SKILL.md` file.
+ * @returns the imported skill, its published name and its files.
+ */
+export async function importSkillPackage(file: File): Promise<SkillhubImportResult> {
+  const bytes = new Uint8Array(await file.arrayBuffer())
+  return request<SkillhubImportResult>(SKILLHUB_IMPORT_ROUTE, {
+    method: 'POST',
+    body: JSON.stringify({ archive: base64Of(bytes), fileName: file.name }),
+  })
+}
+
+/**
+ * Base64-encode bytes without a per-character string concatenation, which
+ * would blow the call stack on a multi-megabyte package.
+ * @param bytes - the package bytes.
+ * @returns the base64 text.
+ */
+function base64Of(bytes: Uint8Array): string {
+  const chunk = 0x8000
+  let binary = ''
+  for (let offset = 0; offset < bytes.length; offset += chunk) {
+    binary += String.fromCharCode(...bytes.subarray(offset, offset + chunk))
+  }
+  return btoa(binary)
+}
+
+/** The local favourites list of catalog records. */
+export async function listFavorites(): Promise<readonly SkillhubFavorite[]> {
+  const payload = await request<SkillhubFavoritesPayload>(SKILLHUB_FAVORITES_ROUTE)
+  return payload.favorites
+}
+
+/**
+ * Add or remove one favourite.
+ * @param favorite - the catalog record to keep or drop.
+ * @param on - whether to keep it.
+ * @returns the list after the write.
+ */
+export async function setFavorite(favorite: SkillhubFavorite, on: boolean): Promise<readonly SkillhubFavorite[]> {
+  const payload = await request<SkillhubFavoritesPayload>(SKILLHUB_FAVORITES_ROUTE, {
+    method: 'POST',
+    body: JSON.stringify({ favorite, on }),
+  })
+  return payload.favorites
+}
+
+/**
+ * How many records each catalog category holds.
+ * @returns the counts by category key; an unavailable Host answers an empty map.
+ */
+export async function fetchCategoryCounts(): Promise<Readonly<Record<string, number>>> {
+  const payload = await request<SkillhubCategoryCountsPayload>(SKILLHUB_CATEGORY_COUNTS_ROUTE)
+  return payload.counts
+}
+
+/**
+ * Read one file of a package: the drawer's overview and its file previews.
+ *
+ * Exactly one address is used: `packageKey` (with its version) for a catalog
+ * record, `id` for an install that only exists on this machine.
+ * @param target - the package key plus version, or the install's directory id.
+ * @param path - package-relative path; `SKILL.md` when omitted.
+ * @returns the text and whether the Host cut it short.
+ */
+export async function fetchSkillFile(
+  target: { packageKey: string; version?: string } | { id: string },
+  path?: string,
+): Promise<SkillhubFilePayload> {
+  const query = new URLSearchParams('packageKey' in target ? { packageKey: target.packageKey } : { id: target.id })
+  if ('version' in target && target.version !== undefined) query.set('version', target.version)
+  if (path !== undefined) query.set('path', path)
+  return request<SkillhubFilePayload>(`${SKILLHUB_FILE_ROUTE}?${query.toString()}`)
 }

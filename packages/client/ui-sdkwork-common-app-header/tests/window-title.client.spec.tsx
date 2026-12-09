@@ -19,7 +19,7 @@ const TITLES: Record<Exclude<WindowTitleMode, 'drive'>, string> = {
   'template-library': '应用模板',
   knowledge: '知识库',
   course: '课程',
-  markets: '插件·专家·技能·链接器',
+  markets: '专家·技能·插件·连接器',
   im: 'IM链接器',
   assets: '资产',
   browser: '浏览器',
@@ -27,6 +27,7 @@ const TITLES: Record<Exclude<WindowTitleMode, 'drive'>, string> = {
   account: '账号',
   'token-plan': '会员套餐',
   'demand-hall': '需求大厅',
+  collections: '收藏',
 }
 
 /** The complete mode-to-key roster the seat resolves against. */
@@ -45,6 +46,7 @@ const MODE_KEYS: Record<WindowTitleMode, string> = {
   knowledge: 'mode.knowledge',
   course: 'mode.course',
   drive: 'mode.drive',
+  collections: 'mode.collections',
   markets: 'mode.markets',
   im: 'mode.im',
   assets: 'mode.assets',
