@@ -4,7 +4,7 @@
 
 ## 0.2.3-alpha.4（sdkwork-daxuedazi 同步 2026-12-10）
 
-本次从 `sdkwork-birdcoder2` 同步 **0.2.3-alpha.4 发布工作线及最新 main**：以上一轮 anchor `b68ea5d4b7` 为合并基底，最终核对上游 tip `20ce2d42fd7`，共 **800 个上游提交**。合并使用真实双亲 merge commit（非 squash、非 rebase），upstream 的原始提交记录、commit message 与代码注释均保留；`deepseek-harness` 的 session 数据/存储拆分、客户端 React 运行时、远程配置、工作区文件、IM 连接器、目录选择器、CUA、模型目录和发布链路等改动均进入本仓库。根 `package.json` 与 dsh release family 继续对齐 `0.2.3-alpha.4`。
+本次从 `sdkwork-birdcoder2` 同步 **0.2.3-alpha.4 发布工作线及最新 main**：以上一轮 anchor `b68ea5d4b7` 为合并基底，最终核对上游 tip `20ce2d42fd7`，共 **800 个上游提交**。同步通过两个真实双亲 merge commit 完成（799 个主体提交 + 1 个 alpha.4 发布修复，非 squash、非 rebase），upstream 的原始提交记录、commit message 与代码注释均保留；`deepseek-harness` 的 session 数据/存储拆分、客户端 React 运行时、远程配置、工作区文件、IM 连接器、目录选择器、CUA、模型目录和发布链路等改动均进入本仓库。根 `package.json` 与 dsh release family 继续对齐 `0.2.3-alpha.4`。
 
 ### 本仓库（sdkwork-daxuedazi）本次更新
 
@@ -12,8 +12,10 @@
 * **SDKWork 能力完整保留**：`ui-sdkwork-*`、`host/sdkwork-*`、IAM 双 token、official accounts、专家与技能市场、模型价格分组、Token Plan/积分、消息中心、部署与域名、目录选择器及桌面桥接继续保留；`dsh-skill-market` 子模块注册和 `14be569a17` 引脚不因 upstream 删除其注册而丢失。
 * **桌面与 OpenMausBot**：保留按 lane 隔离的开发实例、Web 快照、Harness home、Bot 工作区和打包产物路径；合入 upstream 的 OpenMausBot 开发资源暂存、通知/更新/凭据桥接修复。OpenMausBot 最终引脚为已包含 ours 与 upstream 两侧提交的 `a85501528a`。
 * **设置与账号面**：保留精简设置菜单、隐藏云控制台管理/persona/帮助反馈入口的 fork 决策，同时合入 upstream 的“偏好与支持”分组、三级外观菜单、关于与桌面更新行为。`settings.launcher.notifications` 继续由 fork 的 `AccountNotices` 渲染，不在 `AccountMenu` 中重复挂载；账号菜单吸收 upstream 的稳定回调。
-* **环境与依赖**：保留 development/testing/demo/production 的 aidaxuesheng API/IM 默认值与部署应用 ID，吸收 upstream 的 `remote-config`、session 拆分测试依赖、新 workspace 成员、编译器开关和客户端模块表结构；`pnpm-lock.yaml` 按合并后的清单重新收敛。
-* **同步完整性检查**：逐项检查冲突文件、双方共同修改文件、子模块 gitlink、anchor 中 kept/deleted 路径及 upstream 新增/迁移的核心包；防止整文件取边导致 fork 行为静默丢失。按本次快速交付要求，未把编译和全量测试作为合并前置，合并后的类型、锁文件与运行时问题在后续单独收口。
+* **环境与依赖**：保留 development/testing/demo/production 的 aidaxuesheng API/IM 默认值与部署应用 ID，吸收 upstream 的 `remote-config`、session 拆分测试依赖、新 workspace 成员、编译器开关和客户端模块表结构；`pnpm-lock.yaml` 按合并后的清单重新收敛，最终 `pnpm install --ignore-scripts --no-frozen-lockfile` 确认锁文件为最新。
+* **alpha.4 发布 pin 对齐**：`agent.workflow.json` 与 `scripts/sdkwork-sources.manifest.json` 同步采用 upstream 已验证的 41 项 sibling 发布固定提交；`sdkwork-database`、`sdkwork-web-framework` 两项 fork 已主动推进且 upstream 本轮未改的 pin 继续保留，双 pin 记录零漂移。本机 41 个 sibling 检出的 HEAD 与 manifest 逐项一致。
+* **子模块安全合并**：`dsh-better-sidebar` 最终固定到包含旧 fork 与 upstream 两侧历史的 `168ac344`（`v0.34.0-alpha.4` 适配线），`dsh-ui-usage-billing` 固定到包含旧 fork 引脚的 `b81d8539`；`dsh-skill-market` 保持 `14be569a17`，`ds-harness-remote` 保持 `b57893f0`，OpenMausBot 保持已验证的合并引脚 `a85501528a`。
+* **同步完整性检查**：逐项检查冲突文件、双方共同修改文件、子模块 gitlink、anchor 中 kept/deleted 路径及 upstream 新增/迁移的核心包；防止整文件取边导致 fork 行为静默丢失。按本次快速交付要求，未把编译和全量测试作为合并前置，合并后的类型与运行时问题在后续单独收口。
 
 ### 上游同步要点
 
@@ -65,7 +67,8 @@
 * **恢复目录选择器浏览器半边**：上游 `directory-picker-auto` 的浏览器入口注册统一 `directory.browser` Factory 并占据工作区三个目录流槽位；fork 的 `sdkwork-directory-picker-auto` 原先只有宿主半边，Loader 行换成 fork 包后三个槽位一直为空。本次在 fork 自有包内补齐浏览器入口、启动广告与宿主注入，保留 SDKWork composed/native 后端选择；整装 roster 3/3 通过，client/host 类型面与双面 bundle 均通过。
 * **客户端测试运行时对齐 fork 自注册 Remote**：`ui-sdkwork-experts` 自挂 `sdkworkExperts` namespace，测试代理不得重复提供；同时补齐团队目录和 IAM 凭据默认应答。依赖分类门禁补齐 collections 的 app-modes 声明，并把新浏览器半边所需 React 与 workspace 链接写入 lockfile；183 个包依赖策略通过。
 * **测试面类型门禁收敛**：`tsconfig.client.tests.json` 本身是 `noEmit` 检查面，显式关闭继承的 `declaration/declarationMap`，消除对本应只读的 SDKWork 兄弟源码的 TS2883 误报；各包真实声明产物不受影响。干净 HEAD 宿主面与测试面全量通过。
-* **发布范围**：四个插件子模块均已核对并更新到各自 `origin/main`；dsh release family 的 89 个 fork 自有成员（`apps/*` + `packages/*/*` 的 sdkwork 面）与 `packages/host/sdkwork-oem` 一并补升到 `0.2.3-alpha.4`，消除 `DshFamily.verifyVersions` 的版本一致性红（`release:verify --family dsh` 通过：521 成员 / 521 pack 成员全量对齐 alpha.4）。插件子模块的 dsh 依赖精确 pin 不随动——它们解析自 npm registry 的上游发布包而非 workspace 链接，行为与上一版发布一致。本地开发继续使用 `../sdkwork-*` 相对路径与 `workspace:*`，release 继续使用 manifest/workflow 双 pin 的 git 仓库依赖。
+* **发布范围**：四个插件子模块均已核对并更新到各自跟踪分支；`dsh-better-sidebar` 固定到适配 DSH 0.2.3-alpha.4 的 `v0.34.0-alpha.4`，`sdkwork-OpenMausBot` 同步到最新 `origin/main`。dsh release family 的 89 个 fork 自有成员（`apps/*` + `packages/*/*` 的 sdkwork 面）与 `packages/host/sdkwork-oem` 一并补升到 `0.2.3-alpha.4`，消除 `DshFamily.verifyVersions` 的版本一致性红（`release:verify --family dsh` 通过：521 成员 / 521 pack 成员全量对齐 alpha.4）。插件子模块的 dsh 依赖精确 pin 不随动——它们解析自 npm registry 的上游发布包而非 workspace 链接，行为与上一版发布一致。本地开发继续使用 `../sdkwork-*` 相对路径与 `workspace:*`，release 继续使用 manifest/workflow 双 pin 的 git 仓库依赖。
+* **发布依赖可复现**：将 pnpm closure 的 SDKWork 固定提交同步到当前已推送的 `origin/main`，并在与 CI 相同的干净 sibling 布局中重算 `pnpm-lock.yaml`；`pnpm install --frozen-lockfile --ignore-scripts`、双 pin 一致性和 release family 版本校验均通过，修复发布 runner 上的 `ERR_PNPM_OUTDATED_LOCKFILE`。Cargo-only 依赖保持原固定提交。
 
 ### 已知待收口
 
