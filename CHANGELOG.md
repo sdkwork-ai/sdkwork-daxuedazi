@@ -4,7 +4,7 @@
 
 ## 0.2.3-alpha.4（sdkwork-daxuedazi 同步 2026-12-10）
 
-本次从 `sdkwork-birdcoder2` 同步 **0.2.3-alpha.4 发布工作线及最新 main**：以上一轮 anchor `b68ea5d4b7` 为合并基底，最终核对上游 tip `20ce2d42fd7`，共 **800 个上游提交**。同步通过两个真实双亲 merge commit 完成（799 个主体提交 + 1 个 alpha.4 发布修复，非 squash、非 rebase），upstream 的原始提交记录、commit message 与代码注释均保留；`deepseek-harness` 的 session 数据/存储拆分、客户端 React 运行时、远程配置、工作区文件、IM 连接器、目录选择器、CUA、模型目录和发布链路等改动均进入本仓库。根 `package.json` 与 dsh release family 继续对齐 `0.2.3-alpha.4`。
+本次从 `sdkwork-birdcoder2` 同步 **0.2.3-alpha.4 发布工作线及最新 main**：以上一轮 anchor `b68ea5d4b7` 为合并基底，最终核对上游 tip `8c083a1c103`，共 **801 个上游提交**。同步通过三个真实双亲 merge commit 完成（799 个主体提交 + alpha.4 发布 pin 修复 + 桌面文档暂存修复，非 squash、非 rebase），upstream 的原始提交记录、commit message 与代码注释均保留；`deepseek-harness` 的 session 数据/存储拆分、客户端 React 运行时、远程配置、工作区文件、IM 连接器、目录选择器、CUA、模型目录和发布链路等改动均进入本仓库。根 `package.json` 与 dsh release family 继续对齐 `0.2.3-alpha.4`，并吸收最新的 `build:artifacts:docs` 桌面打包修复。
 
 ### 本仓库（sdkwork-daxuedazi）本次更新
 
